@@ -3,8 +3,10 @@ using UnityEngine.InputSystem;
 
 public class ShootingController : MonoBehaviour
 {
-    [Header("Shooting Settings")]
-    [Tooltip("射線發射起點（例如 Main Camera 或槍口位置）")]
+    [Header("Aim & Shooting Settings")]
+    [Tooltip("準心所屬攝影機（留空會自動抓 Camera.main）；射線會從畫面正中央射出")]
+    public Camera aimCamera;
+    [Tooltip("備用射線起點（僅在找不到 aimCamera 時使用，或作為槍口參考）")]
     public Transform firePoint;
     [Tooltip("每秒射擊次數（例如 10 代表每秒約 10 發）")]
     public float fireRate = 10f;
@@ -50,9 +52,14 @@ public class ShootingController : MonoBehaviour
 
     void Start()
     {
-        if (firePoint == null && Camera.main != null)
+        if (aimCamera == null)
         {
-            firePoint = Camera.main.transform;
+            aimCamera = Camera.main;
+        }
+
+        if (firePoint == null && aimCamera != null)
+        {
+            firePoint = aimCamera.transform;
         }
 
         if (animator == null)
@@ -138,9 +145,19 @@ public class ShootingController : MonoBehaviour
         return gamepadReload || keyboardReload;
     }
 
+    Ray GetCenterAimRay()
+    {
+        if (aimCamera != null)
+        {
+            return aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        }
+
+        return new Ray(firePoint.position, firePoint.forward);
+    }
+
     void Shoot()
     {
-        if (firePoint == null) return;
+        if (aimCamera == null && firePoint == null) return;
 
         currentAmmo--;
         singleShotAnimEndTime = Time.time + singleShotAnimDuration;
@@ -153,10 +170,11 @@ public class ShootingController : MonoBehaviour
 
         Debug.Log($"[Shoot] 剩餘子彈: {currentAmmo}/{maxAmmo}");
 
-        Debug.DrawRay(firePoint.position, firePoint.forward * fireRange, Color.red, 1f);
+        Ray aimRay = GetCenterAimRay();
+        Debug.DrawRay(aimRay.origin, aimRay.direction * fireRange, Color.red, 1f);
 
         RaycastHit hit;
-        if (Physics.Raycast(firePoint.position, firePoint.forward, out hit, fireRange, hitMask, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(aimRay, out hit, fireRange, hitMask, QueryTriggerInteraction.Ignore))
         {
             Debug.Log($"[Shoot Check] hit.collider.name={hit.collider.name} | hit.transform.name={hit.transform.name} | hit.transform.root.name={hit.transform.root.name}");
 

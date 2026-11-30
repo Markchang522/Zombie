@@ -97,7 +97,7 @@ public class PlayerHealth : MonoBehaviour
 
         if (GameOverManager.Instance != null)
         {
-            GameOverManager.Instance.TriggerGameOver("YOU DIED");
+            GameOverManager.Instance.TriggerPlayerDied();
         }
     }
 }

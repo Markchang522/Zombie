@@ -16,7 +16,38 @@
 - 無
 
 > 下一篇開發日誌放這↓
-## - 2026-M-D(by複製格式用)
+> ## - 2026-11-30
+### Added
+- 基地血量系統（BaseHealth.cs）與畫面上方置中的基地血條 UI（BaseHealthBar，無自動回血機制）(完成)
+-遊戲結束結算畫面 UI（GameOverPanel，含重新開始、復活再繼續、離開遊戲三個選項按鈕）與 GameOverManager.cs 管理腳本 (完成)
+-槍械升級系統與升級面板 UI（UpgradePanel）(未完成)
+
+### Changed
+- 更新 ZombieWaypointPatrol.cs，新增 AttackBase 狀態，讓殭屍走完巡邏路線終點後自動前往基地圍牆並持續攻擊扣血 (完成)
+- 更新 PlayerHealth.cs，串接玩家血量歸零時觸發 GameOverManager 結算畫面，並新增 RevivePlayer() 支援復活回滿血量 (完成)
+- 
+### Fixed
+- 修復開槍時右下角子彈數量未同步扣減的問題（移除 player 外層多餘的 ShootingController，將 AmmoText 正確綁定至子物件 G36 By BillyTheKid）(完成)
+- 修復建立基地血條時誤複製整個畫布（CrosshairDot）及階層位置錯誤導致縮放異常的問題 (完成)
+- 修正結算畫面按鈕點擊無反應的問題（補齊 RestartBtn、ReviveBtn、QuitBtn 的 On Click () 對應函式綁定）(完成)
+
+### Note
+- 無
+
+> ## - 2026-11-30(by張晨煥)
+### Added
+- 加入地圖並設定好其中一條路線
+- 加入紅色準星
+
+### Changed
+- 
+
+### Fixed
+- 修復子彈不在正中間
+
+### Note
+- 無
+## - 2026-11-27(by張晨煥)
 ### Added
 - 新增的功能(完成 or 未完成)
 

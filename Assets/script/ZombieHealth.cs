@@ -10,6 +10,9 @@ public class ZombieHealth : MonoBehaviour
     public int currentHealth;
     public bool isDead = false;
 
+    [Header("Reward Settings")]
+    public int moneyReward = 50; // 新增：打倒這隻殭屍獲得的金錢
+
     private NavMeshAgent agent;
     private Collider zombieCollider;
     private ZombieWaypointPatrol waypointPatrol;
@@ -61,7 +64,11 @@ public class ZombieHealth : MonoBehaviour
             waypointPatrol.enabled = false;
         }
 
-        // 之後可在此增加擊殺分數（Score）
+        // 新增：打倒殭屍時增加金錢
+        if (MoneyManager.Instance != null)
+        {
+            MoneyManager.Instance.AddMoney(moneyReward);
+        }
 
         this.enabled = false;
         Destroy(gameObject, 2f);

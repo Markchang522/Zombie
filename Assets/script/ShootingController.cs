@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TMPro; // 新增：使用 TextMeshPro 必須引入
 
 public class ShootingController : MonoBehaviour
 {
@@ -18,7 +19,7 @@ public class ShootingController : MonoBehaviour
     public LayerMask hitMask = ~0;
 
     [Header("Fire Mode & Trigger")]
-    [Tooltip("勾選為全自動（按住右扳機連發）；取消勾選為單發（扣下右扳機觸發一次）")]
+    [Tooltip("勾選為全自動（按住右扳機或滑鼠左鍵連發）；取消勾選為單發")]
     public bool isAuto = false;
     [Tooltip("手把右扳機（RT / R2）的按下門檻（0 到 1 之間）")]
     [Range(0.1f, 0.95f)]
@@ -31,6 +32,9 @@ public class ShootingController : MonoBehaviour
     public int maxAmmo = 30;
     [Tooltip("換彈所需時間（秒，建議與 reload 動畫長度對齊）")]
     public float reloadTime = 4f;
+
+    [Header("UI")]
+    public TextMeshProUGUI ammoText; // 新增：用來綁定畫面上的 AmmoText
 
     [Header("Animation")]
     [Tooltip("步槍的 Animator 元件（需包含 Bool 參數 shoot 與 Trigger 參數 reload）")]
@@ -68,6 +72,7 @@ public class ShootingController : MonoBehaviour
         }
 
         currentAmmo = maxAmmo;
+        UpdateAmmoUI(); // 新增：遊戲開始時顯示初始子彈數
     }
 
     void Update()
@@ -134,8 +139,9 @@ public class ShootingController : MonoBehaviour
 
     bool IsRightTriggerPulled()
     {
-        if (Gamepad.current == null) return false;
-        return Gamepad.current.rightTrigger.ReadValue() >= triggerThreshold;
+        bool gamepadFire = Gamepad.current != null && Gamepad.current.rightTrigger.ReadValue() >= triggerThreshold;
+        bool mouseFire = Mouse.current != null && Mouse.current.leftButton.isPressed;
+        return gamepadFire || mouseFire;
     }
 
     bool IsReloadPressed()
@@ -160,6 +166,8 @@ public class ShootingController : MonoBehaviour
         if (aimCamera == null && firePoint == null) return;
 
         currentAmmo--;
+        UpdateAmmoUI(); // 新增：每次開火更新剩餘子彈
+
         singleShotAnimEndTime = Time.time + singleShotAnimDuration;
         SetShootAnim(true);
 
@@ -212,6 +220,7 @@ public class ShootingController : MonoBehaviour
         if (isReloading || currentAmmo >= maxAmmo) return;
 
         isReloading = true;
+        UpdateAmmoUI(); // 新增：顯示換彈中提示
         SetShootAnim(false);
 
         if (animator != null)
@@ -232,6 +241,7 @@ public class ShootingController : MonoBehaviour
     {
         currentAmmo = maxAmmo;
         isReloading = false;
+        UpdateAmmoUI(); // 新增：換彈完成後恢復顯示滿彈
 
         if (animator != null)
         {
@@ -239,5 +249,21 @@ public class ShootingController : MonoBehaviour
         }
 
         Debug.Log($"[Reload] 換彈完成！目前子彈: {currentAmmo}/{maxAmmo}");
+    }
+
+    // 新增：更新子彈 UI 顯示
+    void UpdateAmmoUI()
+    {
+        if (ammoText != null)
+        {
+            if (isReloading)
+            {
+                ammoText.text = "Reloading...";
+            }
+            else
+            {
+                ammoText.text = $"{currentAmmo} / {maxAmmo}";
+            }
+        }
     }
 }

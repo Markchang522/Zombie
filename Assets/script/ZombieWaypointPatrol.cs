@@ -9,14 +9,15 @@ public class ZombieWaypointPatrol : MonoBehaviour
     {
         Loop,       // 走到最後一點後回到起點循環
         PingPong,   // 走到最後一點後反向折返
-        StopAtEnd   // 走到最後一點後就停下來
+        StopAtEnd   // 走到最後一點後自動前往攻擊基地
     }
 
     public enum AIState
     {
-        Patrol,     // 沿路徑移動（或停在終點）
+        Patrol,     // 沿路徑移動
         Chase,      // 追擊玩家
         Attack,     // 攻擊玩家
+        AttackBase, // 攻擊基地
         Dead        // 死亡狀態
     }
 
@@ -24,7 +25,12 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public Transform player;
     public float chaseDistance = 10f;
     public float attackDistance = 2f;
-    public float loseChaseMultiplier = 1.2f; // 離開追擊距離的緩衝倍率，避免邊界頻繁切換
+    public float loseChaseMultiplier = 1.2f;
+
+    [Header("Base Target Settings")]
+    public BaseHealth baseHealth;            // 留空會自動尋找場景中的 BaseHealth
+    public float baseAttackDistance = 3.5f;  // 距離基地圍牆多近開始攻擊
+    public int baseDamage = 10;              // 每次攻擊基地的傷害
 
     [Header("Attack Settings")]
     public int damage = 10;
@@ -45,6 +51,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     private NavMeshAgent agent;
     private PlayerHealth playerHealth;
     private ZombieHealth zombieHealth;
+    private Collider baseCollider;
     private int currentIndex = 0;
     private int direction = 1;
     private float waitTimer = 0f;
@@ -72,6 +79,16 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (player != null)
         {
             playerHealth = player.GetComponent<PlayerHealth>();
+        }
+
+        if (baseHealth == null)
+        {
+            baseHealth = FindFirstObjectByType<BaseHealth>();
+        }
+
+        if (baseHealth != null)
+        {
+            baseCollider = baseHealth.GetComponentInChildren<Collider>();
         }
 
         if (waypoints != null && waypoints.Length > 0)
@@ -144,6 +161,10 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 HandleAttackState();
                 break;
 
+            case AIState.AttackBase:
+                HandleAttackBaseState();
+                break;
+
             case AIState.Dead:
                 break;
         }
@@ -151,9 +172,8 @@ public class ZombieWaypointPatrol : MonoBehaviour
 
     void UpdateStateTransitions()
     {
-        if (player == null) return;
-
-        float distToPlayer = Vector3.Distance(transform.position, player.position);
+        float distToPlayer = player != null ? Vector3.Distance(transform.position, player.position) : Mathf.Infinity;
+        bool canAttackBase = baseHealth != null && !baseHealth.isDestroyed && GetDistanceToBase() <= baseAttackDistance;
 
         if (currentState == AIState.Patrol)
         {
@@ -162,6 +182,11 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 currentState = AIState.Chase;
                 isWaiting = false;
                 agent.isStopped = false;
+            }
+            else if (canAttackBase)
+            {
+                currentState = AIState.AttackBase;
+                isWaiting = false;
             }
         }
         else if (currentState == AIState.Chase)
@@ -172,10 +197,12 @@ public class ZombieWaypointPatrol : MonoBehaviour
             }
             else if (distToPlayer > chaseDistance * loseChaseMultiplier)
             {
-                currentState = AIState.Patrol;
-                isFinishedPatrol = false;
+                currentState = canAttackBase ? AIState.AttackBase : AIState.Patrol;
                 agent.isStopped = false;
-                MoveToCurrentWaypoint();
+                if (currentState == AIState.Patrol && !isFinishedPatrol)
+                {
+                    MoveToCurrentWaypoint();
+                }
             }
         }
         else if (currentState == AIState.Attack)
@@ -186,11 +213,50 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 agent.isStopped = false;
             }
         }
+        else if (currentState == AIState.AttackBase)
+        {
+            if (!isAttacking && distToPlayer <= chaseDistance)
+            {
+                currentState = AIState.Chase;
+                agent.isStopped = false;
+            }
+            else if (!isAttacking && !canAttackBase)
+            {
+                currentState = AIState.Patrol;
+                agent.isStopped = false;
+            }
+        }
+    }
+
+    Vector3 GetClosestPointOnBase()
+    {
+        if (baseCollider != null)
+        {
+            return baseCollider.ClosestPoint(transform.position);
+        }
+        return baseHealth.transform.position;
+    }
+
+    float GetDistanceToBase()
+    {
+        if (baseHealth == null) return Mathf.Infinity;
+        return Vector3.Distance(transform.position, GetClosestPointOnBase());
     }
 
     void HandlePatrolState()
     {
-        if (isFinishedPatrol || waypoints == null || waypoints.Length == 0)
+        // 新增：走完路線終點後，如果基地還沒被摧毀，自動繼續往基地圍牆走過去
+        if (isFinishedPatrol)
+        {
+            if (baseHealth != null && !baseHealth.isDestroyed)
+            {
+                agent.isStopped = false;
+                agent.SetDestination(GetClosestPointOnBase());
+            }
+            return;
+        }
+
+        if (waypoints == null || waypoints.Length == 0)
             return;
 
         if (!agent.pathPending && agent.remainingDistance <= arrivalThreshold)
@@ -262,6 +328,24 @@ public class ZombieWaypointPatrol : MonoBehaviour
         }
     }
 
+    void HandleAttackBaseState()
+    {
+        agent.isStopped = true;
+        agent.ResetPath();
+
+        if (baseHealth != null)
+        {
+            Vector3 targetPos = GetClosestPointOnBase();
+            Vector3 lookPos = new Vector3(targetPos.x, transform.position.y, targetPos.z);
+            transform.LookAt(lookPos);
+        }
+
+        if (!isAttacking && Time.time - lastAttackTime >= attackCooldown)
+        {
+            StartCoroutine(AttackBaseWithDelay());
+        }
+    }
+
     private IEnumerator AttackWithDelay()
     {
         isAttacking = true;
@@ -277,7 +361,21 @@ public class ZombieWaypointPatrol : MonoBehaviour
             Debug.Log($"{gameObject.name} dealt {damage} damage to player! Current HP: {playerHealth.currentHealth}");
         }
 
-        // 之後可在此加入流血畫面效果（blood screen effect）
+        yield return new WaitForSeconds(attackDelay);
+
+        isAttacking = false;
+        lastAttackTime = Time.time;
+    }
+
+    private IEnumerator AttackBaseWithDelay()
+    {
+        isAttacking = true;
+
+        if (baseHealth != null && !baseHealth.isDestroyed)
+        {
+            baseHealth.TakeDamage(baseDamage);
+            Debug.Log($"{gameObject.name} 攻擊基地造成 {baseDamage} 點傷害！基地剩餘血量: {baseHealth.currentHealth}");
+        }
 
         yield return new WaitForSeconds(attackDelay);
 
@@ -328,7 +426,25 @@ public class ZombieWaypointPatrol : MonoBehaviour
     {
         isFinishedPatrol = true;
         isWaiting = false;
-        agent.isStopped = true;
-        agent.ResetPath();
+
+        if (baseHealth != null && !baseHealth.isDestroyed)
+        {
+            if (GetDistanceToBase() <= baseAttackDistance)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+                currentState = AIState.AttackBase;
+            }
+            else
+            {
+                agent.isStopped = false;
+                agent.SetDestination(GetClosestPointOnBase());
+            }
+        }
+        else
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
     }
 }

@@ -2048,6 +2048,7 @@ GameObject:
   - component: {fileID: 8229005600383964861}
   - component: {fileID: 6644669704370506366}
   - component: {fileID: 9119315972113789235}
+  - component: {fileID: 3073105032171557348}
   m_Layer: 8
   m_Name: zombie1
   m_TagString: zombie1
@@ -2135,13 +2136,18 @@ MonoBehaviour:
   chaseDistance: 50
   attackDistance: 20
   loseChaseMultiplier: 1.2
+  baseHealth: {fileID: 0}
+  baseAttackDistance: 3.5
+  baseDamage: 10
+  patrolSpeed: 15
+  chaseSpeed: 40
   damage: 10
   attackCooldown: 2
   attackDelay: 1.5
   waypoints: []
   patrolMode: 2
   arrivalThreshold: 0.5
-  waitTimeAtPoint: 0.5
+  waitTimeAtPoint: 0
   currentState: 0
 --- !u!114 &9119315972113789235
 MonoBehaviour:
@@ -2158,6 +2164,29 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   isDead: 0
+  moneyReward: 50
+--- !u!95 &3073105032171557348
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6495772909149809430}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: dff67732c91f83a429942b352b289060, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6517445122205888655
 GameObject:
   m_ObjectHideFlags: 0

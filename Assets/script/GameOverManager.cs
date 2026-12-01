@@ -24,6 +24,10 @@ public class GameOverManager : MonoBehaviour
     [Tooltip("可選：不指定則自動記錄遊戲開始時玩家的初始位置")]
     public Transform customSpawnPoint;
 
+    [Header("Respawn Wait Settings")]
+    [Tooltip("玩家死亡後被傳送到這裡等待復活（請放在殭屍到不了、且離戰場很遠的地方）")]
+    public Transform respawnWaitPoint;
+
     private Vector3 initialPlayerPos;
     private Quaternion initialPlayerRot;
 
@@ -58,6 +62,13 @@ public class GameOverManager : MonoBehaviour
         // 記錄玩家初始位置與朝向
         if (playerHealth != null)
         {
+            // 有指定重生點：開局就把玩家傳送到重生點
+            if (customSpawnPoint != null)
+            {
+                TeleportPlayer(customSpawnPoint.position, customSpawnPoint.rotation);
+            }
+
+            // 記錄初始位置與朝向（沒指定重生點時復活會用這個）
             initialPlayerPos = playerHealth.transform.position;
             initialPlayerRot = playerHealth.transform.rotation;
         }
@@ -91,18 +102,23 @@ public class GameOverManager : MonoBehaviour
         Cursor.visible = true;
     }
 
-    // 當玩家血量歸零時呼叫（遊戲持續進行，不暫停 Time.timeScale）
     public void TriggerPlayerDied()
     {
         if (isGameOver || isPlayerDead) return;
         isPlayerDead = true;
 
+        // 傳送到等待區，並暫時停用玩家操作
+        if (respawnWaitPoint != null)
+            TeleportPlayer(respawnWaitPoint.position, respawnWaitPoint.rotation);
+
+        SetPlayerControl(false);
+
+        // 可選：You Died 面板只當作倒數提示用
         if (youDiedPanel != null)
             youDiedPanel.SetActive(true);
 
-        // 解鎖游標讓玩家等倒數完可以點按鈕
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (reviveButton != null)
+            reviveButton.gameObject.SetActive(false); // 自動復活，不再需要按鈕
 
         if (reviveCoroutine != null)
             StopCoroutine(reviveCoroutine);
@@ -112,10 +128,6 @@ public class GameOverManager : MonoBehaviour
 
     private IEnumerator ReviveCountdownRoutine()
     {
-        // 一開始鎖定按鈕（變暗、無法點選）
-        if (reviveButton != null)
-            reviveButton.interactable = false;
-
         float timer = reviveDelay;
         while (timer > 0f)
         {
@@ -126,17 +138,10 @@ public class GameOverManager : MonoBehaviour
             yield return null;
         }
 
-        // 倒數結束：顯示 0 並亮起按鈕（若希望倒數完直接隱藏數字，可把 "0" 改成 ""）
-        if (reviveCountdownText != null)
-            reviveCountdownText.text = "0";
-
-        if (reviveButton != null)
-            reviveButton.interactable = true;
-
         reviveCoroutine = null;
+        RevivePlayer(); // 倒數結束自動復活
     }
 
-    // 綁定到 You Died 介面的 Revive 按鈕
     public void RevivePlayer()
     {
         if (isGameOver || !isPlayerDead) return;
@@ -146,26 +151,39 @@ public class GameOverManager : MonoBehaviour
             Vector3 spawnPos = customSpawnPoint != null ? customSpawnPoint.position : initialPlayerPos;
             Quaternion spawnRot = customSpawnPoint != null ? customSpawnPoint.rotation : initialPlayerRot;
 
-            // 若玩家有掛 CharacterController，傳送位置前需先暫時關閉再開啟，避免座標被覆蓋
-            CharacterController cc = playerHealth.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-
-            playerHealth.transform.SetPositionAndRotation(spawnPos, spawnRot);
-
-            if (cc != null) cc.enabled = true;
-
-            // 呼叫 PlayerHealth 裡的復活方法回滿血量（不動基地血量）
-            playerHealth.SendMessage("RevivePlayer", SendMessageOptions.DontRequireReceiver);
+            TeleportPlayer(spawnPos, spawnRot);
+            playerHealth.RevivePlayer();
         }
 
+        SetPlayerControl(true);
         isPlayerDead = false;
 
         if (youDiedPanel != null)
             youDiedPanel.SetActive(false);
+    }
 
-        // 恢復鎖定準心游標
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+    private void TeleportPlayer(Vector3 pos, Quaternion rot)
+    {
+        if (playerHealth == null) return;
+
+        CharacterController cc = playerHealth.GetComponent<CharacterController>();
+        if (cc != null) cc.enabled = false;
+
+        playerHealth.transform.SetPositionAndRotation(pos, rot);
+
+        if (cc != null) cc.enabled = true;
+    }
+
+    // 死亡等待期間不讓玩家移動／開槍
+    private void SetPlayerControl(bool enabled)
+    {
+        if (playerHealth == null) return;
+
+        PlayerController pc = playerHealth.GetComponent<PlayerController>();
+        if (pc != null) pc.enabled = enabled;
+
+        ShootingController sc = playerHealth.GetComponentInChildren<ShootingController>(true);
+        if (sc != null) sc.enabled = enabled;
     }
 
     // 綁定到 Game Over 介面的 Restart 按鈕

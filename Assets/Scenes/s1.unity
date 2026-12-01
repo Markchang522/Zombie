@@ -379,6 +379,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 3506655485103664837, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_Name
+      value: ' SpawnPoint'
+      objectReference: {fileID: 0}
     - target: {fileID: 3512119053374884553, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
       propertyPath: m_IsTrigger
       value: 0
@@ -534,6 +538,26 @@ PrefabInstance:
     - target: {fileID: 5851713903703687090, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
       propertyPath: m_Layer
       value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: -90
       objectReference: {fileID: 0}
     - target: {fileID: 5963678957740492914, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
       propertyPath: m_Layer
@@ -1682,7 +1706,8 @@ MonoBehaviour:
   reviveDelay: 10
   baseHealth: {fileID: 0}
   playerHealth: {fileID: 0}
-  customSpawnPoint: {fileID: 0}
+  customSpawnPoint: {fileID: 914060247}
+  respawnWaitPoint: {fileID: 914060247}
 --- !u!4 &573254827
 Transform:
   m_ObjectHideFlags: 0
@@ -2051,6 +2076,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 913930113}
   m_CullTransparentMesh: 1
+--- !u!4 &914060247 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5892113071510791095, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
+  m_PrefabInstance: {fileID: 23391817}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1001754517
 GameObject:
   m_ObjectHideFlags: 0

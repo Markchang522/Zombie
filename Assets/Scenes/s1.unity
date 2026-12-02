@@ -3124,6 +3124,7 @@ MonoBehaviour:
   cameraTransform: {fileID: 1491596389}
   lookSensitivity: 180
   lookDeadzone: 0.15
+  mouseSensitivity: 0.1
   invertY: 0
   gravity: -50
   groundCheck: {fileID: 312441954}

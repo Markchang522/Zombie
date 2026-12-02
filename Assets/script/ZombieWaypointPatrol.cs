@@ -50,6 +50,10 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public float arrivalThreshold = 0.5f;
     public float waitTimeAtPoint = 0.5f;
 
+    [Header("Animation")]
+    [Tooltip("殭屍模型上的 Animator（留空會自動從子物件尋找）。需包含 Float 參數 Speed、Trigger 參數 Attack")]
+    public Animator animator;
+
     [Header("Current State (Read Only / Debug)")]
     public AIState currentState = AIState.Patrol;
 
@@ -69,6 +73,11 @@ public class ZombieWaypointPatrol : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         zombieHealth = GetComponent<ZombieHealth>();
         lastAttackTime = -attackCooldown;
+
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>();
+        }
     }
 
     void Start()
@@ -146,6 +155,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
         // 而是在 UpdateStateTransitions 裡把玩家視為「不存在」，殭屍繼續巡邏／攻擊基地
 
         UpdateStateTransitions();
+        UpdateMoveAnimation();
 
         switch (currentState)
         {
@@ -168,6 +178,14 @@ public class ZombieWaypointPatrol : MonoBehaviour
             case AIState.Dead:
                 break;
         }
+    }
+
+    // 用 agent 實際移動速度驅動 Idle / Walk / Run 的混合
+    void UpdateMoveAnimation()
+    {
+        if (animator == null || agent == null || !agent.enabled) return;
+
+        animator.SetFloat("Speed", agent.velocity.magnitude, 0.1f, Time.deltaTime);
     }
 
     void UpdateStateTransitions()
@@ -539,6 +557,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     private IEnumerator AttackWithDelay()
     {
         isAttacking = true;
+        if (animator != null) animator.SetTrigger("Attack");
 
         if (playerHealth == null && player != null)
         {
@@ -561,6 +580,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     private IEnumerator AttackBaseWithDelay()
     {
         isAttacking = true;
+        if (animator != null) animator.SetTrigger("Attack");
 
         if (baseHealth != null && !baseHealth.isDestroyed)
         {

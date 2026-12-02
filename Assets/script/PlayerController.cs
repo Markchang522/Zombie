@@ -15,6 +15,8 @@ public class PlayerController : MonoBehaviour
     public float lookSensitivity = 180f;
     [Tooltip("右搖桿死區門檻")]
     public float lookDeadzone = 0.15f;
+    [Tooltip("滑鼠靈敏度（每移動 1 像素轉幾度，建議 0.05 ~ 0.3）")]
+    public float mouseSensitivity = 0.1f;
     [Tooltip("是否反轉上下視角（勾選後往上推會低頭）")]
     public bool invertY = false;
 
@@ -90,7 +92,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // 2. 鍵盤 WASD / 方向鍵備用
+        // 2. 鍵盤 WASD / 方向鍵
         if (Keyboard.current != null)
         {
             float x = 0f;
@@ -123,24 +125,33 @@ public class PlayerController : MonoBehaviour
     {
         if (cameraTransform == null) return;
 
-        Vector2 lookInput = Vector2.zero;
+        float yaw = 0f;
+        float pitchDelta = 0f;
 
-        // 讀取手把右搖桿（左右轉頭、上下看）
+        // 1. 手把右搖桿（單位：度 / 秒，所以要乘 deltaTime）
         if (Gamepad.current != null)
         {
             Vector2 stick = Gamepad.current.rightStick.ReadValue();
             if (stick.magnitude > lookDeadzone)
             {
-                lookInput = stick;
+                yaw += stick.x * lookSensitivity * Time.deltaTime;
+                pitchDelta += stick.y * lookSensitivity * Time.deltaTime;
             }
         }
 
-        // 1. 左右轉向：旋轉玩家本體（Y 軸），讓 transform.forward 跟著轉
-        float yaw = lookInput.x * lookSensitivity * Time.deltaTime;
+        // 2. 滑鼠（delta 本身就是這一幀的位移，不能再乘 deltaTime）
+        //    只有游標被鎖定時才轉動視角，避免在選單／死亡畫面時鏡頭亂轉
+        if (Mouse.current != null && Cursor.lockState == CursorLockMode.Locked)
+        {
+            Vector2 mouseDelta = Mouse.current.delta.ReadValue();
+            yaw += mouseDelta.x * mouseSensitivity;
+            pitchDelta += mouseDelta.y * mouseSensitivity;
+        }
+
+        // 左右轉向：旋轉玩家本體（Y 軸），讓 transform.forward 跟著轉
         transform.Rotate(Vector3.up * yaw);
 
-        // 2. 上下轉向：只旋轉攝影機（X 軸），並限制在 -90 到 +90 度之間
-        float pitchDelta = lookInput.y * lookSensitivity * Time.deltaTime;
+        // 上下轉向：只旋轉攝影機（X 軸），並限制在 -90 到 +90 度之間
         if (invertY)
         {
             xRotation += pitchDelta;
@@ -200,7 +211,7 @@ public class PlayerController : MonoBehaviour
             jumpPressed = true;
         }
 
-        // 2. 鍵盤 Space 鍵備用
+        // 2. 鍵盤 Space 鍵
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             jumpPressed = true;

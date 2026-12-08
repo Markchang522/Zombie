@@ -2049,6 +2049,7 @@ GameObject:
   - component: {fileID: 6644669704370506366}
   - component: {fileID: 9119315972113789235}
   - component: {fileID: 3073105032171557348}
+  - component: {fileID: 744840989144093699}
   m_Layer: 8
   m_Name: zombie1
   m_TagString: zombie1
@@ -2190,6 +2191,24 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &744840989144093699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6495772909149809430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc4be3681d751749a705096d4168c8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinimapIcon
+  color: {r: 1, g: 0, b: 0, a: 1}
+  size: 0.5
+  iconHeight: 40
+  iconTexture: {fileID: 0}
+  rotateWithObject: 0
+  layerName: Minimap
 --- !u!1 &6517445122205888655
 GameObject:
   m_ObjectHideFlags: 0

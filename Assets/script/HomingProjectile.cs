@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Controls a projectile that follows a target and creates an explosion effect on impact
+/// Controls a projectile that follows a target, damages zombies and creates an explosion effect on impact
 /// </summary>
 namespace Mythmatic.TurretSystem
 {
@@ -10,6 +10,12 @@ namespace Mythmatic.TurretSystem
         [Header("Target Settings")]
         [Tooltip("The target that this projectile will follow")]
         public GameObject target;
+        [Tooltip("瞄準點高度（殭屍的 pivot 在腳底，往上抬才會打到身體）")]
+        public float targetHeightOffset = 1f;
+
+        [Header("Damage")]
+        [Tooltip("擊中殭屍造成的傷害")]
+        public int damage = 25;
 
         [Header("Movement Settings")]
         [Tooltip("How fast the projectile moves in units per second")]
@@ -20,7 +26,7 @@ namespace Mythmatic.TurretSystem
         [Range(0f, 720f)]
         public float rotationSpeed = 360f;
 
-        [Tooltip("How aggressively the projectile tracks the target (0-1). Higher values mean tighter tracking")]
+        [Tooltip("How aggressively the projectile tracks the target. Higher values mean tighter tracking")]
         [Range(0f, 10f)]
         public float homingStrength = 10f;
 
@@ -45,12 +51,12 @@ namespace Mythmatic.TurretSystem
         // Private runtime variables
         private Rigidbody rb;
         private float creationTime;
-        private float initialSpeed;
+        private bool hasHit = false;
+        private ZombieHealth targetHealth;
 
-        private void Awake()
+        private Vector3 TargetPoint
         {
-            // Store initial speed set in inspector
-            initialSpeed = speed;
+            get { return target.transform.position + Vector3.up * targetHeightOffset; }
         }
 
         /// <summary>
@@ -59,7 +65,8 @@ namespace Mythmatic.TurretSystem
         public void Initialize(GameObject enemy, float? projectileSpeed = null)
         {
             target = enemy;
-            // Only override speed if a new value is provided
+            targetHealth = enemy != null ? enemy.GetComponent<ZombieHealth>() : null;
+
             if (projectileSpeed.HasValue)
             {
                 speed = projectileSpeed.Value;
@@ -75,17 +82,17 @@ namespace Mythmatic.TurretSystem
 
             creationTime = Time.time;
 
-            // Set initial velocity
             if (target != null)
             {
-                Vector3 direction = (target.transform.position - transform.position).normalized;
+                Vector3 direction = (TargetPoint - transform.position).normalized;
                 rb.linearVelocity = direction * speed;
             }
         }
 
         private void FixedUpdate()
         {
-            if (target == null || rb == null)
+            // 目標消失或已死亡就自毀
+            if (target == null || rb == null || (targetHealth != null && targetHealth.isDead))
             {
                 DestroyProjectile();
                 return;
@@ -97,15 +104,15 @@ namespace Mythmatic.TurretSystem
                 return;
             }
 
-            Vector3 directionToTarget = (target.transform.position - transform.position).normalized;
+            Vector3 directionToTarget = (TargetPoint - transform.position).normalized;
+            if (directionToTarget == Vector3.zero) return;
+
             Quaternion targetRotation = Quaternion.LookRotation(directionToTarget);
-            Quaternion rotation = Quaternion.RotateTowards(
+            transform.rotation = Quaternion.RotateTowards(
                 transform.rotation,
                 targetRotation,
                 rotationSpeed * Time.fixedDeltaTime
             );
-
-            transform.rotation = rotation;
 
             Vector3 newVelocity = Vector3.Lerp(
                 rb.linearVelocity.normalized,
@@ -118,48 +125,48 @@ namespace Mythmatic.TurretSystem
 
         private void SpawnExplosion(Vector3 position)
         {
-            if (_explosionPrefab != null)
+            if (_explosionPrefab == null) return;
+
+            GameObject explosion = Instantiate(_explosionPrefab, position, Quaternion.identity);
+
+            ParticleSystem ps = explosion.GetComponent<ParticleSystem>();
+            if (ps != null)
             {
-                // Instantiate the explosion prefab
-                GameObject explosion = Instantiate(_explosionPrefab, position, Quaternion.identity);
-
-                // Get the particle system component
-                ParticleSystem particleSystem = explosion.GetComponent<ParticleSystem>();
-                if (particleSystem != null)
-                {
-                    // Stop default emission
-                    var emission = particleSystem.emission;
-                    emission.enabled = false;
-
-                    // Emit particles immediately
-                    particleSystem.Emit(particleCount);
-                }
-
-                // Clean up the explosion object after particles have played
-                float lifetime = particleSystem != null ? particleSystem.main.duration : 1f;
-                Destroy(explosion, lifetime);
+                var emission = ps.emission;
+                emission.enabled = false;
+                ps.Emit(particleCount);
             }
+
+            float lifetime = ps != null ? ps.main.duration : 1f;
+            Destroy(explosion, lifetime);
+        }
+
+        // 擊中任何東西：對殭屍造成傷害、產生爆炸、自毀
+        private void HitSomething(Collider other, Vector3 point)
+        {
+            if (hasHit) return;
+            hasHit = true;
+
+            ZombieHealth zombie = other.GetComponentInParent<ZombieHealth>();
+            if (zombie != null && !zombie.isDead)
+            {
+                zombie.TakeDamage(damage);
+            }
+
+            SpawnExplosion(point);
+            DestroyProjectile();
         }
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.gameObject == target)
-            {
-                // Use the first contact point for the explosion position
-                Vector3 impactPosition = collision.contacts[0].point;
-                SpawnExplosion(impactPosition);
-            }
-            DestroyProjectile();
+            HitSomething(collision.collider, collision.contacts[0].point);
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject == target)
-            {
-                // For trigger, use the current position
-                SpawnExplosion(transform.position);
-            }
-            DestroyProjectile();
+            // 只對殭屍的 Trigger 有反應，避免被感應區等 Trigger 誤觸發
+            if (other.GetComponentInParent<ZombieHealth>() == null) return;
+            HitSomething(other, transform.position);
         }
 
         private void DestroyProjectile()

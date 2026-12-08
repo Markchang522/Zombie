@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro; // 新增：使用 TextMeshPro 必須引入
+using TMPro; // 使用 TextMeshPro 必須引入
 
 public class ShootingController : MonoBehaviour
 {
@@ -34,7 +34,7 @@ public class ShootingController : MonoBehaviour
     public float reloadTime = 4f;
 
     [Header("UI")]
-    public TextMeshProUGUI ammoText; // 新增：用來綁定畫面上的 AmmoText
+    public TextMeshProUGUI ammoText; // 用來綁定畫面上的 AmmoText
 
     [Header("Animation")]
     [Tooltip("步槍的 Animator 元件（需包含 Bool 參數 shoot 與 Trigger 參數 reload）")]
@@ -72,7 +72,7 @@ public class ShootingController : MonoBehaviour
         }
 
         currentAmmo = maxAmmo;
-        UpdateAmmoUI(); // 新增：遊戲開始時顯示初始子彈數
+        UpdateAmmoUI(); // 遊戲開始時顯示初始子彈數
     }
 
     void Update()
@@ -166,7 +166,7 @@ public class ShootingController : MonoBehaviour
         if (aimCamera == null && firePoint == null) return;
 
         currentAmmo--;
-        UpdateAmmoUI(); // 新增：每次開火更新剩餘子彈
+        UpdateAmmoUI(); // 每次開火更新剩餘子彈
 
         singleShotAnimEndTime = Time.time + singleShotAnimDuration;
         SetShootAnim(true);
@@ -179,10 +179,21 @@ public class ShootingController : MonoBehaviour
         Debug.Log($"[Shoot] 剩餘子彈: {currentAmmo}/{maxAmmo}");
 
         Ray aimRay = GetCenterAimRay();
-        Debug.DrawRay(aimRay.origin, aimRay.direction * fireRange, Color.red, 1f);
 
         RaycastHit hit;
-        if (Physics.Raycast(aimRay, out hit, fireRange, hitMask, QueryTriggerInteraction.Ignore))
+        bool didHit = Physics.Raycast(aimRay, out hit, fireRange, hitMask, QueryTriggerInteraction.Ignore);
+
+        // Scene 視窗的除錯線：命中時畫到命中點（綠色），沒命中才畫滿射程（紅色）
+        if (didHit)
+        {
+            Debug.DrawLine(aimRay.origin, hit.point, Color.green, 1f);
+        }
+        else
+        {
+            Debug.DrawRay(aimRay.origin, aimRay.direction * fireRange, Color.red, 1f);
+        }
+
+        if (didHit)
         {
             Debug.Log($"[Shoot Check] hit.collider.name={hit.collider.name} | hit.transform.name={hit.transform.name} | hit.transform.root.name={hit.transform.root.name}");
 
@@ -220,7 +231,7 @@ public class ShootingController : MonoBehaviour
         if (isReloading || currentAmmo >= maxAmmo) return;
 
         isReloading = true;
-        UpdateAmmoUI(); // 新增：顯示換彈中提示
+        UpdateAmmoUI(); // 顯示換彈中提示
         SetShootAnim(false);
 
         if (animator != null)
@@ -241,7 +252,7 @@ public class ShootingController : MonoBehaviour
     {
         currentAmmo = maxAmmo;
         isReloading = false;
-        UpdateAmmoUI(); // 新增：換彈完成後恢復顯示滿彈
+        UpdateAmmoUI(); // 換彈完成後恢復顯示滿彈
 
         if (animator != null)
         {
@@ -251,7 +262,7 @@ public class ShootingController : MonoBehaviour
         Debug.Log($"[Reload] 換彈完成！目前子彈: {currentAmmo}/{maxAmmo}");
     }
 
-    // 新增：更新子彈 UI 顯示
+    // 更新子彈 UI 顯示
     void UpdateAmmoUI()
     {
         if (ammoText != null)

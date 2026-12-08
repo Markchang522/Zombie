@@ -2146,8 +2146,9 @@ MonoBehaviour:
   attackDelay: 1.5
   waypoints: []
   patrolMode: 2
-  arrivalThreshold: 0.5
+  arrivalThreshold: 5
   waitTimeAtPoint: 0
+  animator: {fileID: 0}
   currentState: 0
 --- !u!114 &9119315972113789235
 MonoBehaviour:
@@ -2165,6 +2166,8 @@ MonoBehaviour:
   currentHealth: 0
   isDead: 0
   moneyReward: 50
+  animator: {fileID: 0}
+  destroyDelay: 4
 --- !u!95 &3073105032171557348
 Animator:
   serializedVersion: 7

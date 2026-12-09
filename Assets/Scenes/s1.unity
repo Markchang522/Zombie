@@ -9290,18 +9290,21 @@ MonoBehaviour:
   zombiePrefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
   spawnRoutes:
   - routeName: 0
+    isEnabled: 0
     spawnPoint: {fileID: 448064672}
     waypoints:
     - {fileID: 597747898}
     - {fileID: 1537706976}
     - {fileID: 1139647843}
   - routeName: 1
+    isEnabled: 0
     spawnPoint: {fileID: 1047871177}
     waypoints:
     - {fileID: 436589392}
     - {fileID: 1250352359}
     - {fileID: 1139647843}
   - routeName: 2
+    isEnabled: 0
     spawnPoint: {fileID: 772227272}
     waypoints:
     - {fileID: 1479489828}
@@ -9309,6 +9312,7 @@ MonoBehaviour:
     - {fileID: 1250352359}
     - {fileID: 1139647843}
   - routeName: 3
+    isEnabled: 0
     spawnPoint: {fileID: 202980451}
     waypoints:
     - {fileID: 1978935733}
@@ -9318,6 +9322,7 @@ MonoBehaviour:
     - {fileID: 1250352359}
     - {fileID: 1139647843}
   - routeName: 4
+    isEnabled: 0
     spawnPoint: {fileID: 1508618074}
     waypoints:
     - {fileID: 1007092424}
@@ -9325,6 +9330,7 @@ MonoBehaviour:
     - {fileID: 1250352359}
     - {fileID: 1139647843}
   - routeName: 5
+    isEnabled: 1
     spawnPoint: {fileID: 166243181}
     waypoints:
     - {fileID: 1000185877}
@@ -9335,6 +9341,7 @@ MonoBehaviour:
     - {fileID: 104299772}
     - {fileID: 908250318}
   - routeName: 6_1
+    isEnabled: 0
     spawnPoint: {fileID: 1644079066}
     waypoints:
     - {fileID: 1019022459}
@@ -9342,6 +9349,7 @@ MonoBehaviour:
     - {fileID: 104299772}
     - {fileID: 908250318}
   - routeName: 6_2
+    isEnabled: 0
     spawnPoint: {fileID: 1644079066}
     waypoints:
     - {fileID: 216345271}
@@ -9351,6 +9359,7 @@ MonoBehaviour:
     - {fileID: 54776025}
     - {fileID: 929503612}
   - routeName: 7
+    isEnabled: 0
     spawnPoint: {fileID: 435648872}
     waypoints:
     - {fileID: 570227120}
@@ -9360,6 +9369,7 @@ MonoBehaviour:
     - {fileID: 104299772}
     - {fileID: 908250318}
   - routeName: 8
+    isEnabled: 0
     spawnPoint: {fileID: 849799762}
     waypoints:
     - {fileID: 105743896}
@@ -9371,12 +9381,14 @@ MonoBehaviour:
     - {fileID: 33081859}
     - {fileID: 762490132}
   - routeName: 9
+    isEnabled: 0
     spawnPoint: {fileID: 109956709}
     waypoints:
     - {fileID: 1759479313}
     - {fileID: 33081859}
     - {fileID: 762490132}
   - routeName: 10
+    isEnabled: 0
     spawnPoint: {fileID: 2056281149}
     waypoints:
     - {fileID: 1212678651}

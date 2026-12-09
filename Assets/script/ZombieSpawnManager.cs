@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ZombieSpawnManager : MonoBehaviour
@@ -7,6 +8,8 @@ public class ZombieSpawnManager : MonoBehaviour
     public class SpawnRoute
     {
         public string routeName = "Route";
+        [Tooltip("勾選才會使用這條路線生成殭屍；取消勾選就暫停這條路線")]
+        public bool isEnabled = true;
         [Tooltip("這個路線的殭屍生成點")]
         public Transform spawnPoint;
         [Tooltip("這個生成點對應的固定路徑點（依順序排好）")]
@@ -15,16 +18,16 @@ public class ZombieSpawnManager : MonoBehaviour
 
     public enum SpawnOrderMode
     {
-        RandomRoute, // 每次隨機挑 1 組（生成點 + 對應路徑）
-        Sequential   // 依序輪流 0 -> 1 -> 2 -> 0
+        RandomRoute, // 每次隨機挑 1 組（只在已啟用的路線中挑）
+        Sequential   // 依序輪流（只輪流已啟用的路線）
     }
 
     [Header("Zombie Prefab")]
     [Tooltip("殭屍 Prefab（需包含 NavMeshAgent 與 ZombieWaypointPatrol）")]
     public GameObject zombiePrefab;
 
-    [Header("3 Spawn Points & 3 Paths")]
-    [Tooltip("建議設定 3 組，每組包含 1 個生成點與 1 條對應路徑")]
+    [Header("Spawn Routes（每組 = 1 個生成點 + 1 條路徑）")]
+    [Tooltip("每條路線都有「Is Enabled」，只有勾選的路線會生成殭屍")]
     public SpawnRoute[] spawnRoutes;
     public SpawnOrderMode orderMode = SpawnOrderMode.RandomRoute;
 
@@ -56,29 +59,71 @@ public class ZombieSpawnManager : MonoBehaviour
         }
     }
 
+    // 目前可用的路線（已啟用、有生成點）的索引清單
+    List<int> GetEnabledRouteIndices()
+    {
+        List<int> indices = new List<int>();
+
+        if (spawnRoutes == null) return indices;
+
+        for (int i = 0; i < spawnRoutes.Length; i++)
+        {
+            SpawnRoute route = spawnRoutes[i];
+            if (route != null && route.isEnabled && route.spawnPoint != null)
+            {
+                indices.Add(i);
+            }
+        }
+
+        return indices;
+    }
+
     public void SpawnZombie()
     {
-        if (zombiePrefab == null || spawnRoutes == null || spawnRoutes.Length == 0) return;
+        if (zombiePrefab == null) return;
 
-        int chosenIndex = 0;
+        List<int> candidates = GetEnabledRouteIndices();
+        if (candidates.Count == 0) return; // 沒有任何啟用的路線，不生成
+
+        int chosenIndex;
         if (orderMode == SpawnOrderMode.RandomRoute)
         {
-            chosenIndex = Random.Range(0, spawnRoutes.Length);
+            chosenIndex = candidates[Random.Range(0, candidates.Count)];
         }
         else
         {
-            chosenIndex = nextRouteIndex % spawnRoutes.Length;
+            chosenIndex = candidates[nextRouteIndex % candidates.Count];
             nextRouteIndex++;
         }
 
         SpawnRoute route = spawnRoutes[chosenIndex];
-        if (route == null || route.spawnPoint == null) return;
 
         GameObject zombieObj = Instantiate(zombiePrefab, route.spawnPoint.position, route.spawnPoint.rotation);
         ZombieWaypointPatrol patrol = zombieObj.GetComponent<ZombieWaypointPatrol>();
         if (patrol != null)
         {
             patrol.SetPath(route.waypoints);
+        }
+    }
+
+    // ---- 遊戲中動態開關路線（給其他腳本呼叫，例如依波次解鎖新路線）----
+
+    public void SetRouteEnabled(int index, bool value)
+    {
+        if (spawnRoutes == null || index < 0 || index >= spawnRoutes.Length) return;
+        if (spawnRoutes[index] != null) spawnRoutes[index].isEnabled = value;
+    }
+
+    public void SetRouteEnabled(string routeName, bool value)
+    {
+        if (spawnRoutes == null) return;
+
+        foreach (SpawnRoute route in spawnRoutes)
+        {
+            if (route != null && route.routeName == routeName)
+            {
+                route.isEnabled = value;
+            }
         }
     }
 }

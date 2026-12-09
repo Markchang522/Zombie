@@ -2140,6 +2140,8 @@ MonoBehaviour:
   baseHealth: {fileID: 0}
   baseAttackDistance: 3.5
   baseDamage: 10
+  baseNavSampleRadius: 10
+  baseStuckAttackDistance: 8
   patrolSpeed: 15
   chaseSpeed: 40
   damage: 10
@@ -2147,7 +2149,7 @@ MonoBehaviour:
   attackDelay: 1.5
   waypoints: []
   patrolMode: 2
-  arrivalThreshold: 5
+  arrivalThreshold: 10
   waitTimeAtPoint: 0
   animator: {fileID: 0}
   currentState: 0

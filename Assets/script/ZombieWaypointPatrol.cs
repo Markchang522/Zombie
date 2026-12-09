@@ -31,6 +31,10 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public BaseHealth baseHealth;            // 留空會自動尋找場景中的 BaseHealth
     public float baseAttackDistance = 3.5f;  // 距離基地圍牆多近開始攻擊
     public int baseDamage = 10;              // 每次攻擊基地的傷害
+    [Tooltip("前往基地時，目的地會吸附到這個半徑內最近的 NavMesh 位置（基地圍牆常在 NavMesh 外，直接設定會導致走不過去）")]
+    public float baseNavSampleRadius = 10f;
+    [Tooltip("走完路線後卡在基地附近（走不到攻擊距離）時，距離基地在此範圍內就直接開始攻擊基地")]
+    public float baseStuckAttackDistance = 8f;
 
     [Header("Movement Speed")]
     public float patrolSpeed = 1.5f;  // 走固定路線／前往基地時的速度
@@ -50,6 +54,14 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public float arrivalThreshold = 0.5f;
     public float waitTimeAtPoint = 0.5f;
 
+    [Header("Crowd Settings（避免殭屍擠在同一個點）")]
+    [Tooltip("每隻殭屍的目標點會在路線點周圍隨機偏移這麼遠（公尺），大家就不會都擠向同一個點。0 = 不偏移")]
+    public float waypointRandomRadius = 2f;
+    [Tooltip("卡住時，離目標點在「抵達距離 + 這個數值」內就視為已抵達（前面被擠住的殭屍才能放行）")]
+    public float crowdArriveExtraDistance = 4f;
+    [Tooltip("是否隨機化避障優先順序，讓擠在一起的殭屍有先後，不會互相卡死")]
+    public bool randomizeAvoidancePriority = true;
+
     [Header("Animation")]
     [Tooltip("殭屍模型上的 Animator（留空會自動從子物件尋找）。需包含 Float 參數 Speed、Trigger 參數 Attack")]
     public Animator animator;
@@ -60,19 +72,31 @@ public class ZombieWaypointPatrol : MonoBehaviour
     private NavMeshAgent agent;
     private PlayerHealth playerHealth;
     private ZombieHealth zombieHealth;
-    private Collider baseCollider;
+    private Collider[] baseColliders;
+    private float nextBaseRepathTime = 0f;
+    private float baseStuckTimer = 0f;
+    private bool forceAttackBase = false;
+    private bool warnedBaseUnreachable = false;
     private int currentIndex = 0;
     private int direction = 1;
     private float waitTimer = 0f;
     private bool isWaiting = false;
     private bool isFinishedPatrol = false;
     private float stuckTimer = 0f;
+    private Vector3[] waypointOffsets;   // 這隻殭屍在每個路線點上的隨機偏移
+    private bool[] waypointOffsetReady;
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         zombieHealth = GetComponent<ZombieHealth>();
         lastAttackTime = -attackCooldown;
+
+        if (randomizeAvoidancePriority && agent != null)
+        {
+            // 數字越小優先權越高；隨機化後，擠在一起時會有人先讓路
+            agent.avoidancePriority = Random.Range(30, 70);
+        }
 
         if (animator == null)
         {
@@ -103,7 +127,8 @@ public class ZombieWaypointPatrol : MonoBehaviour
 
         if (baseHealth != null)
         {
-            baseCollider = baseHealth.GetComponentInChildren<Collider>();
+            // 基地可能由多個碰撞體組成（圍牆等），全部納入，才能算出真正最近的點
+            baseColliders = baseHealth.GetComponentsInChildren<Collider>();
         }
 
         currentState = AIState.Patrol;
@@ -121,11 +146,15 @@ public class ZombieWaypointPatrol : MonoBehaviour
             return;
 
         waypoints = newWaypoints;
+        waypointOffsets = null;
+        waypointOffsetReady = null;
         currentIndex = 0;
         direction = 1;
         isWaiting = false;
         waitTimer = 0f;
         isFinishedPatrol = false;
+        forceAttackBase = false;
+        baseStuckTimer = 0f;
         isAttacking = false;
         StopActiveAttackRoutine();
 
@@ -200,7 +229,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
 
         bool canAttackBase = baseHealth != null &&
                              !baseHealth.isDestroyed &&
-                             GetDistanceToBase() <= GetBaseAttackRange();
+                             (forceAttackBase || GetDistanceToBase() <= GetBaseAttackRange());
 
         switch (currentState)
         {
@@ -328,7 +357,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
         {
             if (baseHealth != null && !baseHealth.isDestroyed)
             {
-                agent.SetDestination(GetClosestPointOnBase());
+                agent.SetDestination(GetBaseNavTarget());
             }
         }
         else if (waypoints != null && waypoints.Length > 0)
@@ -351,13 +380,54 @@ public class ZombieWaypointPatrol : MonoBehaviour
         }
     }
 
+    // 回傳所有基地碰撞體中，離殭屍最近的那個點
     Vector3 GetClosestPointOnBase()
     {
-        if (baseCollider != null)
+        Vector3 from = transform.position;
+        Vector3 best = baseHealth.transform.position;
+        float bestSqr = Mathf.Infinity;
+
+        if (baseColliders != null)
         {
-            return baseCollider.ClosestPoint(transform.position);
+            foreach (Collider c in baseColliders)
+            {
+                if (c == null || !c.enabled || !c.gameObject.activeInHierarchy) continue;
+
+                Vector3 p;
+                MeshCollider mc = c as MeshCollider;
+                if (mc != null && !mc.convex)
+                {
+                    // 非凸面 MeshCollider 不支援 ClosestPoint，改用包圍盒
+                    p = c.bounds.ClosestPoint(from);
+                }
+                else
+                {
+                    p = c.ClosestPoint(from);
+                }
+
+                float d = (p - from).sqrMagnitude;
+                if (d < bestSqr)
+                {
+                    bestSqr = d;
+                    best = p;
+                }
+            }
         }
-        return baseHealth.transform.position;
+
+        return best;
+    }
+
+    // 前往基地用的導航目的地：把最近點吸附到附近的 NavMesh 上
+    Vector3 GetBaseNavTarget()
+    {
+        Vector3 point = GetClosestPointOnBase();
+
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(point, out hit, baseNavSampleRadius, NavMesh.AllAreas))
+        {
+            return hit.position;
+        }
+        return point;
     }
 
     // 有效的基地攻擊距離：至少要比 agent 能走到的最近距離（stoppingDistance + 半徑）大一點，
@@ -409,7 +479,21 @@ public class ZombieWaypointPatrol : MonoBehaviour
             if (baseHealth != null && !baseHealth.isDestroyed)
             {
                 agent.isStopped = false;
-                agent.SetDestination(GetClosestPointOnBase());
+
+                // 只在「沒有路徑」或「目標點明顯改變」時才重新指定目的地。
+                // 重複對同一個目標 SetDestination 會讓路徑每次都重算，Scene 裡的路線會一閃一閃。
+                if (Time.time >= nextBaseRepathTime)
+                {
+                    nextBaseRepathTime = Time.time + 0.5f;
+                    Vector3 baseTarget = GetBaseNavTarget();
+                    bool needRepath = !agent.hasPath && !agent.pathPending;
+                    if (!needRepath && (agent.destination - baseTarget).sqrMagnitude > 1f)
+                        needRepath = true;
+                    if (needRepath)
+                        agent.SetDestination(baseTarget);
+                }
+
+                CheckStuckNearBase();
             }
             return;
         }
@@ -427,7 +511,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (currentTarget != null && !agent.pathPending)
         {
             Vector3 p = transform.position;
-            Vector3 t = currentTarget.position;
+            Vector3 t = GetWaypointPosition(currentIndex);
             p.y = 0f;
             t.y = 0f;
             arrived = Vector3.Distance(p, t) <= arriveDist;
@@ -451,11 +535,11 @@ public class ZombieWaypointPatrol : MonoBehaviour
             if (stuckTarget != null)
             {
                 Vector3 a = transform.position;
-                Vector3 b = stuckTarget.position;
+                Vector3 b = GetWaypointPosition(currentIndex);
                 a.y = 0f;
                 b.y = 0f;
 
-                if (Vector3.Distance(a, b) <= arriveDist + 2f)
+                if (Vector3.Distance(a, b) <= arriveDist + crowdArriveExtraDistance)
                 {
                     arrived = true;   // 已經在目標點附近只是停下來，視為抵達
                 }
@@ -508,6 +592,32 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 AdvanceWaypoint();
                 MoveToCurrentWaypoint();
             }
+        }
+    }
+
+    // 走完路線後卡住（走不到基地攻擊距離）時的保險：
+    // 在基地附近就直接攻擊；離基地很遠則印出警告，提示 NavMesh 可能沒連到基地
+    void CheckStuckNearBase()
+    {
+        bool notMoving = !agent.pathPending && agent.velocity.magnitude < 0.1f;
+        baseStuckTimer = notMoving ? baseStuckTimer + Time.deltaTime : 0f;
+
+        if (baseStuckTimer < 1.5f) return;
+        baseStuckTimer = 0f;
+
+        float dist = GetDistanceToBase();
+
+        if (dist <= baseStuckAttackDistance)
+        {
+            forceAttackBase = true;
+            SetState(AIState.AttackBase);
+        }
+        else if (!warnedBaseUnreachable)
+        {
+            warnedBaseUnreachable = true;
+            Debug.LogWarning($"[Zombie] {name} 走完路線後停住，無法前往基地｜距離基地={dist:F1}m｜" +
+                             $"pathStatus={agent.pathStatus}｜目標點={GetBaseNavTarget()}｜自己位置={transform.position}｜" +
+                             "請檢查最後一個路徑點到基地之間 NavMesh 是否連通", this);
         }
     }
 
@@ -630,8 +740,42 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (target != null)
         {
             agent.isStopped = false;
-            agent.SetDestination(target.position);
+            agent.SetDestination(GetWaypointPosition(currentIndex));
         }
+    }
+
+    // 取得這隻殭屍在某個路線點的目標位置：路線點加上固定的隨機偏移（每個點只抽一次）
+    Vector3 GetWaypointPosition(int index)
+    {
+        Vector3 basePos = waypoints[index].position;
+
+        if (waypointRandomRadius <= 0f) return basePos;
+
+        if (waypointOffsets == null || waypointOffsets.Length != waypoints.Length)
+        {
+            waypointOffsets = new Vector3[waypoints.Length];
+            waypointOffsetReady = new bool[waypoints.Length];
+        }
+
+        if (!waypointOffsetReady[index])
+        {
+            Vector2 r = Random.insideUnitCircle * waypointRandomRadius;
+            Vector3 candidate = basePos + new Vector3(r.x, 0f, r.y);
+
+            // 偏移後的點要在 NavMesh 上，否則退回原本的路線點
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(candidate, out hit, waypointRandomRadius + 1f, NavMesh.AllAreas))
+            {
+                waypointOffsets[index] = hit.position - basePos;
+            }
+            else
+            {
+                waypointOffsets[index] = Vector3.zero;
+            }
+            waypointOffsetReady[index] = true;
+        }
+
+        return basePos + waypointOffsets[index];
     }
 
     void StopAtFinalPoint()
@@ -648,7 +792,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
             else
             {
                 SetState(AIState.Patrol);
-                agent.SetDestination(GetClosestPointOnBase());
+                agent.SetDestination(GetBaseNavTarget());
             }
         }
         else

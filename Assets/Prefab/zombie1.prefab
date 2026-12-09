@@ -2169,6 +2169,10 @@ MonoBehaviour:
   moneyReward: 50
   animator: {fileID: 0}
   destroyDelay: 4
+  bloodEffectPrefab: {fileID: 0}
+  useDefaultBlood: 1
+  defaultBloodCount: 40
+  bloodEffectLifetime: 2
 --- !u!95 &3073105032171557348
 Animator:
   serializedVersion: 7

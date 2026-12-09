@@ -44,14 +44,6 @@ BlendTree:
     m_DirectBlendParameter: Speed
     m_Mirror: 0
   - serializedVersion: 2
-    m_Motion: {fileID: -203655887218126122, guid: 5233f34f49fb5fa4e9b0287b2a49d061, type: 3}
-    m_Threshold: 1
-    m_Position: {x: 0, y: 0}
-    m_TimeScale: 1
-    m_CycleOffset: 0
-    m_DirectBlendParameter: Speed
-    m_Mirror: 0
-  - serializedVersion: 2
     m_Motion: {fileID: -203655887218126122, guid: 60a3d92838f685548a00ca22237a7d67, type: 3}
     m_Threshold: 4
     m_Position: {x: 0, y: 0}
@@ -147,7 +139,7 @@ AnimatorStateMachine:
     m_Position: {x: 350, y: -60, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -1464860469226798850}
-    m_Position: {x: 550, y: -30, z: 0}
+    m_Position: {x: 600, y: -70, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 8780892423924316865}
     m_Position: {x: 340, y: 10, z: 0}
@@ -157,7 +149,7 @@ AnimatorStateMachine:
   m_EntryTransitions: []
   m_StateMachineTransitions: {}
   m_StateMachineBehaviours: []
-  m_AnyStatePosition: {x: 570, y: -130, z: 0}
+  m_AnyStatePosition: {x: 600, y: -130, z: 0}
   m_EntryPosition: {x: 370, y: -130, z: 0}
   m_ExitPosition: {x: 430, y: -280, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}

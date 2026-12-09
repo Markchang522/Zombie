@@ -58,6 +58,9 @@ namespace Mythmatic.TurretSystem
         [Tooltip("射線可命中的圖層（砲台自己和玩家會自動略過）")]
         [SerializeField] private LayerMask hitMask = ~0;
 
+        [Tooltip("勾選：射線與彈道保持水平，不會往下斜。砲口高度必須落在殭屍身體高度內（約 0.3 到 1.5 公尺）才打得到")]
+        [SerializeField] private bool shootHorizontally = true;
+
         [Tooltip("射擊散布角度（0 = 百發百中）")]
         [Range(0f, 10f)]
         [SerializeField] private float spreadAngle = 0f;
@@ -72,6 +75,12 @@ namespace Mythmatic.TurretSystem
 
         [Tooltip("開火時在砲口生成的特效（槍口火光）")]
         [SerializeField] private GameObject muzzleFlashPrefab;
+
+        [Tooltip("勾選：槍口火光朝射線方向（會跟著瞄準點上下傾斜）。取消：沿砲台正面水平噴出")]
+        [SerializeField] private bool flashFollowsShotDirection = false;
+
+        [Tooltip("槍口火光的旋轉修正（度）。特效朝錯方向時調整，例如特效朝下就試 X = -90 或 90")]
+        [SerializeField] private Vector3 muzzleFlashRotationOffset = Vector3.zero;
 
         [Tooltip("射線命中位置生成的特效")]
         [FormerlySerializedAs("explosionPrefab")]
@@ -121,6 +130,37 @@ namespace Mythmatic.TurretSystem
             {
                 audioSource = GetComponent<AudioSource>();
             }
+
+            // 沒有手動指定 Animator 時，自動從自己或子物件尋找
+            if (animator == null)
+            {
+                animator = GetComponentInChildren<Animator>();
+            }
+
+            if (animator == null)
+            {
+                Debug.LogWarning($"[Turret] {name} 找不到 Animator，攻擊動畫不會播放。", this);
+            }
+            else
+            {
+                if (animator.runtimeAnimatorController == null)
+                {
+                    Debug.LogWarning($"[Turret] {name} 的 Animator 沒有指定 Controller，攻擊動畫不會播放。", this);
+                }
+                else if (!HasAnimatorParameter("Attack", AnimatorControllerParameterType.Bool))
+                {
+                    Debug.LogWarning($"[Turret] {name} 的 Animator Controller 沒有名為 Attack 的 Bool 參數（名稱需完全一致）。", this);
+                }
+            }
+        }
+
+        private bool HasAnimatorParameter(string paramName, AnimatorControllerParameterType type)
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+            {
+                if (p.name == paramName && p.type == type) return true;
+            }
+            return false;
         }
 
         // 找射程內最近的活殭屍
@@ -220,6 +260,7 @@ namespace Mythmatic.TurretSystem
             if (isFiring != firing)
             {
                 isFiring = firing;
+                if (logDebug) Debug.Log($"[Turret] {name} 攻擊動畫 Attack = {firing}", this);
                 if (animator != null)
                 {
                     animator.SetBool("Attack", firing);
@@ -255,7 +296,12 @@ namespace Mythmatic.TurretSystem
         private void ShootRayFrom(Vector3 origin, Quaternion muzzleRotation, string muzzleName)
         {
             // 射線直接朝目標點射出（砲管沒有上下轉動，但射線仍會精準打向目標身體）
-            Vector3 direction = (TargetPoint - origin).normalized;
+            Vector3 direction = TargetPoint - origin;
+            if (shootHorizontally)
+            {
+                direction.y = 0f; // 水平射擊：只取水平方向，彈道不會往下斜
+            }
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
 
             if (spreadAngle > 0f)
             {
@@ -265,7 +311,11 @@ namespace Mythmatic.TurretSystem
 
             if (muzzleFlashPrefab != null)
             {
-                GameObject flash = Instantiate(muzzleFlashPrefab, origin, muzzleRotation);
+                // 預設沿砲台正面（水平）噴出；也可選擇跟隨射線方向
+                Quaternion baseRotation = flashFollowsShotDirection
+                    ? Quaternion.LookRotation(direction)
+                    : Quaternion.LookRotation(transform.forward, Vector3.up);
+                GameObject flash = Instantiate(muzzleFlashPrefab, origin, baseRotation * Quaternion.Euler(muzzleFlashRotationOffset));
                 Destroy(flash, 1f);
             }
 
@@ -286,7 +336,7 @@ namespace Mythmatic.TurretSystem
                 ZombieHealth zombie = hit.collider.GetComponentInParent<ZombieHealth>();
                 if (zombie != null && !zombie.isDead)
                 {
-                    zombie.TakeDamage(damagePerShot);
+                    zombie.TakeDamage(damagePerShot, hit.point, hit.normal);
                     hitLog = $"擊中殭屍 {zombie.gameObject.name}（部位: {hit.collider.name}），造成 {damagePerShot} 傷害｜剩餘血量: {zombie.currentHealth}/{zombie.maxHealth}";
                 }
                 else if (zombie != null)
@@ -375,4 +425,3 @@ namespace Mythmatic.TurretSystem
         }
     }
 }
-

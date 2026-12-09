@@ -202,7 +202,7 @@ public class ShootingController : MonoBehaviour
             {
                 if (!zombieHealth.isDead)
                 {
-                    zombieHealth.TakeDamage(damagePerShot);
+                    zombieHealth.TakeDamage(damagePerShot, hit.point, hit.normal);
                     Debug.Log($"[Zombie Hit] 擊中 {zombieHealth.gameObject.name}（部位: {hit.collider.name}），造成 {damagePerShot} 傷害｜剩餘血量: {zombieHealth.currentHealth}/{zombieHealth.maxHealth}");
                 }
                 else

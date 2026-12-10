@@ -54,6 +54,12 @@ public class ShootingController : MonoBehaviour
     private bool isReloading = false;
     private bool wasTriggerPulledLastFrame = false;
 
+    // 給 WeaponSwitcher 判斷：換彈中不能換槍
+    public bool IsReloading { get { return isReloading; } }
+
+    // 每開一槍觸發一次，給 WeaponEffects 播放特效（是否命中、命中資訊、彈道終點）
+    public event System.Action<bool, RaycastHit, Vector3> Fired;
+
     void Start()
     {
         if (aimCamera == null)
@@ -182,6 +188,8 @@ public class ShootingController : MonoBehaviour
 
         RaycastHit hit;
         bool didHit = Physics.Raycast(aimRay, out hit, fireRange, hitMask, QueryTriggerInteraction.Ignore);
+
+        Fired?.Invoke(didHit, hit, didHit ? hit.point : aimRay.origin + aimRay.direction * fireRange);
 
         // Scene 視窗的除錯線：命中時畫到命中點（綠色），沒命中才畫滿射程（紅色）
         if (didHit)

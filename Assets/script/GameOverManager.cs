@@ -28,12 +28,26 @@ public class GameOverManager : MonoBehaviour
     [Tooltip("玩家死亡後被傳送到這裡等待復活（請放在殭屍到不了、且離戰場很遠的地方）")]
     public Transform respawnWaitPoint;
 
+    [Header("Death Spectator Camera（死亡等待時的自由攝影機）")]
+    [Tooltip("勾選：死亡等待復活時改成可以自由移動的攝影機，不再是黑畫面")]
+    public bool useSpectatorCamera = true;
+    [Tooltip("可選：不指定會在遊戲開始時自動產生一台")]
+    public FreeSpectatorCamera spectatorCamera;
+    [Tooltip("自由攝影機時，You Died 面板背景的不透明度（0 = 完全透明，1 = 原本的黑底）")]
+    [Range(0f, 1f)]
+    public float spectatorPanelAlpha = 0.15f;
+    [Tooltip("在畫面下方顯示自由攝影機的操作提示")]
+    public bool showSpectatorHint = true;
+
     private Vector3 initialPlayerPos;
     private Quaternion initialPlayerRot;
 
     private bool isGameOver = false;
     private bool isPlayerDead = false;
     private Coroutine reviveCoroutine;
+    private Image youDiedBackground;
+    private Color youDiedBackgroundColor;
+    private GameObject spectatorHint;
 
     void Awake()
     {
@@ -72,6 +86,21 @@ public class GameOverManager : MonoBehaviour
             initialPlayerPos = playerHealth.transform.position;
             initialPlayerRot = playerHealth.transform.rotation;
         }
+
+        if (youDiedPanel != null)
+        {
+            youDiedBackground = youDiedPanel.GetComponent<Image>();
+            if (youDiedBackground != null) youDiedBackgroundColor = youDiedBackground.color;
+        }
+
+        if (useSpectatorCamera && spectatorCamera == null)
+        {
+            // 先關掉再加元件，避免和玩家的攝影機同時有兩個 AudioListener
+            GameObject camObj = new GameObject("SpectatorCamera");
+            camObj.SetActive(false);
+            camObj.AddComponent<Camera>();
+            spectatorCamera = camObj.AddComponent<FreeSpectatorCamera>();
+        }
     }
 
     // 當基地血量歸零時呼叫
@@ -90,6 +119,8 @@ public class GameOverManager : MonoBehaviour
         if (youDiedPanel != null)
             youDiedPanel.SetActive(false);
 
+        StopSpectating();
+
         if (gameOverTitleText != null)
             gameOverTitleText.text = reason;
 
@@ -107,6 +138,9 @@ public class GameOverManager : MonoBehaviour
         if (isGameOver || isPlayerDead) return;
         isPlayerDead = true;
 
+        // 要在傳送之前開始，自由攝影機才會從玩家死掉的位置出發
+        bool spectating = StartSpectating();
+
         // 傳送到等待區，並暫時停用玩家操作
         if (respawnWaitPoint != null)
             TeleportPlayer(respawnWaitPoint.position, respawnWaitPoint.rotation);
@@ -116,6 +150,19 @@ public class GameOverManager : MonoBehaviour
         // 可選：You Died 面板只當作倒數提示用
         if (youDiedPanel != null)
             youDiedPanel.SetActive(true);
+
+        // 自由攝影機時把黑底調成半透明，看得到外面的戰場
+        if (youDiedBackground != null)
+        {
+            Color c = youDiedBackgroundColor;
+            if (spectating) c.a = spectatorPanelAlpha;
+            youDiedBackground.color = c;
+        }
+
+        if (spectatorHint == null && spectating && showSpectatorHint)
+            spectatorHint = CreateSpectatorHint();
+        if (spectatorHint != null)
+            spectatorHint.SetActive(spectating);
 
         if (reviveButton != null)
             reviveButton.gameObject.SetActive(false); // 自動復活，不再需要按鈕
@@ -155,11 +202,66 @@ public class GameOverManager : MonoBehaviour
             playerHealth.RevivePlayer();
         }
 
+        StopSpectating();
         SetPlayerControl(true);
         isPlayerDead = false;
 
         if (youDiedPanel != null)
             youDiedPanel.SetActive(false);
+    }
+
+    private bool StartSpectating()
+    {
+        if (!useSpectatorCamera || spectatorCamera == null || playerHealth == null) return false;
+
+        Camera playerCamera = GetPlayerCamera();
+        if (playerCamera == null) return false;
+
+        spectatorCamera.Begin(playerCamera);
+        return true;
+    }
+
+    private void StopSpectating()
+    {
+        if (spectatorCamera != null) spectatorCamera.End();
+    }
+
+    private Camera GetPlayerCamera()
+    {
+        PlayerController pc = playerHealth.GetComponent<PlayerController>();
+        if (pc != null && pc.cameraTransform != null)
+        {
+            Camera cam = pc.cameraTransform.GetComponent<Camera>();
+            if (cam != null) return cam;
+        }
+
+        Camera child = playerHealth.GetComponentInChildren<Camera>();
+        return child != null ? child : Camera.main;
+    }
+
+    // 在 You Died 面板下方加一行操作提示（字型沿用倒數文字）
+    private GameObject CreateSpectatorHint()
+    {
+        if (youDiedPanel == null) return null;
+
+        GameObject go = new GameObject("SpectatorHint", typeof(RectTransform));
+        go.layer = youDiedPanel.layer;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(youDiedPanel.transform, false);
+        rect.anchorMin = new Vector2(0f, 0f);
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(0f, 40f);
+        rect.sizeDelta = new Vector2(0f, 60f);
+
+        TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
+        if (reviveCountdownText != null) text.font = reviveCountdownText.font;
+        text.text = "LS Move    RS Look    RT / LT Up / Down    L3 Fast";
+        text.fontSize = 30f;
+        text.color = new Color(1f, 1f, 1f, 0.85f);
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false;
+        return go;
     }
 
     private void TeleportPlayer(Vector3 pos, Quaternion rot)

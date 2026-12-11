@@ -107,7 +107,7 @@ public class TurretPlatform : MonoBehaviour
         bool canAfford = money >= cost;
 
         SetPrompt(true, canAfford
-            ? $"Press E to build turret (${cost})"
+            ? $"Press Y to build turret (${cost})"
             : $"Not enough money (need ${cost})");
 
         bool pressed = (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) ||

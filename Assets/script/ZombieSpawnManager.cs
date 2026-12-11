@@ -26,6 +26,19 @@ public class ZombieSpawnManager : MonoBehaviour
     [Tooltip("殭屍 Prefab（需包含 NavMeshAgent 與 ZombieWaypointPatrol）")]
     public GameObject zombiePrefab;
 
+    [System.Serializable]
+    public class ExtraZombieType
+    {
+        [Tooltip("其他種類的殭屍 Prefab，例如遠程殭屍 zombie2")]
+        public GameObject prefab;
+        [Tooltip("每次生成時改生這種殭屍的機率（0 ~ 1）")]
+        [Range(0f, 1f)]
+        public float spawnChance = 0.25f;
+    }
+
+    [Header("Extra Zombie Types（其他種類殭屍，沒抽中就生成上面的 Zombie Prefab）")]
+    public ExtraZombieType[] extraZombieTypes;
+
     [Header("Spawn Routes（每組 = 1 個生成點 + 1 條路徑）")]
     [Tooltip("每條路線都有「Is Enabled」，只有勾選的路線會生成殭屍")]
     public SpawnRoute[] spawnRoutes;
@@ -98,12 +111,28 @@ public class ZombieSpawnManager : MonoBehaviour
 
         SpawnRoute route = spawnRoutes[chosenIndex];
 
-        GameObject zombieObj = Instantiate(zombiePrefab, route.spawnPoint.position, route.spawnPoint.rotation);
+        GameObject zombieObj = Instantiate(ChooseZombiePrefab(), route.spawnPoint.position, route.spawnPoint.rotation);
         ZombieWaypointPatrol patrol = zombieObj.GetComponent<ZombieWaypointPatrol>();
         if (patrol != null)
         {
             patrol.SetPath(route.waypoints);
         }
+    }
+
+    // 依序擲骰，抽中哪一種就生成哪一種；都沒抽中就用預設的 zombiePrefab
+    GameObject ChooseZombiePrefab()
+    {
+        if (extraZombieTypes != null)
+        {
+            foreach (ExtraZombieType type in extraZombieTypes)
+            {
+                if (type != null && type.prefab != null && Random.value < type.spawnChance)
+                {
+                    return type.prefab;
+                }
+            }
+        }
+        return zombiePrefab;
     }
 
     // ---- 遊戲中動態開關路線（給其他腳本呼叫，例如依波次解鎖新路線）----

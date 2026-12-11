@@ -70,7 +70,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public AIState currentState = AIState.Patrol;
 
     private NavMeshAgent agent;
-    private PlayerHealth playerHealth;
+    protected PlayerHealth playerHealth;
     private ZombieHealth zombieHealth;
     private Collider[] baseColliders;
     private float nextBaseRepathTime = 0f;
@@ -245,7 +245,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 break;
 
             case AIState.Chase:
-                if (distToPlayer <= attackDistance)
+                if (IsInAttackRange(distToPlayer))
                 {
                     SetState(AIState.Attack);
                 }
@@ -263,7 +263,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 break;
 
             case AIState.Attack:
-                if (!isAttacking && distToPlayer > attackDistance)
+                if (!isAttacking && !IsInAttackRange(distToPlayer))
                 {
                     if (distToPlayer <= chaseDistance * loseChaseMultiplier)
                     {
@@ -294,6 +294,12 @@ public class ZombieWaypointPatrol : MonoBehaviour
                 }
                 break;
         }
+    }
+
+    // 是否能攻擊玩家（近戰殭屍只看距離；子類別可覆寫，例如遠程殭屍還要看得到玩家）
+    protected virtual bool IsInAttackRange(float distToPlayer)
+    {
+        return distToPlayer <= attackDistance;
     }
 
     void SetState(AIState nextState)
@@ -381,7 +387,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     }
 
     // 回傳所有基地碰撞體中，離殭屍最近的那個點
-    Vector3 GetClosestPointOnBase()
+    protected Vector3 GetClosestPointOnBase()
     {
         Vector3 from = transform.position;
         Vector3 best = baseHealth.transform.position;
@@ -664,7 +670,18 @@ public class ZombieWaypointPatrol : MonoBehaviour
         }
     }
 
-    private IEnumerator AttackWithDelay()
+    // 給子類別的自訂攻擊流程使用：開始攻擊時傳 true，攻擊結束時傳 false（會開始計算冷卻）
+    protected void SetAttackState(bool attacking)
+    {
+        isAttacking = attacking;
+        if (!attacking)
+        {
+            attackCoroutine = null;
+            lastAttackTime = Time.time;
+        }
+    }
+
+    protected virtual IEnumerator AttackWithDelay()
     {
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");
@@ -676,7 +693,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
 
         if (playerHealth != null && !playerHealth.isDead)
         {
-            playerHealth.TakeDamage(damage);
+            playerHealth.TakeDamage(damage, transform.position);
             Debug.Log($"{gameObject.name} dealt {damage} damage to player! Current HP: {playerHealth.currentHealth}");
         }
 
@@ -687,7 +704,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
         lastAttackTime = Time.time;
     }
 
-    private IEnumerator AttackBaseWithDelay()
+    protected virtual IEnumerator AttackBaseWithDelay()
     {
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");

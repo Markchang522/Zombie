@@ -144,7 +144,7 @@ public class WeaponSwitcher : MonoBehaviour
             WeaponSlot slot = weapons[i];
 
             string status = i == currentIndex ? "EQUIPPED" : slot.owned ? "OWNED" : "$" + slot.cost;
-            if (slot.label != null) slot.label.text = $"[{i + 1}]  {slot.displayName}    {status}";
+            if (slot.label != null) slot.label.text = $"{slot.displayName}    {status}";
             if (slot.button != null) slot.button.interactable = i != currentIndex && (slot.owned || money >= slot.cost);
         }
     }

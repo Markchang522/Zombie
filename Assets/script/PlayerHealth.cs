@@ -16,6 +16,13 @@ public class PlayerHealth : MonoBehaviour
     [Header("UI")]
     public Slider healthSlider;
 
+    [Header("Hit Effect")]
+    [Tooltip("受傷時畫面閃紅、鏡頭晃動、手把震動、顯示受攻擊方向（PlayerHitEffect，沒有的話會自動加上）")]
+    public bool enableHitEffect = true;
+
+    /// <summary>受到傷害時觸發：傷害量、攻擊來源位置（不知道來源時為 null）</summary>
+    public event System.Action<int, Vector3?> Damaged;
+
     private float lastDamageTime;
     private float regenBuffer = 0f;
 
@@ -23,6 +30,11 @@ public class PlayerHealth : MonoBehaviour
     {
         currentHealth = maxHealth;
         isDead = false;
+
+        if (enableHitEffect && GetComponent<PlayerHitEffect>() == null)
+        {
+            gameObject.AddComponent<PlayerHitEffect>();
+        }
 
         if (healthSlider != null)
         {
@@ -53,11 +65,24 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damageAmount)
     {
+        ApplyDamage(damageAmount, null);
+    }
+
+    // 帶有攻擊者位置的版本：畫面上會顯示從哪個方向被打
+    public void TakeDamage(int damageAmount, Vector3 sourcePosition)
+    {
+        ApplyDamage(damageAmount, sourcePosition);
+    }
+
+    private void ApplyDamage(int damageAmount, Vector3? sourcePosition)
+    {
         if (isDead || damageAmount <= 0) return;
 
         currentHealth -= damageAmount;
         lastDamageTime = Time.time; // 重置回血倒數計時
         regenBuffer = 0f;
+
+        Damaged?.Invoke(damageAmount, sourcePosition);
 
         if (currentHealth <= 0)
         {

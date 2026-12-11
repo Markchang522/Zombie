@@ -16,6 +16,30 @@
 - 無
 
 > 下一篇開發日誌放這↓
+## - 2026-12-11(by張晨煥)
+### Added
+- 新增遠程殭屍 zombie2（ZombieGunner.cs），使用 Zombies 的 character (4) 模型，看得到玩家才會開槍連射，也會在基地外圍開槍打基地(完成，動畫未完成)
+- 新增 Tools > 建立遠程殭屍（ZombieGunnerBuilder.cs），自動產生 zombie2.prefab、zombie2.controller 並加進殭屍生成(完成)
+- ZombieSpawnManager 新增 Extra Zombie Types，可設定多種殭屍與各自的生成機率（zombie2 目前 25%）(完成)
+- 玩家死亡等待復活時改成自由移動攝影機（FreeSpectatorCamera.cs），可以觀看戰場，取代原本的黑畫面(完成)
+- 新增玩家受攻擊特效（PlayerHitEffect.cs）：畫面紅框、低血量紅框心跳、鏡頭晃動、手把震動、受攻擊方向指示(完成)
+- 新增基地受攻擊提示（BaseAttackAlert.cs）：基地血條下方閃爍 BASE UNDER ATTACK! 與剩餘血量%，血條閃紅(完成)
+
+### Changed
+- 遊戲中的鍵盤按鍵提示改成手把按鍵（砲台 Press Y、武器清單拿掉數字鍵、WEAPONS (LB / RB)、Close (B)）(完成)
+- ZombieWaypointPatrol.cs 部分方法改成 virtual / protected 給遠程殭屍繼承，zombie1 行為不變(完成)
+- PlayerHealth.cs、BaseHealth.cs 新增受傷事件；PlayerHealth 新增可帶入攻擊者位置的 TakeDamage(完成)
+- GameOverManager.cs 串接自由攝影機，You Died 面板背景改成半透明(完成)
+
+### Fixed
+- 無
+
+### Note
+- zombie2 目前借用 Scary Zombie Pack 的動畫，需要拿槍的待機、走路、跑步、開槍、死亡動畫（Mixamo 下載時走路跑步要勾 In Place），放在 Zombies/Gunner Zombie Pack 後替換 zombie2.controller
+- zombie2 手上的槍是方塊做的暫用模型，換好動畫後要再調整槍的位置角度
+- 受傷音效、基地警告音欄位預設是空的，有適合的音檔再放進去
+- 有修改 s1.unity，修改前請先 pull
+
 ## - 2026-12-10(by陳耘笙)
 ### Added
 - 新增槍械升級系統與升級面板 UI（UpgradePanel），按 Tab 或手把 Select 開啟，可升級傷害、射速、彈匣(完成)

@@ -59,7 +59,7 @@ public static class WeaponUpgradePanelBuilder
         Button damageButton = CreateButton("DamageBtn", box, "Damage", 80f, 800f, out TextMeshProUGUI damageLabel);
         Button rateButton = CreateButton("FireRateBtn", box, "Fire Rate", -20f, 800f, out TextMeshProUGUI rateLabel);
         Button magButton = CreateButton("MagazineBtn", box, "Magazine", -120f, 800f, out TextMeshProUGUI magLabel);
-        Button closeButton = CreateButton("CloseBtn", box, "Close (Tab / B)", -240f, 360f, out _);
+        Button closeButton = CreateButton("CloseBtn", box, "Close (B)", -240f, 360f, out _);
 
         GameObject managerObject = new GameObject("WeaponUpgradeManager");
         WeaponUpgradeManager manager = managerObject.AddComponent<WeaponUpgradeManager>();
@@ -211,7 +211,7 @@ public static class WeaponUpgradePanelBuilder
         box.sizeDelta = new Vector2(900f, 640f);
         box.anchoredPosition = new Vector2(460f, 0f);
         box.gameObject.AddComponent<Image>().color = new Color(0.12f, 0.12f, 0.12f, 1f);
-        CreateText("Title", box, "WEAPONS", 52f, Color.white, 250f);
+        CreateText("Title", box, "WEAPONS  (LB / RB)", 52f, Color.white, 250f);
 
         WeaponSwitcher switcher = Undo.AddComponent<WeaponSwitcher>(manager.gameObject);
         switcher.weapons = new[]

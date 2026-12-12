@@ -16,6 +16,27 @@
 - 無
 
 > 下一篇開發日誌放這↓
+## - 2026-12-13(by張晨煥)
+### Added
+- 新增自爆殭屍 zombie3（ZombieExploder.cs），使用 Zombies 的 character (3) 模型，移動速度快、血量低（30），衝到玩家或基地旁邊後閃紅光膨脹 0.8 秒再爆炸，範圍傷害玩家、基地與附近殭屍，被打死也會爆炸(完成，動畫未完成)
+- 新增 Tools > 建立自爆殭屍（ZombieExploderBuilder.cs），自動產生 zombie3.prefab、zombie3.controller 並加進殭屍生成（20%）(完成)
+- 新增程式產生的預設爆炸特效（火球、火花、煙、閃光）(完成)
+- 自爆殭屍身上常駐閃爍（身體閃紅、胸前紅色警示燈、紅光），越靠近玩家閃越快(完成)
+- 新增自爆殭屍畫面提示（ExploderWarningUI.cs）：接近時畫面上方閃爍 EXPLODER INCOMING 與距離、快爆炸時顯示 TAKE COVER!，畫面內頭上有 ▼ 標記，畫面外有方向箭頭(目前效果有點奇怪需修改)
+- 玩家新增跑步：手把按住 L3 跑、放開就停；鍵盤左 Shift 按一下開始跑、再按一下取消（停下或不往前也會取消），速度 1.8 倍、腳步聲變快(完成)
+- 小地圖按 M（手把十字鍵 ↑）切換大地圖，放大到畫面中央並顯示整張遊戲地圖（自動抓 Terrain 範圍），圖示自動放大(需修改)
+
+### Changed
+- 玩家死亡的鏡頭跟活著時區分：先播一段鏡頭往後上方飄起、看著倒下位置的開場，畫面變灰白、四周暗紅，開場結束可以移動後畫面再變亮變白一點（FreeSpectatorCamera.cs）(完成)
+
+### Fixed
+- 無
+
+### Note
+- zombie3 目前借用 Scary Zombie Pack 的動畫（引爆前用 zombie scream），之後可在 zombie3.controller 替換
+- 爆炸音效暫用 Gun_M82.wav，有爆炸音檔再換到 Zombie Exploder 的 Explosion Sound
+- 自己引爆不給錢，在爆炸前打掉才有 Money Reward
+
 ## - 2026-12-11(by張晨煥)
 ### Added
 - 新增遠程殭屍 zombie2（ZombieGunner.cs），使用 Zombies 的 character (4) 模型，看得到玩家才會開槍連射，也會在基地外圍開槍打基地(完成，動畫未完成)
@@ -38,7 +59,6 @@
 - zombie2 目前借用 Scary Zombie Pack 的動畫，需要拿槍的待機、走路、跑步、開槍、死亡動畫（Mixamo 下載時走路跑步要勾 In Place），放在 Zombies/Gunner Zombie Pack 後替換 zombie2.controller
 - zombie2 手上的槍是方塊做的暫用模型，換好動畫後要再調整槍的位置角度
 - 受傷音效、基地警告音欄位預設是空的，有適合的音檔再放進去
-- 有修改 s1.unity，修改前請先 pull
 
 ## - 2026-12-10(by陳耘笙)
 ### Added

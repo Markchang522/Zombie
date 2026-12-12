@@ -66,5 +66,8 @@ public class MinimapIcon : MonoBehaviour
         float yaw = rotateWithObject ? transform.eulerAngles.y : 0f;
         icon.position = transform.position + Vector3.up * iconHeight;
         icon.rotation = Quaternion.Euler(90f, yaw, 0f);
+
+        // 開大地圖時鏡頭拉很遠，圖示跟著放大才看得到
+        icon.localScale = Vector3.one * size * MinimapCamera.IconScale;
     }
 }

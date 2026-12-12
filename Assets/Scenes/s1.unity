@@ -4896,6 +4896,7 @@ MonoBehaviour:
   currentHealth: 0
   isDestroyed: 0
   healthSlider: {fileID: 1101849805}
+  enableAttackAlert: 1
 --- !u!1 &147064408 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2608992747383062372, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
@@ -6482,6 +6483,14 @@ MonoBehaviour:
   height: 100
   zoom: 80
   rotateWithPlayer: 1
+  minimapImage: {fileID: 0}
+  fullMapScreenHeight: 0.85
+  fullMapPadding: 1.05
+  maxIconScale: 8
+  fullMapBackgroundAlpha: 0.6
+  useManualMapBounds: 0
+  manualMapCenter: {x: 0, y: 0, z: 0}
+  manualMapSize: {x: 1000, y: 1000}
 --- !u!1 &380789853 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1546729310701629687, guid: 4f9d7a7ea39530340978aafc0ce95bfb, type: 3}
@@ -8086,6 +8095,10 @@ MonoBehaviour:
   playerHealth: {fileID: 0}
   customSpawnPoint: {fileID: 914060247}
   respawnWaitPoint: {fileID: 914060247}
+  useSpectatorCamera: 1
+  spectatorCamera: {fileID: 0}
+  spectatorPanelAlpha: 0.15
+  showSpectatorHint: 1
 --- !u!4 &573254827
 Transform:
   m_ObjectHideFlags: 0
@@ -11863,6 +11876,8 @@ MonoBehaviour:
   extraZombieTypes:
   - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
     spawnChance: 0.25
+  - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+    spawnChance: 0.2
   spawnRoutes:
   - routeName: 0
     isEnabled: 0
@@ -13782,6 +13797,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
   movementSpeed: 30
   moveDeadzone: 0.15
+  sprintMultiplier: 1.8
+  gamepadSprintToggle: 1
+  sprintForwardOnly: 1
+  sprintStepIntervalMultiplier: 0.6
   cameraTransform: {fileID: 1491596389}
   lookSensitivity: 180
   lookDeadzone: 0.15
@@ -13915,6 +13934,7 @@ MonoBehaviour:
   regenDelay: 3
   regenRate: 5
   healthSlider: {fileID: 1208562533}
+  enableHitEffect: 1
 --- !u!114 &1430158355
 MonoBehaviour:
   m_ObjectHideFlags: 0

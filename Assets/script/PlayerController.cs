@@ -8,6 +8,18 @@ public class PlayerController : MonoBehaviour
     [Tooltip("左搖桿死區門檻，避免輕微偏移導致角色自己走動")]
     public float moveDeadzone = 0.15f;
 
+    [Header("Sprint Settings（跑步）")]
+    [Tooltip("跑步時速度是走路的幾倍")]
+    public float sprintMultiplier = 1.8f;
+    [Tooltip("鍵盤左 Shift — 勾選：按一下開始跑，跑步中再按一下取消（停下來或不再往前走也會取消）。不勾：按住才跑")]
+    public bool keyboardSprintToggle = true;
+    [Tooltip("手把 L3 — 勾選：按一下開始跑、再按一下取消。不勾：按住 L3 才跑，放開就停")]
+    public bool gamepadSprintToggle = false;
+    [Tooltip("只有往前推（左搖桿 / W）才能跑，往旁邊或往後走不會加速")]
+    public bool sprintForwardOnly = true;
+    [Tooltip("跑步時腳步聲的間隔會乘上這個數值（越小腳步越快）")]
+    public float sprintStepIntervalMultiplier = 0.6f;
+
     [Header("Camera Look Settings")]
     [Tooltip("將第一人稱攝影機（Main Camera）拖曳到此欄位")]
     public Transform cameraTransform;
@@ -51,6 +63,10 @@ public class PlayerController : MonoBehaviour
     private float xRotation = 0f;
     private float nextFootstepTime = 0f;
     private bool isLeftFootstep = true;
+    private bool sprintLatched = false;
+
+    /// <summary>目前是否在跑步（其他腳本可讀取，例如跑步時不能開鏡）</summary>
+    public bool IsSprinting { get; private set; }
 
     void Start()
     {
@@ -63,6 +79,13 @@ public class PlayerController : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    void OnDisable()
+    {
+        // 死亡等被停用時，復活後不要還在跑
+        IsSprinting = false;
+        sprintLatched = false;
     }
 
     void CheckGround()
@@ -108,6 +131,8 @@ public class PlayerController : MonoBehaviour
             }
         }
 
+        UpdateSprint();
+
         if (controller == null) return;
 
         Vector3 movement = transform.right * moveInput.x + transform.forward * moveInput.y;
@@ -118,7 +143,36 @@ public class PlayerController : MonoBehaviour
             movement.Normalize();
         }
 
-        controller.Move(movement * movementSpeed * Time.deltaTime);
+        float speed = movementSpeed * (IsSprinting ? sprintMultiplier : 1f);
+        controller.Move(movement * speed * Time.deltaTime);
+    }
+
+    // 跑步：鍵盤左 Shift／手把 L3（左搖桿按下去）
+    void UpdateSprint()
+    {
+        bool movingForward = sprintForwardOnly ? moveInput.y > 0.5f : moveInput.magnitude > 0.1f;
+
+        Keyboard kb = Keyboard.current;
+        Gamepad pad = Gamepad.current;
+
+        // 切換式：按一下開始跑，跑步中再按一下取消
+        bool togglePressed =
+            (keyboardSprintToggle && kb != null && kb.leftShiftKey.wasPressedThisFrame) ||
+            (gamepadSprintToggle && pad != null && pad.leftStickButton.wasPressedThisFrame);
+        if (togglePressed) sprintLatched = !sprintLatched;
+
+        // 停下來或不再往前走，就自動取消
+        if (!movingForward) sprintLatched = false;
+
+        // 按住式：按著才跑，放開就停
+        bool held =
+            (!keyboardSprintToggle && kb != null && kb.leftShiftKey.isPressed) ||
+            (!gamepadSprintToggle && pad != null && pad.leftStickButton.isPressed);
+
+        IsSprinting = sprintLatched || (movingForward && held);
+
+        // 用按住式跑步時，把切換狀態清掉，放開後才不會繼續跑
+        if (held) sprintLatched = false;
     }
 
     void HandleLook()
@@ -172,7 +226,7 @@ public class PlayerController : MonoBehaviour
         if (Time.time < nextFootstepTime) return;
 
         PlayFootstepSound();
-        nextFootstepTime = Time.time + stepInterval;
+        nextFootstepTime = Time.time + stepInterval * (IsSprinting ? sprintStepIntervalMultiplier : 1f);
     }
 
     void PlayFootstepSound()

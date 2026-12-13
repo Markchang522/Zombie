@@ -33,6 +33,14 @@ public class ShootingController : MonoBehaviour
     [Tooltip("換彈所需時間（秒，建議與 reload 動畫長度對齊）")]
     public float reloadTime = 4f;
 
+    [Header("Spare Magazines（備用彈夾）")]
+    [Tooltip("開局有幾個備用彈夾。每次換彈用掉一個，用完就不能換彈，要到補給區買")]
+    public int startMagazines = 4;
+    [Tooltip("最多能帶幾個備用彈夾")]
+    public int maxMagazines = 10;
+    [Tooltip("在補給區買一個彈夾的價格")]
+    public int magazinePrice = 50;
+
     [Header("UI")]
     public TextMeshProUGUI ammoText; // 用來綁定畫面上的 AmmoText
 
@@ -56,6 +64,31 @@ public class ShootingController : MonoBehaviour
 
     // 給 WeaponSwitcher 判斷：換彈中不能換槍
     public bool IsReloading { get { return isReloading; } }
+
+    public int CurrentAmmo { get { return currentAmmo; } }
+
+    // 還沒拿出來過的槍不會跑 Start，所以第一次用到時才初始化
+    private int spareMagazines = -1;
+    public int SpareMagazines
+    {
+        get
+        {
+            if (spareMagazines < 0) spareMagazines = Mathf.Clamp(startMagazines, 0, maxMagazines);
+            return spareMagazines;
+        }
+        private set { spareMagazines = value; }
+    }
+
+    public bool IsMagazineFull { get { return SpareMagazines >= maxMagazines; } }
+
+    /// <summary>補充備用彈夾，回傳實際加了幾個（不會超過上限）</summary>
+    public int AddMagazines(int amount)
+    {
+        int added = Mathf.Clamp(amount, 0, maxMagazines - SpareMagazines);
+        SpareMagazines += added;
+        UpdateAmmoUI();
+        return added;
+    }
 
     // 每開一槍觸發一次，給 WeaponEffects 播放特效（是否命中、命中資訊、彈道終點）
     public event System.Action<bool, RaycastHit, Vector3> Fired;
@@ -91,6 +124,13 @@ public class ShootingController : MonoBehaviour
         if (isReloading)
         {
             SetShootAnim(false);
+            return;
+        }
+
+        // 子彈打光時，一拿到備用彈夾就自動換彈（例如剛在補給區買完）
+        if (currentAmmo <= 0 && SpareMagazines > 0)
+        {
+            Reload();
             return;
         }
 
@@ -237,6 +277,7 @@ public class ShootingController : MonoBehaviour
     void Reload()
     {
         if (isReloading || currentAmmo >= maxAmmo) return;
+        if (SpareMagazines <= 0) return; // 沒有備用彈夾，不能換彈
 
         isReloading = true;
         UpdateAmmoUI(); // 顯示換彈中提示
@@ -258,6 +299,8 @@ public class ShootingController : MonoBehaviour
 
     void FinishReloading()
     {
+        // 換彈完成才扣彈夾，換彈途中切槍不會白白損失
+        if (SpareMagazines > 0) SpareMagazines--;
         currentAmmo = maxAmmo;
         isReloading = false;
         UpdateAmmoUI(); // 換彈完成後恢復顯示滿彈
@@ -273,6 +316,9 @@ public class ShootingController : MonoBehaviour
     // 更新子彈 UI 顯示
     void UpdateAmmoUI()
     {
+        // 所有槍共用同一個子彈文字，沒拿在手上的槍不能蓋掉它
+        if (!gameObject.activeInHierarchy) return;
+
         if (ammoText != null)
         {
             if (isReloading)
@@ -281,7 +327,9 @@ public class ShootingController : MonoBehaviour
             }
             else
             {
-                ammoText.text = $"{currentAmmo} / {maxAmmo}";
+                // 例：25 / 30  x3（x3 = 剩 3 個備用彈夾）
+                string mags = SpareMagazines > 0 ? $"x{SpareMagazines}" : "<color=#FF5050>x0</color>";
+                ammoText.text = $"{currentAmmo} / {maxAmmo}  {mags}";
             }
         }
     }

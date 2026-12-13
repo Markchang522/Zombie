@@ -147,6 +147,92 @@ public static class WeaponUpgradePanelBuilder
         return button;
     }
 
+    // ==================== 補給區 ====================
+
+    [MenuItem("Tools/建立補給區")]
+    private static void BuildSupplyZone()
+    {
+        const string title = "建立補給區";
+
+        if (Application.isPlaying)
+        {
+            EditorUtility.DisplayDialog(title, "請先停止 Play 再執行。", "OK");
+            return;
+        }
+
+        WeaponUpgradeManager manager = Object.FindAnyObjectByType<WeaponUpgradeManager>();
+        if (manager == null || manager.panel == null)
+        {
+            EditorUtility.DisplayDialog(title, "請先執行 Tools > 建立槍械升級面板。", "OK");
+            return;
+        }
+
+        // 1. 商店面板加上「買彈夾」按鈕（只加一次）
+        if (manager.magazineButton == null)
+        {
+            Transform box = manager.panel.transform.Find("Box");
+            if (box == null)
+            {
+                EditorUtility.DisplayDialog(title, "升級面板裡找不到 Box。", "OK");
+                return;
+            }
+
+            // 把原本的按鈕往上挪，空出一格給彈夾按鈕
+            MoveChild(box, "DamageBtn", 100f, title);
+            MoveChild(box, "FireRateBtn", 10f, title);
+            MoveChild(box, "MagazineBtn", -80f, title);
+            MoveChild(box, "CloseBtn", -265f, title);
+
+            Button magButton = CreateButton("SpareMagBtn", box, "Spare Mag", -170f, 800f, out TextMeshProUGUI magLabel);
+            Undo.RegisterCreatedObjectUndo(magButton.gameObject, title);
+
+            Undo.RecordObject(manager, title);
+            manager.magazineButton = magButton;
+            manager.magazineLabel = magLabel;
+            EditorUtility.SetDirty(manager);
+        }
+
+        // 2. 放一個補給區：預設在基地旁邊，沒有基地就放在 Scene 視窗中央
+        Vector3 position;
+        BaseHealth baseHealth = Object.FindAnyObjectByType<BaseHealth>();
+        if (baseHealth != null) position = baseHealth.transform.position + new Vector3(12f, 0f, 0f);
+        else if (SceneView.lastActiveSceneView != null) position = SceneView.lastActiveSceneView.pivot;
+        else position = Vector3.zero;
+
+        // 貼齊地面
+        if (Physics.Raycast(position + Vector3.up * 200f, Vector3.down, out RaycastHit hit, 500f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            position = hit.point;
+        }
+
+        GameObject zoneObject = new GameObject("SupplyZone");
+        zoneObject.transform.position = position;
+        SupplyZone zone = zoneObject.AddComponent<SupplyZone>();
+
+        // 小地圖上的圖示：比其他圖示低一點，才不會蓋住玩家和殭屍
+        MinimapIcon icon = zoneObject.AddComponent<MinimapIcon>();
+        icon.color = new Color(zone.zoneColor.r, zone.zoneColor.g, zone.zoneColor.b, 0.6f);
+        icon.size = zone.radius * 2f;
+        icon.iconHeight = 35f;
+
+        Undo.RegisterCreatedObjectUndo(zoneObject, title);
+        EditorSceneManager.MarkSceneDirty(zoneObject.scene);
+        Selection.activeGameObject = zoneObject;
+        if (SceneView.lastActiveSceneView != null) SceneView.lastActiveSceneView.FrameSelected();
+
+        EditorUtility.DisplayDialog(title,
+            "完成！已選取新的補給區，可以拖到想要的位置（可以重複執行放好幾個）。\n" +
+            "請按 Ctrl + S 存檔。", "OK");
+    }
+
+    private static void MoveChild(Transform parent, string childName, float y, string undoName)
+    {
+        RectTransform child = parent.Find(childName) as RectTransform;
+        if (child == null) return;
+        Undo.RecordObject(child, undoName);
+        child.anchoredPosition = new Vector2(child.anchoredPosition.x, y);
+    }
+
     // ==================== 換槍系統 ====================
 
     private const string GunFolder = "Assets/GameAssets/FPH/";

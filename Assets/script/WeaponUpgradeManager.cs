@@ -56,6 +56,17 @@ public class WeaponUpgradeManager : MonoBehaviour
     [Header("Upgrades")]
     public UpgradeOption[] options;
 
+    [Header("Magazines（買彈夾）")]
+    [Tooltip("買彈夾的按鈕（用 Tools > 建立補給區 產生）。價格看每把槍的 Magazine Price")]
+    public Button magazineButton;
+    public TextMeshProUGUI magazineLabel;
+    [Tooltip("勾選：站在補給區裡、手上的槍完全沒子彈也沒彈夾時，免費送一個彈夾（避免沒錢又沒子彈卡關）")]
+    public bool freeMagazineWhenEmpty = true;
+
+    [Header("Supply Zone Prompt")]
+    [Tooltip("畫面下方的提示文字。留空會自動產生")]
+    public TextMeshProUGUI zonePrompt;
+
     private PlayerHealth playerHealth;
     private PlayerController playerController;
     private ShootingController gun;          // 目前手上的槍
@@ -96,7 +107,11 @@ public class WeaponUpgradeManager : MonoBehaviour
         }
 
         if (closeButton != null) closeButton.onClick.AddListener(Close);
+        if (magazineButton != null) magazineButton.onClick.AddListener(BuyMagazine);
         if (panel != null) panel.SetActive(false);
+
+        if (zonePrompt == null) zonePrompt = CreatePrompt();
+        if (zonePrompt != null) zonePrompt.gameObject.SetActive(false);
     }
 
     void Update()
@@ -110,11 +125,119 @@ public class WeaponUpgradeManager : MonoBehaviour
         if (isOpen)
         {
             if (togglePressed || backPressed) Close();
+            else KeepSelection();
         }
         else if (togglePressed)
         {
-            Open();
+            if (CanShopHere()) Open();
+            else if (playerHealth != null && !playerHealth.isDead && Time.timeScale > 0f)
+                outsideMessageUntil = Time.unscaledTime + 2f; // 不在補給區：提示玩家去補給區
         }
+
+        if (!isOpen) GiveEmergencyMagazine();
+        UpdatePrompt();
+    }
+
+    // 場景裡有補給區時，只有站在裡面才能開商店；沒放補給區的話到哪都能開
+    private bool CanShopHere()
+    {
+        return !SupplyZone.AnyZoneExists || SupplyZone.IsPlayerInside;
+    }
+
+    private float outsideMessageUntil;
+    private static readonly Color ZoneColor = new Color(0.4f, 0.9f, 1f, 1f);
+    private static readonly Color WarningColor = new Color(1f, 0.35f, 0.3f, 1f);
+
+    private void UpdatePrompt()
+    {
+        if (zonePrompt == null) return;
+
+        bool canShow = !isOpen && playerHealth != null && !playerHealth.isDead && Time.timeScale > 0f;
+        string message = null;
+        Color color = ZoneColor;
+
+        UpdateCurrentGun();
+        bool noMagazines = gun != null && gun.SpareMagazines <= 0;
+        bool outOfAmmo = noMagazines && gun.CurrentAmmo <= 0 && !gun.IsReloading;
+        string where = SupplyZone.AnyZoneExists ? "at the SUPPLY ZONE" : "in the shop";
+
+        if (!canShow)
+        {
+            // 商店開著、死亡、暫停時都不顯示
+        }
+        else if (SupplyZone.AnyZoneExists && SupplyZone.IsPlayerInside)
+        {
+            message = "SUPPLY ZONE    [Tab / Select]  Open Shop";
+            if (noMagazines) message += "\n<color=#FF5050>NO SPARE MAGAZINES</color>";
+        }
+        else if (Time.unscaledTime < outsideMessageUntil)
+        {
+            message = "Go to the SUPPLY ZONE to open the shop";
+        }
+        else if (outOfAmmo)
+        {
+            message = "OUT OF AMMO    Buy magazines " + where;
+            color = WarningColor;
+        }
+        else if (noMagazines)
+        {
+            message = "NO SPARE MAGAZINES    Buy more " + where;
+            color = WarningColor;
+        }
+
+        zonePrompt.gameObject.SetActive(message != null);
+        if (message != null)
+        {
+            zonePrompt.text = message;
+            zonePrompt.color = color;
+        }
+    }
+
+    // 沒錢又沒子彈會卡關：在補給區裡、手上的槍完全打光時，送一個彈夾
+    private void GiveEmergencyMagazine()
+    {
+        if (!freeMagazineWhenEmpty || !SupplyZone.AnyZoneExists || !SupplyZone.IsPlayerInside) return;
+
+        UpdateCurrentGun();
+        if (gun == null || gun.IsReloading) return;
+        if (gun.CurrentAmmo > 0 || gun.SpareMagazines > 0) return;
+
+        int money = MoneyManager.Instance != null ? MoneyManager.Instance.currentMoney : 0;
+        if (money >= gun.magazinePrice) return; // 買得起就自己買
+
+        gun.AddMagazines(1);
+    }
+
+    private void BuyMagazine()
+    {
+        UpdateCurrentGun();
+        if (!isOpen || gun == null || gun.IsMagazineFull || MoneyManager.Instance == null) return;
+        if (!MoneyManager.Instance.SpendMoney(gun.magazinePrice)) return;
+
+        gun.AddMagazines(1);
+        Refresh();
+    }
+
+    private TextMeshProUGUI CreatePrompt()
+    {
+        if (panel == null || panel.transform.parent == null) return null;
+
+        GameObject go = new GameObject("SupplyZonePrompt", typeof(RectTransform));
+        go.layer = panel.layer;
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(panel.transform.parent, false);
+        rect.SetSiblingIndex(panel.transform.GetSiblingIndex()); // 在商店面板底下
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(0f, 160f);
+        rect.sizeDelta = new Vector2(1000f, 100f);
+
+        TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
+        text.fontSize = 32f;
+        text.color = new Color(0.4f, 0.9f, 1f, 1f);
+        text.alignment = TextAlignmentOptions.Bottom;
+        text.raycastTarget = false;
+        return text;
     }
 
     public void Open()
@@ -123,6 +246,7 @@ public class WeaponUpgradeManager : MonoBehaviour
         if (isOpen || panel == null || gun == null) return;
         if (playerHealth.isDead) return;     // 死亡等待復活時不能開
         if (Time.timeScale == 0f) return;    // 遊戲結束畫面時不能開
+        if (!CanShopHere()) return;          // 要站在補給區裡
 
         isOpen = true;
         Time.timeScale = 0f;
@@ -231,6 +355,22 @@ public class WeaponUpgradeManager : MonoBehaviour
 
         if (moneyLabel != null) moneyLabel.text = "$ " + money;
         if (switcher != null) switcher.RefreshButtons();
+
+        // 彈夾：買給目前手上的槍
+        if (gun != null)
+        {
+            if (magazineLabel != null)
+            {
+                magazineLabel.text = gun.IsMagazineFull
+                    ? $"Spare Mag  x{gun.SpareMagazines}/{gun.maxMagazines}    FULL"
+                    : $"Spare Mag  x{gun.SpareMagazines}/{gun.maxMagazines}    +1  ${gun.magazinePrice}";
+            }
+            if (magazineButton != null)
+            {
+                magazineButton.interactable = !gun.IsMagazineFull && money >= gun.magazinePrice;
+            }
+        }
+
         if (options == null || gun == null) return;
 
         int gunIndex = System.Array.IndexOf(guns, gun);
@@ -278,6 +418,50 @@ public class WeaponUpgradeManager : MonoBehaviour
 
         EventSystem.current.SetSelectedGameObject(null);
         EventSystem.current.SetSelectedGameObject(target);
+    }
+
+    // 按鈕升滿級或錢不夠時會變成不能按，Unity 會順便把選取清掉，
+    // 手把就沒有東西可以移動。這裡記住上一個選取的按鈕，選取消失時改選它旁邊還能按的按鈕。
+    private GameObject lastSelected;
+
+    private void KeepSelection()
+    {
+        if (EventSystem.current == null) return;
+
+        GameObject current = EventSystem.current.currentSelectedGameObject;
+        if (IsUsable(current))
+        {
+            lastSelected = current;
+            return;
+        }
+
+        Selectable from = lastSelected != null ? lastSelected.GetComponent<Selectable>() : null;
+        Selectable next = null;
+        if (from != null)
+        {
+            next = from.FindSelectableOnDown();
+            if (next == null) next = from.FindSelectableOnUp();
+            if (next == null) next = from.FindSelectableOnRight();
+            if (next == null) next = from.FindSelectableOnLeft();
+        }
+
+        if (next != null)
+        {
+            EventSystem.current.SetSelectedGameObject(next.gameObject);
+            lastSelected = next.gameObject;
+        }
+        else
+        {
+            SelectFirstButton();
+            lastSelected = EventSystem.current.currentSelectedGameObject;
+        }
+    }
+
+    private static bool IsUsable(GameObject go)
+    {
+        if (go == null || !go.activeInHierarchy) return false;
+        Selectable s = go.GetComponent<Selectable>();
+        return s != null && s.IsInteractable();
     }
 
     private void SetPlayerControl(bool value)

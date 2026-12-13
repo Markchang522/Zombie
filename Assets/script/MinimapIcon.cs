@@ -23,6 +23,34 @@ public class MinimapIcon : MonoBehaviour
 
     private Transform icon;
 
+    // ---------- 主鏡頭看不到小地圖圖示 ----------
+    // 有些攝影機的 Culling Mask 是 Everything，會連小地圖圖示一起拍進去（從底下看得到）。
+    // 每台攝影機開始畫之前，只要它不是小地圖攝影機，就把 Minimap 圖層拿掉。
+    private static int hiddenLayerMask;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void RegisterCameraFilter()
+    {
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+        UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+        Camera.onPreCull -= HideIconsFrom;
+        Camera.onPreCull += HideIconsFrom;
+    }
+
+    private static void OnBeginCameraRendering(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
+    {
+        HideIconsFrom(cam);
+    }
+
+    private static void HideIconsFrom(Camera cam)
+    {
+        if (hiddenLayerMask == 0 || cam == null || cam.cameraType != CameraType.Game) return;
+        if ((cam.cullingMask & hiddenLayerMask) == 0) return;
+        if (cam.GetComponent<MinimapCamera>() != null) return;
+
+        cam.cullingMask &= ~hiddenLayerMask;
+    }
+
     void Start()
     {
         int layer = LayerMask.NameToLayer(layerName);
@@ -31,6 +59,7 @@ public class MinimapIcon : MonoBehaviour
             Debug.LogWarning($"[MinimapIcon] 找不到名為 {layerName} 的 Layer，請先建立。", this);
             return;
         }
+        hiddenLayerMask |= 1 << layer;
 
         GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
         quad.name = "MinimapIcon";
@@ -66,8 +95,5 @@ public class MinimapIcon : MonoBehaviour
         float yaw = rotateWithObject ? transform.eulerAngles.y : 0f;
         icon.position = transform.position + Vector3.up * iconHeight;
         icon.rotation = Quaternion.Euler(90f, yaw, 0f);
-
-        // 開大地圖時鏡頭拉很遠，圖示跟著放大才看得到
-        icon.localScale = Vector3.one * size * MinimapCamera.IconScale;
     }
 }

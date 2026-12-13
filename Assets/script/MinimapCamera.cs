@@ -7,8 +7,8 @@ using UnityEngine.UI;
 /// 小地圖攝影機：從正上方往下拍，跟著玩家移動。
 /// 掛在小地圖專用的 Camera 上（不是主攝影機）。
 ///
-/// 按 M（手把：十字鍵 ↑）切換大地圖：小地圖放大到畫面中央，鏡頭拉高看整張遊戲地圖，再按一次縮回去。
-/// 大地圖的範圍預設自動抓場景裡的 Terrain，也可以勾 Use Manual Map Bounds 自己設定。
+/// 按 M（手把：十字鍵 ↑）切換大地圖：小地圖的畫面放大到畫面中央，
+/// 比例尺、圖示大小、解析度都跟小地圖一樣，只是看得到的範圍變大。再按一次縮回去。
 /// </summary>
 [RequireComponent(typeof(Camera))]
 public class MinimapCamera : MonoBehaviour
@@ -30,19 +30,10 @@ public class MinimapCamera : MonoBehaviour
     public RawImage minimapImage;
     [Tooltip("大地圖佔畫面高度的比例")]
     [Range(0.3f, 1f)] public float fullMapScreenHeight = 0.85f;
-    [Tooltip("大地圖四周多留一點空白（1 = 剛好整張地圖）")]
-    public float fullMapPadding = 1.05f;
-    [Tooltip("大地圖時圖示放大倍率的上限（地圖很大時圖示會自動放大才看得到）")]
-    public float maxIconScale = 8f;
+    [Tooltip("大地圖額外拉遠的倍率（1 = 跟小地圖同比例尺，越大看得越廣、東西越小）")]
+    [Min(1f)] public float fullMapZoomOut = 1.5f;
     [Tooltip("大地圖背後的半透明黑底")]
     [Range(0f, 1f)] public float fullMapBackgroundAlpha = 0.6f;
-    [Tooltip("勾選：自己設定大地圖的中心與大小；不勾：自動抓場景裡所有 Terrain 的範圍")]
-    public bool useManualMapBounds = false;
-    public Vector3 manualMapCenter = Vector3.zero;
-    public Vector2 manualMapSize = new Vector2(1000f, 1000f);
-
-    /// <summary>小地圖圖示目前要放大幾倍（MinimapIcon 會讀這個值）</summary>
-    public static float IconScale { get; private set; } = 1f;
 
     /// <summary>目前是否開著大地圖</summary>
     public bool IsFullMap { get; private set; }
@@ -53,15 +44,16 @@ public class MinimapCamera : MonoBehaviour
     private int savedSiblingIndex;
     private GameObject fullMapBackground;
     private GameObject fullMapHint;
-    private Bounds mapBounds;
     private RenderTexture fullMapTexture;
     private RenderTexture normalTexture;
+    private float currentOrthoSize;
 
     void Awake()
     {
         cam = GetComponent<Camera>();
         cam.orthographic = true;
         cam.orthographicSize = zoom;
+        currentOrthoSize = zoom;
 
         // 遠裁切面要夠遠，才拍得到地面
         if (cam.farClipPlane < height + 50f) cam.farClipPlane = height + 50f;
@@ -69,8 +61,6 @@ public class MinimapCamera : MonoBehaviour
         // 小地圖攝影機不能有 AudioListener，否則會跟主攝影機衝突
         AudioListener listener = GetComponent<AudioListener>();
         if (listener != null) Destroy(listener);
-
-        IconScale = 1f;
     }
 
     void Start()
@@ -90,12 +80,18 @@ public class MinimapCamera : MonoBehaviour
             }
         }
         if (minimapImage != null) imageRect = minimapImage.rectTransform;
-
-        mapBounds = CalculateMapBounds();
     }
 
     void Update()
     {
+        // 遊戲暫停中（商店開著、遊戲結束畫面）不能開大地圖；
+        // 手把十字鍵 ↑ 在商店裡是用來移動選項的，不能被大地圖搶走
+        if (Time.timeScale == 0f)
+        {
+            if (IsFullMap) SetFullMap(false);
+            return;
+        }
+
         bool togglePressed =
             (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.dpad.up.wasPressedThisFrame);
@@ -105,16 +101,10 @@ public class MinimapCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if (IsFullMap)
-        {
-            UpdateFullMapCamera();
-            return;
-        }
+        if (!IsFullMap) currentOrthoSize = zoom;
+        cam.orthographicSize = currentOrthoSize;
 
         if (target == null) return;
-
-        cam.orthographicSize = zoom;
-        IconScale = 1f;
 
         Vector3 pos = target.position;
         pos.y += height;
@@ -140,21 +130,11 @@ public class MinimapCamera : MonoBehaviour
         else RestoreImage();
     }
 
-    void UpdateFullMapCamera()
-    {
-        float halfSize = Mathf.Max(mapBounds.size.x, mapBounds.size.z) * 0.5f * fullMapPadding;
-        cam.orthographicSize = halfSize;
-        IconScale = Mathf.Clamp(halfSize / Mathf.Max(1f, zoom), 1f, maxIconScale);
-
-        // 要高過地圖最高點（含小地圖圖示），遠裁切面要拍得到地面
-        float camY = mapBounds.max.y + height;
-        transform.position = new Vector3(mapBounds.center.x, camY, mapBounds.center.z);
-        transform.rotation = Quaternion.Euler(90f, 0f, 0f); // 大地圖固定北方朝上
-        cam.farClipPlane = Mathf.Max(cam.farClipPlane, camY - mapBounds.min.y + 50f);
-    }
-
     void ExpandImage()
     {
+        // 小地圖目前在畫面上的實際大小（不管錨點怎麼設都準）
+        Vector2 minimapSize = imageRect.rect.size;
+
         savedAnchorMin = imageRect.anchorMin;
         savedAnchorMax = imageRect.anchorMax;
         savedPivot = imageRect.pivot;
@@ -164,7 +144,12 @@ public class MinimapCamera : MonoBehaviour
 
         RectTransform parent = imageRect.parent as RectTransform;
         float parentHeight = parent != null && parent.rect.height > 0f ? parent.rect.height : 1080f;
-        float side = parentHeight * fullMapScreenHeight;
+        float fullHeight = parentHeight * fullMapScreenHeight;
+
+        // 維持小地圖的長寬比；放大倍率 = 大地圖高 / 小地圖高
+        float aspect = minimapSize.y > 0f ? minimapSize.x / minimapSize.y : 1f;
+        float ratio = minimapSize.y > 0f ? fullHeight / minimapSize.y : 1f;
+        Vector2 fullSize = new Vector2(fullHeight * aspect, fullHeight);
 
         if (fullMapBackground == null) fullMapBackground = CreateBackground(parent);
         fullMapBackground.SetActive(true);
@@ -173,7 +158,7 @@ public class MinimapCamera : MonoBehaviour
         imageRect.anchorMin = imageRect.anchorMax = new Vector2(0.5f, 0.5f);
         imageRect.pivot = new Vector2(0.5f, 0.5f);
         imageRect.anchoredPosition = Vector2.zero;
-        imageRect.sizeDelta = new Vector2(side, side);
+        imageRect.sizeDelta = fullSize;
         imageRect.SetAsLastSibling(); // 畫在其他 HUD 上面
 
         if (fullMapHint == null) fullMapHint = CreateHint(parent);
@@ -181,28 +166,27 @@ public class MinimapCamera : MonoBehaviour
         {
             fullMapHint.SetActive(true);
             fullMapHint.transform.SetAsLastSibling();
-            ((RectTransform)fullMapHint.transform).anchoredPosition = new Vector2(0f, -side * 0.5f - 30f);
+            ((RectTransform)fullMapHint.transform).anchoredPosition = new Vector2(0f, -fullHeight * 0.5f - 30f);
         }
 
-        // 放大後用比較高解析度的畫面，不然會糊
-        if (normalTexture != null)
+        // 範圍跟著畫面一起放大，再額外拉遠一點
+        currentOrthoSize = zoom * ratio * fullMapZoomOut;
+
+        // Render Texture 也等比例放大 → 每個像素對應的畫面大小跟小地圖一樣（解析度一樣）
+        if (normalTexture != null && ratio > 1f)
         {
-            int res = Mathf.Clamp(Mathf.NextPowerOfTwo(Mathf.RoundToInt(Screen.height * fullMapScreenHeight)), 512, 2048);
-            if (res > normalTexture.width)
+            int w = Mathf.Clamp(Mathf.RoundToInt(normalTexture.width * ratio), 1, 4096);
+            int h = Mathf.Clamp(Mathf.RoundToInt(normalTexture.height * ratio), 1, 4096);
+            if (fullMapTexture == null || fullMapTexture.width != w || fullMapTexture.height != h)
             {
-                if (fullMapTexture == null || fullMapTexture.width != res)
-                {
-                    if (fullMapTexture != null) fullMapTexture.Release();
-                    fullMapTexture = new RenderTexture(res, res, 24);
-                    fullMapTexture.name = "FullMapRT";
-                }
-                cam.targetTexture = fullMapTexture;
-                minimapImage.texture = fullMapTexture;
+                if (fullMapTexture != null) fullMapTexture.Release();
+                fullMapTexture = new RenderTexture(w, h, 24, normalTexture.format);
+                fullMapTexture.name = "FullMapRT";
+                fullMapTexture.filterMode = normalTexture.filterMode;
             }
+            cam.targetTexture = fullMapTexture;
+            minimapImage.texture = fullMapTexture;
         }
-
-        mapBounds = CalculateMapBounds();
-        UpdateFullMapCamera();
     }
 
     void RestoreImage()
@@ -223,40 +207,13 @@ public class MinimapCamera : MonoBehaviour
             minimapImage.texture = normalTexture;
         }
 
+        currentOrthoSize = zoom;
         cam.orthographicSize = zoom;
-        IconScale = 1f;
     }
 
     void OnDestroy()
     {
-        IconScale = 1f;
         if (fullMapTexture != null) fullMapTexture.Release();
-    }
-
-    Bounds CalculateMapBounds()
-    {
-        if (useManualMapBounds)
-        {
-            return new Bounds(manualMapCenter, new Vector3(manualMapSize.x, 1f, manualMapSize.y));
-        }
-
-        Terrain[] terrains = Terrain.activeTerrains;
-        if (terrains != null && terrains.Length > 0)
-        {
-            Bounds b = TerrainBounds(terrains[0]);
-            for (int i = 1; i < terrains.Length; i++) b.Encapsulate(TerrainBounds(terrains[i]));
-            return b;
-        }
-
-        // 沒有 Terrain：以玩家為中心，用小地圖範圍的 10 倍
-        Vector3 center = target != null ? target.position : transform.position;
-        return new Bounds(center, new Vector3(zoom * 20f, 1f, zoom * 20f));
-    }
-
-    static Bounds TerrainBounds(Terrain t)
-    {
-        Vector3 size = t.terrainData.size;
-        return new Bounds(t.transform.position + size * 0.5f, size);
     }
 
     GameObject CreateBackground(RectTransform parent)

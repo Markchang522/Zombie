@@ -9,7 +9,7 @@ public class PlayerHealth : MonoBehaviour
     public bool isDead = false;
 
     [Header("Auto Regen Settings")]
-    public bool enableAutoRegen = true; // 是否開啟自動回血
+    public bool enableAutoRegen = false; // 是否開啟自動回血
     public float regenDelay = 3f;       // 受傷後隔幾秒開始回血
     public float regenRate = 5f;        // 每秒回復幾點血量
 
@@ -94,6 +94,18 @@ public class PlayerHealth : MonoBehaviour
         {
             UpdateHealthUI();
         }
+    }
+
+    /// <summary>回復指定血量（供醫療站補血區、補血道具呼叫）</summary>
+    public void Heal(float amount)
+    {
+        if (isDead || amount <= 0f || currentHealth >= maxHealth) return;
+
+        int healInt = Mathf.RoundToInt(amount);
+        if (healInt <= 0) return;
+
+        currentHealth = Mathf.Min(currentHealth + healInt, maxHealth);
+        UpdateHealthUI();
     }
 
     public void RevivePlayer()

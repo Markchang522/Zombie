@@ -1,0 +1,130 @@
+# Realistic PBR-Ready Material Library for MedicalStation
+
+newmtl Mat_HospitalWhite
+Ka 0.3290 0.3290 0.3290
+Kd 0.9400 0.9400 0.9400
+Ks 0.3500 0.3500 0.3500
+Ke 0.0000 0.0000 0.0000
+Ns 55.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.20 MedicalStation_Bump.png
+
+newmtl Mat_Chrome
+Ka 0.3220 0.3290 0.3360
+Kd 0.9200 0.9400 0.9600
+Ks 0.8200 0.8500 0.8800
+Ke 0.0000 0.0000 0.0000
+Ns 110.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.18 MedicalStation_Bump.png
+
+newmtl Mat_OliveBlanket
+Ka 0.3150 0.3150 0.3150
+Kd 0.9000 0.9000 0.9000
+Ks 0.0800 0.0800 0.0800
+Ke 0.0000 0.0000 0.0000
+Ns 12.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.40 MedicalStation_Bump.png
+
+newmtl Mat_WhiteLinen
+Ka 0.3430 0.3430 0.3430
+Kd 0.9800 0.9800 0.9800
+Ks 0.1000 0.1000 0.1000
+Ke 0.0000 0.0000 0.0000
+Ns 14.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.25 MedicalStation_Bump.png
+
+newmtl Mat_WoodHeadboard
+Ka 0.3150 0.3150 0.3150
+Kd 0.9000 0.9000 0.9000
+Ks 0.2500 0.2200 0.1800
+Ke 0.0000 0.0000 0.0000
+Ns 35.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.30 MedicalStation_Bump.png
+
+newmtl Mat_DarkConsole
+Ka 0.2975 0.2975 0.3080
+Kd 0.8500 0.8500 0.8800
+Ks 0.3000 0.3200 0.3500
+Ke 0.0000 0.0000 0.0000
+Ns 45.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.25 MedicalStation_Bump.png
+
+newmtl Mat_NurseScrubs
+Ka 0.3220 0.3290 0.3360
+Kd 0.9200 0.9400 0.9600
+Ks 0.1200 0.1200 0.1400
+Ke 0.0000 0.0000 0.0000
+Ns 15.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.25 MedicalStation_Bump.png
+
+newmtl Mat_DoctorScrubs
+Ka 0.3150 0.3220 0.3290
+Kd 0.9000 0.9200 0.9400
+Ks 0.1200 0.1200 0.1400
+Ke 0.0000 0.0000 0.0000
+Ns 15.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+map_Bump -bm 0.25 MedicalStation_Bump.png
+
+newmtl Mat_Skin
+Ka 0.3360 0.3290 0.3220
+Kd 0.9600 0.9400 0.9200
+Ks 0.1800 0.1500 0.1400
+Ke 0.0000 0.0000 0.0000
+Ns 22.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+
+newmtl Mat_Hair
+Ka 0.3150 0.3150 0.3150
+Kd 0.9000 0.9000 0.9000
+Ks 0.1400 0.1300 0.1200
+Ke 0.0000 0.0000 0.0000
+Ns 18.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+
+newmtl Mat_ECGScreen
+Ka 0.3500 0.3500 0.3500
+Kd 1.0000 1.0000 1.0000
+Ks 0.5000 0.6000 0.6000
+Ke 0.1800 0.7200 0.4500
+Ns 95.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+
+newmtl Mat_SalineBag
+Ka 0.3150 0.3360 0.3500
+Kd 0.9000 0.9600 1.0000
+Ks 0.6000 0.7000 0.8000
+Ke 0.0000 0.0000 0.0000
+Ns 80.00
+d 1.000
+illum 2
+map_Kd MedicalStation_Albedo.png
+

@@ -1,0 +1,353 @@
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+[System.Serializable]
+public class TurretBuildOption
+{
+    public string turretName = "Heavy Machine Gun";
+    public string description = "Rapid Single-Target";
+    public int cost = 200;
+    public GameObject turretPrefab;
+}
+
+public class TurretBuildUI : MonoBehaviour
+{
+    public static TurretBuildUI Instance;
+
+    [Header("================ TURRET OPTIONS ================")]
+    public List<TurretBuildOption> turretOptions = new List<TurretBuildOption>();
+
+    [Header("================ UI REFERENCES ================")]
+    public GameObject buildPanel;
+    public TextMeshProUGUI titleText;
+    public TextMeshProUGUI moneyText;
+    public TextMeshProUGUI promptText;
+    public Button closeButton;
+
+    [Header("================ OPTION ROW UI ================")]
+    public List<Image> optionBackgrounds = new List<Image>();
+    public List<TextMeshProUGUI> optionNameTexts = new List<TextMeshProUGUI>();
+    public List<TextMeshProUGUI> optionDescTexts = new List<TextMeshProUGUI>();
+    public List<TextMeshProUGUI> optionCostTexts = new List<TextMeshProUGUI>();
+
+    [Header("================ COLORS (參考 WEAPON UPGRADE) ================")]
+    public Color normalRowColor = new Color(0.24f, 0.24f, 0.24f, 0.95f);
+    public Color selectedRowColor = new Color(0.56f, 0.14f, 0.14f, 0.98f);
+    public Color disabledTextColor = new Color(0.55f, 0.55f, 0.55f, 1f);
+
+    private TurretBuildSpot currentSpot;
+    private int selectedIndex = 0;
+    private bool isMenuOpen = false;
+    private float nextStickNavTime = 0f;
+    private float menuOpenedTime = 0f;
+
+    private MoneyManager moneyManager;
+    private PlayerController playerController;
+    private ShootingController shootingController;
+
+    public bool IsMenuOpen => isMenuOpen;
+
+    void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
+
+    void Start()
+    {
+        moneyManager = FindFirstObjectByType<MoneyManager>();
+        playerController = FindFirstObjectByType<PlayerController>();
+        shootingController = FindFirstObjectByType<ShootingController>();
+
+        if (buildPanel != null) buildPanel.SetActive(false);
+        if (promptText != null) promptText.gameObject.SetActive(false);
+
+        if (closeButton != null)
+        {
+            closeButton.onClick.RemoveAllListeners();
+            closeButton.onClick.AddListener(CloseMenu);
+        }
+
+        // 支援滑鼠點擊選項列直接建造
+        for (int i = 0; i < optionBackgrounds.Count; i++)
+        {
+            int idx = i;
+            Button btn = optionBackgrounds[i].GetComponent<Button>();
+            if (btn == null) btn = optionBackgrounds[i].gameObject.AddComponent<Button>();
+            btn.transition = Selectable.Transition.None;
+            btn.onClick.RemoveAllListeners();
+            btn.onClick.AddListener(() =>
+            {
+                selectedIndex = idx;
+                RefreshUI();
+                TryBuildSelectedTurret();
+            });
+        }
+    }
+
+    public void SetNearbySpot(TurretBuildSpot spot)
+    {
+        currentSpot = spot;
+        if (promptText != null)
+        {
+            bool show = (currentSpot != null && !currentSpot.HasTurret && !isMenuOpen);
+            promptText.gameObject.SetActive(show);
+            if (show)
+            {
+                promptText.text = "Press Y to build turret";
+            }
+        }
+    }
+
+    public void ClearNearbySpot(TurretBuildSpot spot)
+    {
+        if (currentSpot == spot)
+        {
+            currentSpot = null;
+            if (promptText != null) promptText.gameObject.SetActive(false);
+            if (isMenuOpen) CloseMenu();
+        }
+    }
+
+    void Update()
+    {
+        // 1. 靠近未建造的地基時，按下手把 Y（或鍵盤 E / Y）開啟選單
+        if (!isMenuOpen)
+        {
+            if (currentSpot != null && !currentSpot.HasTurret && WasOpenPressed())
+            {
+                OpenMenu();
+            }
+            return;
+        }
+
+        // 避免開啟選單的同一幀誤觸確認建造
+        if (Time.unscaledTime - menuOpenedTime < 0.15f) return;
+
+        // 2. 選單開啟中：上下切換選項
+        int moveDir = ReadVerticalNavigation();
+        if (moveDir != 0 && turretOptions.Count > 0)
+        {
+            selectedIndex = (selectedIndex + moveDir + turretOptions.Count) % turretOptions.Count;
+            RefreshUI();
+        }
+
+        // 3. 按下 A 或 Y 確認建造
+        if (WasConfirmPressed())
+        {
+            TryBuildSelectedTurret();
+        }
+        // 4. 按下 B 或 Esc 關閉選單
+        else if (WasCancelPressed())
+        {
+            CloseMenu();
+        }
+    }
+
+    public void OpenMenu()
+    {
+        if (currentSpot == null || currentSpot.HasTurret || turretOptions.Count == 0) return;
+
+        isMenuOpen = true;
+        selectedIndex = 0;
+        menuOpenedTime = Time.unscaledTime;
+
+        if (promptText != null) promptText.gameObject.SetActive(false);
+        if (buildPanel != null) buildPanel.SetActive(true);
+
+        RefreshUI();
+
+        // 暫停遊戲並鎖定角色移動與射擊，防止推搖桿選塔時角色走開
+        Time.timeScale = 0f;
+        if (playerController != null) playerController.enabled = false;
+        if (shootingController != null) shootingController.enabled = false;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    public void CloseMenu()
+    {
+        isMenuOpen = false;
+
+        if (buildPanel != null) buildPanel.SetActive(false);
+
+        Time.timeScale = 1f;
+        if (playerController != null) playerController.enabled = true;
+        if (shootingController != null) shootingController.enabled = true;
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (currentSpot != null && !currentSpot.HasTurret && promptText != null)
+        {
+            promptText.gameObject.SetActive(true);
+            promptText.text = "Press Y to build turret";
+        }
+    }
+
+    public void RefreshUI()
+    {
+        int currentMoney = GetCurrentMoney();
+        if (moneyText != null)
+        {
+            moneyText.text = currentMoney >= 0 ? $"$ {currentMoney}" : "";
+        }
+
+        for (int i = 0; i < optionBackgrounds.Count; i++)
+        {
+            if (i >= turretOptions.Count)
+            {
+                optionBackgrounds[i].gameObject.SetActive(false);
+                continue;
+            }
+
+            optionBackgrounds[i].gameObject.SetActive(true);
+            TurretBuildOption opt = turretOptions[i];
+            bool isSelected = (i == selectedIndex);
+            bool canAfford = (currentMoney < 0 || currentMoney >= opt.cost);
+
+            optionBackgrounds[i].color = isSelected ? selectedRowColor : normalRowColor;
+
+            Color textCol = canAfford ? Color.white : disabledTextColor;
+            if (i < optionNameTexts.Count && optionNameTexts[i] != null)
+            {
+                optionNameTexts[i].text = opt.turretName;
+                optionNameTexts[i].color = textCol;
+            }
+            if (i < optionDescTexts.Count && optionDescTexts[i] != null)
+            {
+                optionDescTexts[i].text = opt.description;
+                optionDescTexts[i].color = textCol;
+            }
+            if (i < optionCostTexts.Count && optionCostTexts[i] != null)
+            {
+                optionCostTexts[i].text = $"${opt.cost}";
+                optionCostTexts[i].color = canAfford ? Color.white : new Color(0.95f, 0.35f, 0.35f, 1f);
+            }
+        }
+    }
+
+    public void TryBuildSelectedTurret()
+    {
+        if (currentSpot == null || currentSpot.HasTurret) return;
+        if (selectedIndex < 0 || selectedIndex >= turretOptions.Count) return;
+
+        TurretBuildOption opt = turretOptions[selectedIndex];
+        if (opt.turretPrefab == null)
+        {
+            Debug.LogWarning($"[TurretBuildUI] {opt.turretName} 尚未指定 Prefab！");
+            return;
+        }
+
+        if (moneyManager == null) moneyManager = FindFirstObjectByType<MoneyManager>();
+        if (moneyManager != null)
+        {
+            bool paid = moneyManager.SpendMoney(opt.cost);
+            if (!paid)
+            {
+                Debug.Log($"[TurretBuildUI] 金錢不足，無法建造 {opt.turretName}（需要 ${opt.cost}）");
+                RefreshUI();
+                return;
+            }
+        }
+
+        currentSpot.BuildTurret(opt.turretPrefab);
+        CloseMenu();
+    }
+
+    private int GetCurrentMoney()
+    {
+        if (moneyManager == null) moneyManager = FindFirstObjectByType<MoneyManager>();
+        if (moneyManager == null) return -1;
+
+        var type = moneyManager.GetType();
+        string[] candidates = { "currentMoney", "money", "Money", "CurrentMoney" };
+        foreach (string name in candidates)
+        {
+            FieldInfo f = type.GetField(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (f != null && f.FieldType == typeof(int)) return (int)f.GetValue(moneyManager);
+
+            PropertyInfo p = type.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            if (p != null && p.PropertyType == typeof(int)) return (int)p.GetValue(moneyManager);
+        }
+        return -1;
+    }
+
+    private bool WasOpenPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        bool padY = Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame;
+        bool keyY = Keyboard.current != null && (Keyboard.current.yKey.wasPressedThisFrame || Keyboard.current.eKey.wasPressedThisFrame);
+        return padY || keyY;
+#else
+        return Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.E);
+#endif
+    }
+
+    private bool WasConfirmPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        bool padConfirm = Gamepad.current != null &&
+            (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.buttonNorth.wasPressedThisFrame);
+        bool keyConfirm = Keyboard.current != null &&
+            (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.yKey.wasPressedThisFrame);
+        return padConfirm || keyConfirm;
+#else
+        return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Y);
+#endif
+    }
+
+    private bool WasCancelPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        bool padB = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+        bool keyEsc = Keyboard.current != null && (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.bKey.wasPressedThisFrame);
+        return padB || keyEsc;
+#else
+        return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B);
+#endif
+    }
+
+    private int ReadVerticalNavigation()
+    {
+#if ENABLE_INPUT_SYSTEM
+        if (Gamepad.current != null)
+        {
+            if (Gamepad.current.dpad.up.wasPressedThisFrame) return -1;
+            if (Gamepad.current.dpad.down.wasPressedThisFrame) return 1;
+
+            float stickY = Gamepad.current.leftStick.y.ReadValue();
+            if (Time.unscaledTime >= nextStickNavTime)
+            {
+                if (stickY > 0.6f)
+                {
+                    nextStickNavTime = Time.unscaledTime + 0.22f;
+                    return -1;
+                }
+                if (stickY < -0.6f)
+                {
+                    nextStickNavTime = Time.unscaledTime + 0.22f;
+                    return 1;
+                }
+            }
+        }
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.upArrowKey.wasPressedThisFrame || Keyboard.current.wKey.wasPressedThisFrame) return -1;
+            if (Keyboard.current.downArrowKey.wasPressedThisFrame || Keyboard.current.sKey.wasPressedThisFrame) return 1;
+        }
+        return 0;
+#else
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) return -1;
+        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) return 1;
+        return 0;
+#endif
+    }
+}

@@ -15,18 +15,18 @@ public static class ZombieExploderBuilder
 {
     private const string Title = "建立自爆殭屍";
 
-    private const string ModelPath = "Assets/Zombies/character (3).fbx";
-    private const string Zombie1PrefabPath = "Assets/Prefab/zombie1.prefab";
-    private const string PrefabPath = "Assets/Prefab/zombie3.prefab";
-    private const string ControllerPath = "Assets/Aniamtor/zombie3.controller";
-    private const string ExplosionSoundPath = "Assets/GameAssets/Audio/Guns/Gun_M82.wav"; // 暫用：之後換成爆炸音效
+    private const string ModelPath = "Assets/ThirdParty/Zombies/character (3).fbx";
+    private const string Zombie1PrefabPath = "Assets/_Project/Prefabs/Zombies/zombie1.prefab";
+    private const string PrefabPath = "Assets/_Project/Prefabs/Zombies/zombie3.prefab";
+    private const string ControllerPath = "Assets/_Project/Animators/zombie3.controller";
+    private const string ExplosionSoundPath = "Assets/_Project/Audio/Guns/Gun_M82.wav"; // 暫用：之後換成爆炸音效
 
     // 暫用動畫：之後做好自爆殭屍專用動畫，直接在 zombie3.controller 裡替換即可
-    private const string IdleClipPath = "Assets/Zombies/Scary Zombie Pack/zombie idle.fbx";
-    private const string WalkClipPath = "Assets/Zombies/Scary Zombie Pack/zombie walk.fbx";
-    private const string RunClipPath = "Assets/Zombies/Scary Zombie Pack/zombie run.fbx";
-    private const string FuseClipPath = "Assets/Zombies/Scary Zombie Pack/zombie scream.fbx"; // 引爆前的嘶吼
-    private const string DieClipPath = "Assets/Zombies/Scary Zombie Pack/zombie death.fbx";
+    private const string IdleClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie idle.fbx";
+    private const string WalkClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie walk.fbx";
+    private const string RunClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie run.fbx";
+    private const string FuseClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie scream.fbx"; // 引爆前的嘶吼
+    private const string DieClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie death.fbx";
 
     // 數值
     private const float PatrolSpeed = 25f;  // zombie1 是 15

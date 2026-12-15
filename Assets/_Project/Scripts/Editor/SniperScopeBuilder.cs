@@ -11,7 +11,7 @@ using UnityEngine.UI;
 public static class SniperScopeBuilder
 {
     private const string Title = "建立狙擊鏡";
-    private const string ScopeTexturePath = "Assets/GameAssets/Sprites/pngfind.com-sniper-scope-png-225300.png";
+    private const string ScopeTexturePath = "Assets/_Project/Sprites/pngfind.com-sniper-scope-png-225300.png";
 
     [MenuItem("Tools/建立狙擊鏡")]
     private static void Build()

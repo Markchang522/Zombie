@@ -13,11 +13,12 @@ public static class TurretPrefabBuilder
     [MenuItem("Tools/Turret/Build Flamethrower & Mortar Prefabs")]
     public static void BuildAllTurretPrefabs()
     {
-        string prefabFolder = "Assets/Prefab";
-        if (!AssetDatabase.IsValidFolder(prefabFolder))
-        {
-            AssetDatabase.CreateFolder("Assets", "Prefab");
-        }
+        string prefabFolder = "Assets/_Project/Prefabs/Turrets";
+        string projectileFolder = "Assets/_Project/Prefabs/Projectiles";
+        string materialFolder = "Assets/_Project/Materials";
+        EnsureFolder(prefabFolder);
+        EnsureFolder(projectileFolder);
+        EnsureFolder(materialFolder);
 
         GameObject flameModel = FindModelAsset("turret_flamethrower");
         GameObject mortarModel = FindModelAsset("turret_mortar");
@@ -44,7 +45,7 @@ public static class TurretPrefabBuilder
         shellVisual.transform.SetParent(shellRoot.transform, false);
         shellRoot.AddComponent<MortarShell>();
 
-        string shellPrefabPath = $"{prefabFolder}/MortarShell_Prefab.prefab";
+        string shellPrefabPath = $"{projectileFolder}/MortarShell_Prefab.prefab";
         GameObject savedShellPrefab = PrefabUtility.SaveAsPrefabAsset(shellRoot, shellPrefabPath);
         Object.DestroyImmediate(shellRoot);
 
@@ -86,7 +87,7 @@ public static class TurretPrefabBuilder
         {
             Material flameMat = new Material(particleShader);
             flameMat.color = new Color(1f, 0.5f, 0.1f, 0.85f);
-            AssetDatabase.CreateAsset(flameMat, $"{prefabFolder}/Flamethrower_FlameMat.mat");
+            AssetDatabase.CreateAsset(flameMat, $"{materialFolder}/Flamethrower_FlameMat.mat");
             psRenderer.sharedMaterial = flameMat;
         }
 
@@ -149,6 +150,14 @@ public static class TurretPrefabBuilder
         if (guids.Length == 0) return null;
         string path = AssetDatabase.GUIDToAssetPath(guids[0]);
         return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        if (AssetDatabase.IsValidFolder(path)) return;
+        string parent = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+        EnsureFolder(parent);
+        AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(path));
     }
 
     private static void ExtractMaterialsIfNeeded(GameObject modelAsset)

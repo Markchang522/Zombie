@@ -15,20 +15,20 @@ public static class ZombieGunnerBuilder
 {
     private const string Title = "建立遠程殭屍";
 
-    private const string ModelPath = "Assets/Zombies/character (4).fbx";
-    private const string Zombie1PrefabPath = "Assets/Prefab/zombie1.prefab";
-    private const string PrefabPath = "Assets/Prefab/zombie2.prefab";
-    private const string ControllerPath = "Assets/Aniamtor/zombie2.controller";
-    private const string GunMaterialFolder = "Assets/Prefab/Materials";
+    private const string ModelPath = "Assets/ThirdParty/Zombies/character (4).fbx";
+    private const string Zombie1PrefabPath = "Assets/_Project/Prefabs/Zombies/zombie1.prefab";
+    private const string PrefabPath = "Assets/_Project/Prefabs/Zombies/zombie2.prefab";
+    private const string ControllerPath = "Assets/_Project/Animators/zombie2.controller";
+    private const string GunMaterialFolder = "Assets/_Project/Materials";
     private const string GunMaterialPath = GunMaterialFolder + "/zombie2_Gun.mat";
-    private const string ShootSoundPath = "Assets/GameAssets/Audio/Guns/Gun_M4A1.wav";
+    private const string ShootSoundPath = "Assets/_Project/Audio/Guns/Gun_M4A1.wav";
 
     // 暫用動畫：之後做好遠程殭屍專用動畫，直接在 zombie2.controller 裡替換即可
-    private const string IdleClipPath = "Assets/Zombies/Scary Zombie Pack/zombie idle.fbx";
-    private const string WalkClipPath = "Assets/Zombies/Scary Zombie Pack/zombie walk.fbx";
-    private const string RunClipPath = "Assets/Zombies/Scary Zombie Pack/zombie run.fbx";
-    private const string ShootClipPath = "Assets/Zombies/Scary Zombie Pack/zombie attack.fbx";
-    private const string DieClipPath = "Assets/Zombies/Scary Zombie Pack/zombie death.fbx";
+    private const string IdleClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie idle.fbx";
+    private const string WalkClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie walk.fbx";
+    private const string RunClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie run.fbx";
+    private const string ShootClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie attack.fbx";
+    private const string DieClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie death.fbx";
 
     private const string RightHandBone = "mixamorig:RightHand";
 
@@ -217,7 +217,7 @@ public static class ZombieGunnerBuilder
 
         if (!AssetDatabase.IsValidFolder(GunMaterialFolder))
         {
-            AssetDatabase.CreateFolder("Assets/Prefab", "Materials");
+            AssetDatabase.CreateFolder("Assets/_Project", "Materials");
         }
 
         Shader shader = Shader.Find("Universal Render Pipeline/Lit");

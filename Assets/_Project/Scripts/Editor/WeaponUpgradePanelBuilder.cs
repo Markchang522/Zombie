@@ -235,8 +235,8 @@ public static class WeaponUpgradePanelBuilder
 
     // ==================== 換槍系統 ====================
 
-    private const string GunFolder = "Assets/GameAssets/FPH/";
-    private const string ControllerFolder = "Assets/Aniamtor/";
+    private const string GunFolder = "Assets/_Project/Models/Weapons/";
+    private const string ControllerFolder = "Assets/_Project/Animators/";
 
     [MenuItem("Tools/建立換槍系統")]
     private static void BuildWeapons()

@@ -12,7 +12,7 @@ public static class WeaponEffectsBuilder
 {
     private const string Title = "加上槍械特效與音效";
     private const string MuzzleName = "MuzzlePoint";
-    private const string AudioFolder = "Assets/GameAssets/Audio/";
+    private const string AudioFolder = "Assets/_Project/Audio/";
 
     [MenuItem("Tools/加上槍械特效與音效")]
     private static void Build()

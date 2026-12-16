@@ -65,7 +65,7 @@ public class ZombieSpawnManager : MonoBehaviour
         {
             yield return new WaitForSeconds(spawnInterval);
 
-            if (FindObjectsByType<ZombieWaypointPatrol>(FindObjectsSortMode.None).Length < maxActiveZombies)
+            if (ZombieHealth.All.Count < maxActiveZombies)
             {
                 SpawnZombie();
             }
@@ -133,6 +133,37 @@ public class ZombieSpawnManager : MonoBehaviour
             }
         }
         return zombiePrefab;
+    }
+
+    // ---- 給 ZombieDirector 使用：指定種類與路線生成 ----
+
+    // 依名稱找路線索引；找不到回傳 -1
+    public int FindRouteIndex(string routeName)
+    {
+        if (spawnRoutes == null) return -1;
+        for (int i = 0; i < spawnRoutes.Length; i++)
+        {
+            if (spawnRoutes[i] != null && spawnRoutes[i].routeName == routeName) return i;
+        }
+        return -1;
+    }
+
+    // 在指定路線生成指定 Prefab（不看 isEnabled，由導演決定）；prefab 為 null 時用預設 zombiePrefab
+    public GameObject SpawnZombieOnRoute(GameObject prefab, int routeIndex)
+    {
+        if (prefab == null) prefab = zombiePrefab;
+        if (prefab == null || spawnRoutes == null || routeIndex < 0 || routeIndex >= spawnRoutes.Length) return null;
+
+        SpawnRoute route = spawnRoutes[routeIndex];
+        if (route == null || route.spawnPoint == null) return null;
+
+        GameObject zombieObj = Instantiate(prefab, route.spawnPoint.position, route.spawnPoint.rotation);
+        ZombieWaypointPatrol patrol = zombieObj.GetComponent<ZombieWaypointPatrol>();
+        if (patrol != null)
+        {
+            patrol.SetPath(route.waypoints);
+        }
+        return zombieObj;
     }
 
     // ---- 遊戲中動態開關路線（給其他腳本呼叫，例如依波次解鎖新路線）----

@@ -134,8 +134,9 @@ public class ExploderWarningUI : MonoBehaviour
 
             ZombieExploder z = nearby[i];
             Vector3 head = z.transform.position + Vector3.up * (z.explosionHeight * 2f + markerHeightOffset);
-            Vector3 screen = playerCamera.WorldToScreenPoint(head);
-            bool onScreen = screen.z > 0f && screen.x > 0f && screen.x < Screen.width && screen.y > 0f && screen.y < Screen.height;
+            // 用 Viewport 判斷（VR 分割畫面時攝影機只佔半個螢幕，用 Screen.width 會判斷錯）
+            Vector3 viewport = playerCamera.WorldToViewportPoint(head);
+            bool onScreen = viewport.z > 0f && viewport.x > 0f && viewport.x < 1f && viewport.y > 0f && viewport.y < 1f;
 
             float blinkRate = z.IsFusing ? 10f : 4f;
             Color c = z.IsFusing ? dangerColor : warnColor;
@@ -146,7 +147,7 @@ public class ExploderWarningUI : MonoBehaviour
             if (onScreen)
             {
                 // 頭上的 ▼ 標記，越近越大
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local);
+                Vector2 local = HeadToCanvasLocal(head);
                 float d = Vector3.Distance(playerCamera.transform.position, z.transform.position);
                 float size = Mathf.Lerp(46f, 24f, Mathf.Clamp01(d / warnDistance));
                 m.rect.anchoredPosition = local;
@@ -181,6 +182,30 @@ public class ExploderWarningUI : MonoBehaviour
             }
         }
         return Camera.main;
+    }
+
+    // 殭屍頭頂的世界座標 → Canvas 上的位置
+    private Vector2 HeadToCanvasLocal(Vector3 head)
+    {
+        Canvas canvas = canvasRect.GetComponent<Canvas>();
+
+        // VR：Canvas 被 VRStereoRig 轉成 World Space 放在眼前，
+        // 從眼睛往殭屍頭頂拉一條線，看它穿過 Canvas 平面的哪個位置
+        if (canvas != null && canvas.renderMode == RenderMode.WorldSpace)
+        {
+            Vector3 eye = playerCamera.transform.position;
+            Ray ray = new Ray(eye, head - eye);
+            Plane plane = new Plane(canvasRect.forward, canvasRect.position);
+            if (plane.Raycast(ray, out float enter))
+            {
+                return canvasRect.InverseTransformPoint(ray.GetPoint(enter));
+            }
+            return Vector2.zero;
+        }
+
+        Vector3 screen = playerCamera.WorldToScreenPoint(head);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local);
+        return local;
     }
 
     // ---------------- 產生畫面 ----------------

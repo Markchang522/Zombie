@@ -16,6 +16,33 @@
 - 無
 
 > 下一篇開發日誌放這↓
+## - 2026-12-16(by張晨煥)
+### Added
+- 新增殭屍導演腳本（ZombieDirector.cs），用「關卡 → 組」決定每一關要生成的殭屍種類、數量、路線與出場時機(完成，未實測)
+- 一組裡可以放多種殭屍並各自設定數量，出場順序可選照順序 / 輪流 / 隨機打散(完成，未實測)
+- 每組可設定路線分配方式（輪流 / 隨機 / 每條路線同時各出一隻）、每隻間隔、開始前延遲、等清場才出、與下一組同時出場(完成，未實測)
+- 路線欄位在 Inspector 變成下拉選單，選項來自 ZombieSpawnManager 的 Spawn Routes（ZombieRouteNameDrawer.cs）(完成)
+- 加入 ZombieDirector 元件時自動填入範例「第 1 關」（4 組、共 28 隻，含近戰 / 遠程 / 自爆），也可從元件 ⋮ 選單「填入範例關卡」再加一關(完成，未實測)
+- 可顯示關卡與剩餘殭屍數的文字、關卡開始 / 過關 / 全破事件、全破後從頭循環並增加數量(完成，未實測)
+- 新增 ReleaseLogDisabler.cs，正式版 build 自動關閉 Debug.Log，減少手機效能負擔(完成)
+
+### Changed
+- ZombieSpawnManager 新增 SpawnZombieOnRoute / FindRouteIndex 給導演使用；場景有導演時會自動關掉原本的隨機自動生成(完成)
+- 殭屍效能優化：追擊玩家改成每 0.25 秒重算路徑（原本每幀）、與基地距離改為每 0.25 秒計算一次、移除每次攻擊的 Debug.Log(完成，未實機測試)
+- 新增 ZombieHealth.All 殭屍清單，砲塔（機槍 / 噴火 / 榴彈）與生成器改用清單，不再每次 FindObjectsByType 掃整個場景(完成，未實機測試)
+- 殭屍 Prefab（zombie1/2/3）：Animator Culling Mode 改為 Cull Update Transforms（畫面外不跑動畫）、NavMeshAgent 避障品質 High → Medium(完成)
+- 手機畫質：Mobile 品質等級的 Anisotropic Textures 改為 Forced On，改善地板斜看模糊(完成，未實機測試)
+- 手機影子：Shadow Distance 50 → 30、Cascade 1 → 2、Depth / Normal Bias 1 → 0.5，改善地板影子鋸齒與影子脫離(完成，未實機測試)
+
+### Fixed
+- 手機版地板貼圖在遠處 / 斜看時模糊(待實機確認)
+- 殭屍數量多時手機卡頓(待實機確認)
+
+### Note
+- 以上修改都還沒在 Unity 編譯過，也還沒在手機上實測，開 Unity 先看 Console 有沒有錯誤
+- 導演會忽略路線的 Is Enabled 勾選，要走哪條路線完全由導演設定決定
+- 殭屍在畫面外時骨架不會更新，遠程殭屍若從身上的骨頭開槍，畫面外的射擊起點可能略有偏差
+- 若手機還是卡：可把殭屍 SkinnedMeshRenderer 的 Cast Shadows 關掉、調低 Max Alive At Once，之後可考慮做物件池（Object Pooling）
 ## - 2026-12-15(by張晨煥)
 ### Added
 - 無

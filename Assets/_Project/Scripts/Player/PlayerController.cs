@@ -64,6 +64,8 @@ public class PlayerController : MonoBehaviour
     private float nextFootstepTime = 0f;
     private bool isLeftFootstep = true;
     private bool sprintLatched = false;
+    private VRStereoRig vrRig; // 攝影機上有掛 VRStereoRig 時，改用陀螺儀轉頭
+    private bool wasHeadTracking = false;
 
     /// <summary>目前是否在跑步（其他腳本可讀取，例如跑步時不能開鏡）</summary>
     public bool IsSprinting { get; private set; }
@@ -75,6 +77,11 @@ public class PlayerController : MonoBehaviour
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
+        }
+
+        if (cameraTransform != null)
+        {
+            vrRig = cameraTransform.GetComponent<VRStereoRig>();
         }
 
         Cursor.lockState = CursorLockMode.Locked;
@@ -135,7 +142,21 @@ public class PlayerController : MonoBehaviour
 
         if (controller == null) return;
 
-        Vector3 movement = transform.right * moveInput.x + transform.forward * moveInput.y;
+        Vector3 forward = transform.forward;
+        Vector3 right = transform.right;
+
+        // VR：往「頭看的方向」走，而不是身體的方向
+        if (vrRig != null && vrRig.IsHeadTracking && cameraTransform != null)
+        {
+            Vector3 headForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
+            if (headForward.sqrMagnitude > 0.0001f)
+            {
+                forward = headForward.normalized;
+                right = Vector3.Cross(Vector3.up, forward);
+            }
+        }
+
+        Vector3 movement = right * moveInput.x + forward * moveInput.y;
         movement.y = 0f;
 
         if (movement.magnitude > 1f)
@@ -179,6 +200,17 @@ public class PlayerController : MonoBehaviour
     {
         if (cameraTransform == null) return;
 
+        // 遊戲中關掉陀螺儀時：把頭目前的方向交給身體與右搖桿，畫面才不會突然跳回去
+        bool headTracking = vrRig != null && vrRig.IsHeadTracking;
+        if (wasHeadTracking && !headTracking)
+        {
+            Vector3 head = cameraTransform.localEulerAngles;
+            transform.Rotate(Vector3.up * head.y);
+            float pitch = head.x > 180f ? head.x - 360f : head.x;
+            xRotation = Mathf.Clamp(pitch, -90f, 90f);
+        }
+        wasHeadTracking = headTracking;
+
         float yaw = 0f;
         float pitchDelta = 0f;
 
@@ -204,6 +236,13 @@ public class PlayerController : MonoBehaviour
 
         // 左右轉向：旋轉玩家本體（Y 軸），讓 transform.forward 跟著轉
         transform.Rotate(Vector3.up * yaw);
+
+        // VR：上下左右看都交給陀螺儀，右搖桿只負責左右轉身（坐著玩也能轉向後方）
+        if (headTracking)
+        {
+            cameraTransform.localRotation = vrRig.HeadRotation;
+            return;
+        }
 
         // 上下轉向：只旋轉攝影機（X 軸），並限制在 -90 到 +90 度之間
         if (invertY)

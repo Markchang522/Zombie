@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -98,7 +99,7 @@ namespace Mythmatic.TurretSystem
             ZombieHealth best = null;
             float bestDist = attackRange;
 
-            ZombieHealth[] zombies = FindObjectsByType<ZombieHealth>(FindObjectsSortMode.None);
+            List<ZombieHealth> zombies = ZombieHealth.All;
             foreach (ZombieHealth z in zombies)
             {
                 if (z == null || z.isDead) continue;

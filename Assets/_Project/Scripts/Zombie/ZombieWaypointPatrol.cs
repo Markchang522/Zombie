@@ -86,6 +86,16 @@ public class ZombieWaypointPatrol : MonoBehaviour
     private Vector3[] waypointOffsets;   // 這隻殭屍在每個路線點上的隨機偏移
     private bool[] waypointOffsetReady;
 
+    [Header("Performance（殭屍多時降低 CPU 負擔）")]
+    [Tooltip("追擊時多久重新計算一次往玩家的路徑（秒）。每幀重算在殭屍多時非常吃 CPU")]
+    public float chaseRepathInterval = 0.25f;
+    [Tooltip("多久重新計算一次與基地的距離（秒）。基地碰撞體多時每幀計算很貴")]
+    public float baseDistanceCheckInterval = 0.25f;
+    private float nextChaseRepathTime = 0f;
+    private Vector3 lastChaseTarget = new Vector3(float.MaxValue, 0f, 0f);
+    private float cachedBaseDistance = Mathf.Infinity;
+    private float nextBaseDistanceTime = 0f;
+
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
@@ -229,7 +239,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
 
         bool canAttackBase = baseHealth != null &&
                              !baseHealth.isDestroyed &&
-                             (forceAttackBase || GetDistanceToBase() <= GetBaseAttackRange());
+                             (forceAttackBase || GetDistanceToBaseCached() <= GetBaseAttackRange());
 
         switch (currentState)
         {
@@ -330,6 +340,8 @@ public class ZombieWaypointPatrol : MonoBehaviour
             case AIState.Chase:
                 isWaiting = false;
                 waitTimer = 0f;
+                nextChaseRepathTime = 0f;
+                lastChaseTarget = new Vector3(float.MaxValue, 0f, 0f);
                 if (agent != null && agent.enabled && agent.isOnNavMesh)
                 {
                     agent.isStopped = false;
@@ -442,6 +454,18 @@ public class ZombieWaypointPatrol : MonoBehaviour
     {
         float minRange = agent != null ? agent.stoppingDistance + agent.radius + 1f : 0f;
         return Mathf.Max(baseAttackDistance, minRange);
+    }
+
+    // 狀態判斷用：每隔 baseDistanceCheckInterval 秒才真的算一次，其他幀用快取值
+    float GetDistanceToBaseCached()
+    {
+        if (Time.time >= nextBaseDistanceTime)
+        {
+            // 每隻殭屍錯開一點時間，避免全部擠在同一幀計算
+            nextBaseDistanceTime = Time.time + baseDistanceCheckInterval * Random.Range(0.8f, 1.2f);
+            cachedBaseDistance = GetDistanceToBase();
+        }
+        return cachedBaseDistance;
     }
 
     float GetDistanceToBase()
@@ -632,13 +656,23 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (player == null) return;
 
         agent.isStopped = false;
-        agent.SetDestination(player.position);
+
+        // 不要每幀 SetDestination：隔一段時間、或玩家移動超過 1 公尺、或沒有路徑時才重算
+        Vector3 target = player.position;
+        bool playerMoved = (target - lastChaseTarget).sqrMagnitude > 1f;
+        bool noPath = !agent.hasPath && !agent.pathPending;
+        if (noPath || (Time.time >= nextChaseRepathTime && playerMoved))
+        {
+            nextChaseRepathTime = Time.time + chaseRepathInterval;
+            lastChaseTarget = target;
+            agent.SetDestination(target);
+        }
     }
 
     void HandleAttackState()
     {
         agent.isStopped = true;
-        agent.ResetPath();
+        if (agent.hasPath) agent.ResetPath();
 
         if (player != null)
         {
@@ -655,7 +689,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
     void HandleAttackBaseState()
     {
         agent.isStopped = true;
-        agent.ResetPath();
+        if (agent.hasPath) agent.ResetPath();
 
         if (baseHealth != null)
         {
@@ -694,7 +728,6 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (playerHealth != null && !playerHealth.isDead)
         {
             playerHealth.TakeDamage(damage, transform.position);
-            Debug.Log($"{gameObject.name} dealt {damage} damage to player! Current HP: {playerHealth.currentHealth}");
         }
 
         yield return new WaitForSeconds(attackDelay);
@@ -712,7 +745,6 @@ public class ZombieWaypointPatrol : MonoBehaviour
         if (baseHealth != null && !baseHealth.isDestroyed)
         {
             baseHealth.TakeDamage(baseDamage);
-            Debug.Log($"{gameObject.name} 攻擊基地造成 {baseDamage} 點傷害！基地剩餘血量: {baseHealth.currentHealth}");
         }
 
         yield return new WaitForSeconds(attackDelay);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -29,6 +30,9 @@ public class ZombieHealth : MonoBehaviour
     [Tooltip("特效存在多久後銷毀（秒）")]
     public float bloodEffectLifetime = 2f;
 
+    // 場景中所有殭屍（含剛死亡、尚未銷毀的），給砲塔／生成器使用，取代每次 FindObjectsByType 掃整個場景
+    public static readonly List<ZombieHealth> All = new List<ZombieHealth>();
+
     private static Material defaultBloodMaterial;
     private NavMeshAgent agent;
     private Collider zombieCollider;
@@ -47,6 +51,13 @@ public class ZombieHealth : MonoBehaviour
         {
             animator = GetComponentInChildren<Animator>();
         }
+
+        All.Add(this);
+    }
+
+    void OnDestroy()
+    {
+        All.Remove(this);
     }
 
     public void TakeDamage(int damageAmount)

@@ -16,6 +16,23 @@
 - 無
 
 > 下一篇開發日誌放這↓
+## - 2026-12-18(by張晨煥)
+### Added
+- ZombieDirector 每一關新增 Group Repeat Count，整串 Groups 依序跑完後可重複指定次數（1 = 只跑一次）(完成，未實測)
+- 每一關新增 Delay Between Repeats（每輪之間額外等待秒數）與 Wait For Clear Between Repeats（等上一輪殭屍全滅才開始下一輪）(完成，未實測)
+
+### Changed
+- 關卡畫面文字改成英文：`Level 1   Zombies Left: 12`、`Level 1 Cleared!  Next level in 5s`、`All Levels Cleared!`(完成，未實測)
+- Level Name 留空時自動顯示 Level 1、Level 2…；新關卡與「填入範例關卡」的預設名稱改為 Level N(完成)
+- s1 場景第 4 關名稱「第 4 關」改為 Level 4(完成)
+
+### Fixed
+- 修復 Level Name 留空時，畫面只顯示「殭屍剩餘 N」、前面沒有關卡名稱的問題(完成)
+
+### Note
+- 剩餘殭屍數會把所有輪數一起算進去；Loop Count Multiplier 的數量加成每一輪都會套用
+- 平行出場（Run In Parallel）的組在下一輪開始時可能還在生成，想要每輪分開就勾 Wait For Clear Between Repeats
+- Inspector 的 Tooltip 與 Console 警告訊息仍是中文（只有開發時看得到）
 ## - 2026-12-16(by張晨煥)
 ### Added
 - 新增殭屍導演腳本（ZombieDirector.cs），用「關卡 → 組」決定每一關要生成的殭屍種類、數量、路線與出場時機(完成，未實測)

@@ -65,8 +65,18 @@ public class ZombieDirector : MonoBehaviour
     [System.Serializable]
     public class Level
     {
-        public string levelName = "第 1 關";
+        [Tooltip("顯示在畫面上的關卡名稱（留空 = 自動顯示 Level 1、Level 2…）")]
+        public string levelName = "Level 1";
         public List<SpawnGroup> groups = new List<SpawnGroup>();
+
+        [Tooltip("整串 Groups 依序跑完後要重複幾次（1 = 只跑一次，3 = 第1組→最後一組 跑 3 輪）")]
+        [Min(1)] public int groupRepeatCount = 1;
+
+        [Tooltip("每一輪 Groups 之間額外等幾秒（第 2 輪起，在第一組的 Delay Before 之前）")]
+        [Min(0f)] public float delayBetweenRepeats = 0f;
+
+        [Tooltip("勾選：下一輪開始前要等前一輪的殭屍全部清光")]
+        public bool waitForClearBetweenRepeats = false;
 
         [Tooltip("這關所有組都生完、而且殭屍全滅後，等幾秒進下一關")]
         [Min(0f)] public float restAfterClear = 5f;
@@ -132,7 +142,7 @@ public class ZombieDirector : MonoBehaviour
 
         Level level = new Level
         {
-            levelName = $"第 {levels.Count + 1} 關",
+            levelName = $"Level {levels.Count + 1}",
             restAfterClear = 5f,
             groups = new List<SpawnGroup>
             {
@@ -248,7 +258,7 @@ public class ZombieDirector : MonoBehaviour
         }
 
         IsRunning = false;
-        SetStatus("全部關卡完成！");
+        SetStatus("All Levels Cleared!");
     }
 
     IEnumerator RunLevel(int index)
@@ -259,34 +269,50 @@ public class ZombieDirector : MonoBehaviour
         sequentialCursor.Clear();
         runningGroups = 0;
 
+        int repeats = Mathf.Max(1, level.groupRepeatCount);
+
         PendingSpawnCount = 0;
         foreach (SpawnGroup g in level.groups)
         {
             if (g != null) PendingSpawnCount += GroupTotal(g) * RoutesPerSpawn(g);
         }
+        PendingSpawnCount *= repeats;
 
         onLevelStart?.Invoke(index);
 
-        foreach (SpawnGroup group in level.groups)
+        for (int rep = 0; rep < repeats; rep++)
         {
-            if (group == null) continue;
-
-            if (group.waitForClear)
+            if (rep > 0)
             {
-                // 先等前面平行中的組生完，再等場上清空
-                while (runningGroups > 0) yield return null;
-                while (CountAlive() > 0) yield return null;
+                if (level.waitForClearBetweenRepeats)
+                {
+                    while (runningGroups > 0) yield return null;
+                    while (CountAlive() > 0) yield return null;
+                }
+                if (level.delayBetweenRepeats > 0f) yield return new WaitForSeconds(level.delayBetweenRepeats);
             }
 
-            if (group.delayBefore > 0f) yield return new WaitForSeconds(group.delayBefore);
+            foreach (SpawnGroup group in level.groups)
+            {
+                if (group == null) continue;
 
-            if (group.runInParallel)
-            {
-                StartCoroutine(RunGroup(group));
-            }
-            else
-            {
-                yield return RunGroup(group);
+                if (group.waitForClear)
+                {
+                    // 先等前面平行中的組生完，再等場上清空
+                    while (runningGroups > 0) yield return null;
+                    while (CountAlive() > 0) yield return null;
+                }
+
+                if (group.delayBefore > 0f) yield return new WaitForSeconds(group.delayBefore);
+
+                if (group.runInParallel)
+                {
+                    StartCoroutine(RunGroup(group));
+                }
+                else
+                {
+                    yield return RunGroup(group);
+                }
             }
         }
 
@@ -300,7 +326,7 @@ public class ZombieDirector : MonoBehaviour
             float t = level.restAfterClear;
             while (t > 0f)
             {
-                SetStatus($"{level.levelName} 完成！下一關 {Mathf.CeilToInt(t)} 秒");
+                SetStatus($"{LevelDisplayName(index)} Cleared!  Next level in {Mathf.CeilToInt(t)}s");
                 t -= Time.deltaTime;
                 yield return null;
             }
@@ -483,8 +509,13 @@ public class ZombieDirector : MonoBehaviour
         // 休息倒數期間由 RunLevel 自己寫文字
         if (runningGroups == 0 && AliveCount == 0 && PendingSpawnCount == 0) return;
 
-        Level level = levels[CurrentLevelIndex];
-        SetStatus($"{level.levelName}　殭屍剩餘 {AliveCount + PendingSpawnCount}");
+        SetStatus($"{LevelDisplayName(CurrentLevelIndex)}   Zombies Left: {AliveCount + PendingSpawnCount}");
+    }
+
+    string LevelDisplayName(int index)
+    {
+        string name = levels[index].levelName;
+        return string.IsNullOrWhiteSpace(name) ? $"Level {index + 1}" : name;
     }
 
     void SetStatus(string text)

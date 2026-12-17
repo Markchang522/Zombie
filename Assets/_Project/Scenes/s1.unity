@@ -10635,88 +10635,24 @@ MonoBehaviour:
   spawnManager: {fileID: 1099735414}
   statusText: {fileID: 0}
   levels:
-  - levelName: 
+  - levelName: 1-1
     groups:
     - note: 
       zombies:
       - prefab: {fileID: 0}
         count: 3
-      mixOrder: 1
-      routes: []
-      routePickMode: 0
-      spawnInterval: 0
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 0
-    restAfterClear: 30
-  - levelName: 
-    groups: []
-    restAfterClear: 0
-  - levelName: 
-    groups: []
-    restAfterClear: 0
-  - levelName: "\u7B2C 4 \u95DC"
-    groups:
-    - note: "\u6696\u8EAB\uFF1A\u8FD1\u6230\u5C0F\u968A"
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 4
-      mixOrder: 1
-      routes:
-      - 5
-      routePickMode: 0
-      spawnInterval: 1.5
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 0
-    - note: "\u96D9\u8DEF\u7DDA\uFF1A\u8FD1\u6230 + \u9060\u7A0B"
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 4
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 2
-      mixOrder: 1
+      mixOrder: 0
       routes:
       - 0
-      - 1
       routePickMode: 0
-      spawnInterval: 1.2
-      delayBefore: 4
+      spawnInterval: 0.5
+      delayBefore: 0
       waitForClear: 0
       runInParallel: 0
-    - note: "\u5074\u7FFC\u7A81\u8972\uFF08\u5E73\u884C\u51FA\u5834\uFF09"
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 3
-      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
-        count: 1
-      mixOrder: 2
-      routes:
-      - 6_1
-      - 6_2
-      routePickMode: 1
-      spawnInterval: 1
-      delayBefore: 3
-      waitForClear: 0
-      runInParallel: 1
-    - note: "\u58D3\u8EF8\uFF1A\u6E05\u5834\u5F8C\u5168\u7A2E\u985E\u593E\u64CA"
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 3
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 2
-      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
-        count: 2
-      mixOrder: 1
-      routes:
-      - 3
-      - 4
-      routePickMode: 2
-      spawnInterval: 2
-      delayBefore: 3
-      waitForClear: 1
-      runInParallel: 0
-    restAfterClear: 5
+    groupRepeatCount: 10
+    delayBetweenRepeats: 15
+    waitForClearBetweenRepeats: 0
+    restAfterClear: 30
   startDelay: 3
   startLevelIndex: 0
   loopAfterLastLevel: 0
@@ -16943,7 +16879,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1491596388}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: efbdd339ca2375046b7b996b25a61b98, type: 3}
   m_Name: 

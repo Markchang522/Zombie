@@ -95,6 +95,13 @@ public class PlayerController : MonoBehaviour
         sprintLatched = false;
     }
 
+    /// <summary>後座力用（WeaponAimRecoil 呼叫）：視角往上 up 度、往右 side 度</summary>
+    public void AddRecoil(float up, float side)
+    {
+        xRotation = Mathf.Clamp(xRotation - up, -90f, 90f);
+        transform.Rotate(Vector3.up * side);
+    }
+
     void CheckGround()
     {
         if (groundCheck == null) return;

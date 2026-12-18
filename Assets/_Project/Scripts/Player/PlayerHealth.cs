@@ -78,6 +78,19 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isDead || damageAmount <= 0) return;
 
+        // 有防彈衣時先扣護甲，扣完才扣血（受傷特效照樣播放）
+        BodyArmor armor = GetComponent<BodyArmor>();
+        if (armor != null)
+        {
+            int remaining = armor.Absorb(damageAmount);
+            if (remaining <= 0)
+            {
+                Damaged?.Invoke(damageAmount, sourcePosition);
+                return;
+            }
+            damageAmount = remaining;
+        }
+
         currentHealth -= damageAmount;
         lastDamageTime = Time.time; // 重置回血倒數計時
         regenBuffer = 0f;

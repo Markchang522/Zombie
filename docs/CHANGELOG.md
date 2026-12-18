@@ -16,6 +16,24 @@
 - 無
 
 > 下一篇開發日誌放這↓
+> ## - 2026-12-18(by陳耘笙)
+### Added
+- 新增所有槍械的後座力與開鏡（右鍵／LT），M82 維持狙擊鏡(完成)
+- 新增最終 Boss「Mapu」：走路、跑步、攻擊、怒吼、倒地動畫，血量 5000，已加到最後一關(完成)
+- Mapu 血量 66%、33% 時怒吼並召喚殭屍，33% 後狂暴，畫面上方有 Boss 血條(完成)
+- 商店新增防彈衣（藍色護甲條，先扣護甲再扣血）與背包（增加備用彈夾上限）(完成)
+
+### Changed
+- 更新 PlayerController.cs，新增 AddRecoil 供後座力使用(完成)
+- 更新 PlayerHealth.cs，受傷時先扣防彈衣護甲(完成)
+
+### Fixed
+- 無
+
+### Note
+- 測試 Mapu：Play 後點 Tools > Mapu Boss > 生成 Mapu（Play 中測試）
+- Mapu 打基地、防彈衣、背包還需要多測試
+- 
 ## - 2026-12-18(by張晨煥)
 ### Added
 - ZombieDirector 每一關新增 Group Repeat Count，整串 Groups 依序跑完後可重複指定次數（1 = 只跑一次）(完成，未實測)

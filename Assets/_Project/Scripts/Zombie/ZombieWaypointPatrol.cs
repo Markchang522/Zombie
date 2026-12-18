@@ -44,6 +44,16 @@ public class ZombieWaypointPatrol : MonoBehaviour
     public int damage = 10;
     public float attackCooldown = 2f;
     public float attackDelay = 1.5f;
+    [Tooltip("攻擊動畫開始後幾秒才造成傷害（對準動畫打中的瞬間）。0 = 一開始就扣血")]
+    public float hitDelay = 0f;
+    [Tooltip("延遲出手時，玩家要在攻擊距離的幾倍以內才算打中（躲開就打不到）")]
+    public float hitRangeTolerance = 1.3f;
+
+    /// <summary>攻擊動畫打中的那一刻（不管有沒有打到人）。參數：true = 攻擊玩家，false = 攻擊基地</summary>
+    public event System.Action<bool> AttackLanded;
+
+    /// <summary>攻擊動畫開始的那一刻。參數：true = 攻擊玩家，false = 攻擊基地</summary>
+    public event System.Action<bool> AttackStarted;
     private float lastAttackTime;
     private bool isAttacking = false;
     private Coroutine attackCoroutine;
@@ -719,18 +729,27 @@ public class ZombieWaypointPatrol : MonoBehaviour
     {
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");
+        AttackStarted?.Invoke(true);
 
         if (playerHealth == null && player != null)
         {
             playerHealth = player.GetComponent<PlayerHealth>();
         }
 
-        if (playerHealth != null && !playerHealth.isDead)
+        // 等動畫揮到打中的那一刻才扣血
+        if (hitDelay > 0f) yield return new WaitForSeconds(hitDelay);
+
+        bool inRange = hitDelay <= 0f ||
+            (player != null && Vector3.Distance(transform.position, player.position) <= attackDistance * hitRangeTolerance);
+        bool alive = zombieHealth == null || !zombieHealth.isDead;
+        if (alive) AttackLanded?.Invoke(true);
+
+        if (alive && inRange && playerHealth != null && !playerHealth.isDead)
         {
             playerHealth.TakeDamage(damage, transform.position);
         }
 
-        yield return new WaitForSeconds(attackDelay);
+        yield return new WaitForSeconds(Mathf.Max(0f, attackDelay - hitDelay));
 
         isAttacking = false;
         attackCoroutine = null;
@@ -741,13 +760,19 @@ public class ZombieWaypointPatrol : MonoBehaviour
     {
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");
+        AttackStarted?.Invoke(false);
 
-        if (baseHealth != null && !baseHealth.isDestroyed)
+        // 等動畫揮到打中的那一刻才扣血
+        if (hitDelay > 0f) yield return new WaitForSeconds(hitDelay);
+
+        bool alive = zombieHealth == null || !zombieHealth.isDead;
+        if (alive) AttackLanded?.Invoke(false);
+        if (alive && baseHealth != null && !baseHealth.isDestroyed)
         {
             baseHealth.TakeDamage(baseDamage);
         }
 
-        yield return new WaitForSeconds(attackDelay);
+        yield return new WaitForSeconds(Mathf.Max(0f, attackDelay - hitDelay));
 
         isAttacking = false;
         attackCoroutine = null;

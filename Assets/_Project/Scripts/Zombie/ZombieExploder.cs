@@ -105,7 +105,8 @@ public class ZombieExploder : ZombieWaypointPatrol
         if (!gameObject.scene.isLoaded) return; // 關閉遊戲／切換場景時不要爆
 
         if (selfHealth == null) selfHealth = GetComponent<ZombieHealth>();
-        if (selfHealth != null && selfHealth.isDead)
+        // 被直接殺死（例如 Boss 死掉時一起倒下）不爆炸，免得一群一起爆炸炸到玩家
+        if (selfHealth != null && selfHealth.isDead && !selfHealth.SuppressDeathEffects)
         {
             Explode();
             HideBody();

@@ -108,7 +108,7 @@ public class PlayerHitEffect : MonoBehaviour
         float ratio = health.maxHealth > 0 ? (float)amount / health.maxHealth : 0.1f;
         flashAlpha = Mathf.Clamp01(Mathf.Max(flashAlpha, minFlashAlpha + ratio * 2f));
 
-        if (enableShake) shakeTimeLeft = shakeDuration;
+        if (enableShake) Shake(shakeDuration, shakeAmount);
 
         if (enableRumble && Gamepad.current != null)
         {
@@ -165,7 +165,7 @@ public class PlayerHitEffect : MonoBehaviour
         if (shakeTimeLeft > 0f && !health.isDead)
         {
             shakeTimeLeft -= Time.unscaledDeltaTime;
-            float strength = shakeAmount * Mathf.Clamp01(shakeTimeLeft / shakeDuration);
+            float strength = currentShakeAmount * Mathf.Clamp01(shakeTimeLeft / Mathf.Max(currentShakeDuration, 0.0001f));
             cameraTransform.localPosition = cameraBasePosition + Random.insideUnitSphere * strength;
         }
         else if (cameraTransform.localPosition != cameraBasePosition)
@@ -173,6 +173,27 @@ public class PlayerHitEffect : MonoBehaviour
             shakeTimeLeft = 0f;
             cameraTransform.localPosition = cameraBasePosition;
         }
+    }
+
+    private float currentShakeDuration;
+    private float currentShakeAmount;
+
+    /// <summary>
+    /// 讓畫面震動（其他腳本也可以呼叫，例如 Boss 怒吼）。
+    /// 統一由這裡處理，才不會跟受傷震動互相蓋掉、或讓攝影機停在偏移的位置。
+    /// </summary>
+    public void Shake(float duration, float amount)
+    {
+        if (duration <= 0f || amount <= 0f) return;
+        // 正在震的比較強就保留，不要被比較弱的蓋掉
+        float remainingStrength = shakeTimeLeft > 0f
+            ? currentShakeAmount * Mathf.Clamp01(shakeTimeLeft / Mathf.Max(currentShakeDuration, 0.0001f))
+            : 0f;
+        if (amount < remainingStrength) return;
+
+        currentShakeDuration = duration;
+        currentShakeAmount = amount;
+        shakeTimeLeft = duration;
     }
 
     private void StopRumble()

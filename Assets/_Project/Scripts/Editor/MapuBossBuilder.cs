@@ -28,16 +28,18 @@ public static class MapuBossBuilder
     private static readonly string ModelSource = "Assets/ThirdParty/Zombies/character (4).fbx";
     private static readonly Dictionary<string, string> AnimSources = new Dictionary<string, string>
     {
-        { "Idle", "Assets/ThirdParty/Creature NPC Pack/mutant breathing idle.fbx" },
-        { "Walk", "Assets/ThirdParty/Creature NPC Pack/mutant walking.fbx" },
-        { "Run", "Assets/ThirdParty/Creature NPC Pack/mutant run.fbx" },
-        { "Attack", "Assets/ThirdParty/Creature NPC Pack/mutant swiping.fbx" },
-        { "Die", "Assets/ThirdParty/Creature NPC Pack/mutant dying.fbx" },
-        { "Roar", "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie scream.fbx" },
+        { "Idle", "Assets/ThirdParty/Creature Pack/mutant breathing idle.fbx" },
+        { "Walk", "Assets/ThirdParty/Creature Pack/mutant walking.fbx" },
+        { "Run", "Assets/ThirdParty/Creature Pack/mutant run.fbx" },
+        { "Attack", "Assets/ThirdParty/Creature Pack/mutant jump attack.fbx" },
+        { "Die", "Assets/ThirdParty/Creature Pack/mutant dying.fbx" },
+        { "Roar", "Assets/ThirdParty/Creature Pack/mutant roaring.fbx" },
     };
 
     private const float BossHeight = 4.5f;   // 公尺，一般殭屍約 1.8
     private const int BossHealth = 5000;
+    // 跳躍攻擊落地（打中）的時間點，佔攻擊動畫長度的比例；實際秒數建好後可在 Mapu Boss 的 Attack Hit Delay 微調
+    private const float AttackHitFraction = 0.55f;
 
     [MenuItem("Tools/Mapu Boss/建立 Mapu")]
     private static void Build()
@@ -74,7 +76,7 @@ public static class MapuBossBuilder
             AnimatorController controller = CreateController(clips);
 
             EditorUtility.DisplayProgressBar(Title, "組裝 Mapu…", 0.7f);
-            GameObject prefab = BuildPrefab(modelPath, controller);
+            GameObject prefab = BuildPrefab(modelPath, controller, clips["Roar"].length, clips["Attack"].length);
             if (prefab == null) return;
 
             EditorUtility.DisplayProgressBar(Title, "加到最後一關…", 0.9f);
@@ -172,6 +174,13 @@ public static class MapuBossBuilder
 
         EnsureFolder(Folder);
         string path = Folder + "/" + fileName;
+
+        // 已經有複本、但內容跟來源不一樣（換了動畫）→ 刪掉重新複製，否則會一直用舊動畫
+        if (AssetDatabase.LoadMainAssetAtPath(path) != null && !SameFileContent(source, path))
+        {
+            AssetDatabase.DeleteAsset(path);
+        }
+
         if (AssetDatabase.LoadMainAssetAtPath(path) == null && !AssetDatabase.CopyAsset(source, path))
         {
             Fail("無法複製：" + source);
@@ -213,6 +222,23 @@ public static class MapuBossBuilder
             return null;
         }
         return path;
+    }
+
+    private static bool SameFileContent(string a, string b)
+    {
+        try
+        {
+            FileInfo fa = new FileInfo(a), fb = new FileInfo(b);
+            if (!fa.Exists || !fb.Exists || fa.Length != fb.Length) return false;
+            byte[] da = File.ReadAllBytes(a), db = File.ReadAllBytes(b);
+            for (int i = 0; i < da.Length; i++)
+                if (da[i] != db[i]) return false;
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
     }
 
     private static AnimationClip LoadClip(string path)
@@ -298,7 +324,7 @@ public static class MapuBossBuilder
 
     // ===== 組裝 =====
 
-    private static GameObject BuildPrefab(string modelPath, AnimatorController controller)
+    private static GameObject BuildPrefab(string modelPath, AnimatorController controller, float roarLength, float attackLength)
     {
         GameObject root = new GameObject("Mapu");
 
@@ -377,6 +403,14 @@ public static class MapuBossBuilder
 
             MapuBoss boss = root.AddComponent<MapuBoss>();
             boss.roarClip = AssetDatabase.LoadAssetAtPath<AudioClip>(RoarPath);
+            // 怒吼停頓時間跟著怒吼動畫的長度走，動畫播完才繼續移動（不會邊吼邊滑行）
+            if (roarLength > 0.5f) boss.roarDuration = roarLength;
+            // 攻擊：動畫播到落地那一刻才扣血；下一次攻擊要等這次動畫播完
+            if (attackLength > 0.2f)
+            {
+                boss.attackHitDelay = attackLength * AttackHitFraction;
+                boss.attackDuration = Mathf.Max(attackLength, 1.6f);
+            }
 
             EnsureFolder(Path.GetDirectoryName(PrefabPath).Replace('\\', '/'));
             return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -459,8 +493,8 @@ public static class MapuBossBuilder
             pad.transform.SetParent(arm, true);
         }
 
-        // 右手狼牙棒
-        Transform hand = FindBone(model, "mixamorig:RightHand");
+        // 左手狼牙棒
+        Transform hand = FindBone(model, "mixamorig:LeftHand");
         if (hand != null)
         {
             GameObject club = new GameObject("SpikedClub");

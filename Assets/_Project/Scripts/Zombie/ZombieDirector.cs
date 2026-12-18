@@ -121,6 +121,8 @@ public class ZombieDirector : MonoBehaviour
     private int runningGroups = 0;
     // 正在生成中的組各自使用的路線索引（給小地圖畫路線用）
     private readonly List<List<int>> activeRouteSets = new List<List<int>>();
+    // 即將生成（還在等待中）的組會用的路線：生成前就先在地圖上標示
+    private readonly List<List<int>> upcomingRouteSets = new List<List<int>>();
     private int loopRound = 0;
 
 #if UNITY_EDITOR
@@ -241,9 +243,14 @@ public class ZombieDirector : MonoBehaviour
     IEnumerator RunAllLevels()
     {
         IsRunning = true;
-        yield return new WaitForSeconds(startDelay);
 
         int i = Mathf.Clamp(startLevelIndex, 0, levels.Count - 1);
+
+        // 開場倒數期間先標示第一組的路線
+        List<int> firstUpcoming = MarkUpcoming(FirstGroup(i));
+        yield return new WaitForSeconds(startDelay);
+        UnmarkUpcoming(firstUpcoming);
+
         while (true)
         {
             yield return RunLevel(i);
@@ -286,17 +293,23 @@ public class ZombieDirector : MonoBehaviour
         {
             if (rep > 0)
             {
+                // 重複前的等待期間，先標示下一輪第一組的路線
+                List<int> repeatUpcoming = MarkUpcoming(FirstGroup(index));
                 if (level.waitForClearBetweenRepeats)
                 {
                     while (runningGroups > 0) yield return null;
                     while (CountAlive() > 0) yield return null;
                 }
                 if (level.delayBetweenRepeats > 0f) yield return new WaitForSeconds(level.delayBetweenRepeats);
+                UnmarkUpcoming(repeatUpcoming);
             }
 
             foreach (SpawnGroup group in level.groups)
             {
                 if (group == null) continue;
+
+                // 等待生成的期間（等清空、開始前延遲）先在地圖上標示這組的路線
+                List<int> upcoming = MarkUpcoming(group);
 
                 if (group.waitForClear)
                 {
@@ -306,6 +319,8 @@ public class ZombieDirector : MonoBehaviour
                 }
 
                 if (group.delayBefore > 0f) yield return new WaitForSeconds(group.delayBefore);
+
+                UnmarkUpcoming(upcoming);
 
                 if (group.runInParallel)
                 {
@@ -325,6 +340,10 @@ public class ZombieDirector : MonoBehaviour
 
         if (level.restAfterClear > 0f)
         {
+            // 休息期間預告下一關第一組的路線
+            int nextIndex = index + 1 < levels.Count ? index + 1 : (loopAfterLastLevel ? 0 : -1);
+            List<int> nextUpcoming = nextIndex >= 0 ? MarkUpcoming(FirstGroup(nextIndex)) : null;
+
             float t = level.restAfterClear;
             while (t > 0f)
             {
@@ -332,6 +351,8 @@ public class ZombieDirector : MonoBehaviour
                 t -= Time.deltaTime;
                 yield return null;
             }
+
+            UnmarkUpcoming(nextUpcoming);
         }
     }
 
@@ -375,6 +396,45 @@ public class ZombieDirector : MonoBehaviour
         runningGroups--;
     }
 
+    /// <summary>
+    /// 把不是導演生出來的殭屍（例如 Boss 召喚的）算進這一關：
+    /// 要等牠們也被打倒，這關才算過關。
+    /// </summary>
+    public void RegisterExtraZombie(ZombieHealth zombie)
+    {
+        if (zombie == null || zombie.isDead || !IsRunning) return;
+        if (!spawned.Contains(zombie)) spawned.Add(zombie);
+    }
+
+    SpawnGroup FirstGroup(int levelIndex)
+    {
+        if (levelIndex < 0 || levelIndex >= levels.Count || levels[levelIndex] == null) return null;
+        foreach (SpawnGroup g in levels[levelIndex].groups)
+            if (g != null) return g;
+        return null;
+    }
+
+    List<int> MarkUpcoming(SpawnGroup group)
+    {
+        if (group == null || spawnManager == null) return null;
+        List<int> routes = ResolveRoutes(group, false);
+        upcomingRouteSets.Add(routes);
+        return routes;
+    }
+
+    void UnmarkUpcoming(List<int> routes)
+    {
+        if (routes != null) upcomingRouteSets.Remove(routes);
+    }
+
+    /// <summary>把「即將生成殭屍」（還在等待中）的路線索引加進 result</summary>
+    public void AddUpcomingRoutes(HashSet<int> result)
+    {
+        if (!isActiveAndEnabled) return;
+        foreach (List<int> set in upcomingRouteSets)
+            foreach (int r in set) result.Add(r);
+    }
+
     /// <summary>把目前正在生成殭屍的路線索引（ZombieSpawnManager.spawnRoutes 的索引）加進 result</summary>
     public void AddSpawningRoutes(HashSet<int> result)
     {
@@ -404,7 +464,7 @@ public class ZombieDirector : MonoBehaviour
         return routeIndices[cursor % routeIndices.Count];
     }
 
-    List<int> ResolveRoutes(SpawnGroup group)
+    List<int> ResolveRoutes(SpawnGroup group, bool warn = true)
     {
         List<int> result = new List<int>();
         var all = spawnManager.spawnRoutes;
@@ -423,7 +483,7 @@ public class ZombieDirector : MonoBehaviour
         {
             int idx = spawnManager.FindRouteIndex(name);
             if (idx >= 0) result.Add(idx);
-            else Debug.LogWarning($"[ZombieDirector] 找不到名為「{name}」的路線（「{group.note}」）", this);
+            else if (warn) Debug.LogWarning($"[ZombieDirector] 找不到名為「{name}」的路線（「{group.note}」）", this);
         }
         return result;
     }

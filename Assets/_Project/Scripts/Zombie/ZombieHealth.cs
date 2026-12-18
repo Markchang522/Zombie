@@ -60,6 +60,21 @@ public class ZombieHealth : MonoBehaviour
         All.Remove(this);
     }
 
+    /// <summary>被 Kill() 直接殺死：不給錢、不觸發死亡特效（例如自爆殭屍不會爆炸）</summary>
+    public bool SuppressDeathEffects { get; private set; }
+
+    /// <summary>直接讓這隻殭屍死亡（例如 Boss 死掉時，牠召喚的殭屍跟著倒下）</summary>
+    public void Kill(bool giveReward = false)
+    {
+        if (isDead) return;
+        SuppressDeathEffects = true;
+        skipReward = !giveReward;
+        currentHealth = 0;
+        Die();
+    }
+
+    private bool skipReward;
+
     public void TakeDamage(int damageAmount)
     {
         if (isDead || damageAmount <= 0) return;
@@ -176,7 +191,7 @@ public class ZombieHealth : MonoBehaviour
         }
 
         // 打倒殭屍時增加金錢
-        if (MoneyManager.Instance != null)
+        if (MoneyManager.Instance != null && !skipReward)
         {
             MoneyManager.Instance.AddMoney(moneyReward);
         }

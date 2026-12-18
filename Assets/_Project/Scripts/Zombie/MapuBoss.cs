@@ -46,6 +46,16 @@ public class MapuBoss : MonoBehaviour
     public float chaseSpeed = 4.5f;
     public int playerDamage = 35;
     public int baseDamage = 60;
+    [Tooltip("攻擊動畫（跳躍攻擊）開始後幾秒落地打中，這時才扣血")]
+    public float attackHitDelay = 1f;
+    [Tooltip("兩次攻擊之間至少間隔幾秒（要比攻擊動畫長，動畫才播得完）")]
+    public float attackDuration = 2f;
+    [Tooltip("跳躍攻擊落地時畫面震動的秒數")]
+    public float attackShakeDuration = 0.45f;
+    [Tooltip("跳躍攻擊落地時畫面震動的強度（怒吼是 0.12）")]
+    public float attackShakeAmount = 0.18f;
+    [Tooltip("畫面震動比落地扣血提早幾秒開始（0 = 落地那一刻才震）")]
+    public float attackShakeLead = 0.2f;
 
     [Header("Unreachable Player（玩家站在走不到的地方）")]
     [Tooltip("追玩家卻走不到超過幾秒，就改去打基地")]
@@ -105,9 +115,14 @@ public class MapuBoss : MonoBehaviour
     private float playerHalfHeight = -1f;
 
     private GameObject barRoot;
+    private Canvas barCanvas;
     private RectTransform barFill;
     private RectTransform barTrail;
     private float trailRatio = 1f;
+    private bool hidingBar;
+    private bool summonsKilled;
+    // 自己召喚出來的殭屍，Mapu 死掉時一起倒下
+    private readonly System.Collections.Generic.List<ZombieHealth> summoned = new System.Collections.Generic.List<ZombieHealth>();
 
     void Awake()
     {
@@ -129,6 +144,8 @@ public class MapuBoss : MonoBehaviour
             patrol.chaseSpeed = chaseSpeed * worldScale;
             patrol.damage = playerDamage;
             patrol.baseDamage = baseDamage;
+            patrol.hitDelay = attackHitDelay;
+            patrol.attackDelay = Mathf.Max(attackDuration, attackHitDelay);
             patrol.baseAttackDistance = 2.5f * worldScale;  // 體型大、手長，離圍牆遠一點就打得到
             patrol.baseStuckAttackDistance = 4f * worldScale;
             patrol.arrivalThreshold = 0.5f * worldScale;
@@ -199,6 +216,49 @@ public class MapuBoss : MonoBehaviour
         return found;
     }
 
+    void OnEnable()
+    {
+        if (patrol != null)
+        {
+            patrol.AttackStarted += OnAttackStarted;
+            patrol.AttackLanded += OnAttackLanded;
+        }
+    }
+
+    void OnDisable()
+    {
+        if (patrol != null)
+        {
+            patrol.AttackStarted -= OnAttackStarted;
+            patrol.AttackLanded -= OnAttackLanded;
+        }
+    }
+
+    // 跳躍攻擊開始：排好時間，在落地前一點點開始震動
+    private void OnAttackStarted(bool attackingPlayer)
+    {
+        if (health.isDead || attackShakeLead <= 0f) return;
+        StartCoroutine(ShakeBeforeLanding());
+    }
+
+    private IEnumerator ShakeBeforeLanding()
+    {
+        // 狂暴後動畫變快，提前量也跟著縮短
+        float speed = animator != null && animator.speed > 0f ? animator.speed : 1f;
+        float wait = Mathf.Max(0f, patrol.hitDelay - attackShakeLead / speed);
+        if (wait > 0f) yield return new WaitForSeconds(wait);
+        if (health.isDead) yield break;
+        ShakePlayerCamera(attackShakeDuration + attackShakeLead, attackShakeAmount);
+    }
+
+    // 跳躍攻擊落地：落地點揚起塵土（沒有設定提前量時，這時才震動）
+    private void OnAttackLanded(bool attackingPlayer)
+    {
+        if (health.isDead) return;
+        if (attackShakeLead <= 0f) ShakePlayerCamera(attackShakeDuration, attackShakeAmount);
+        SpawnDust(transform.position + transform.forward * attackDistance * worldScale * 0.6f);
+    }
+
     void Start()
     {
         CreateHealthBar();
@@ -220,7 +280,18 @@ public class MapuBoss : MonoBehaviour
 
         if (health.isDead)
         {
-            if (barRoot != null && barRoot.activeSelf) StartCoroutine(HideBarLater());
+            if (!summonsKilled)
+            {
+                summonsKilled = true;
+                KillSummons();
+            }
+
+            // 只啟動一次（以前每幀都開一個新的協程）
+            if (!hidingBar && barRoot != null && barRoot.activeSelf)
+            {
+                hidingBar = true;
+                StartCoroutine(HideBarLater());
+            }
             return;
         }
 
@@ -417,8 +488,21 @@ public class MapuBoss : MonoBehaviour
             patrol.chaseSpeed *= enrageSpeedMultiplier;
             patrol.damage = Mathf.RoundToInt(patrol.damage * enrageDamageMultiplier);
             patrol.baseDamage = Mathf.RoundToInt(patrol.baseDamage * enrageDamageMultiplier);
+
+            // AI 只在「切換狀態」時才套用速度，一直走向基地的話狂暴速度永遠不會生效 → 這裡直接套用
+            if (agent != null)
+            {
+                agent.speed = patrol.currentState == ZombieWaypointPatrol.AIState.Chase
+                    ? patrol.chaseSpeed
+                    : patrol.patrolSpeed;
+            }
         }
-        if (animator != null) animator.speed = 1.15f;
+        if (animator != null)
+        {
+            animator.speed = 1.15f;
+            // 動畫變快，落地的時間點也跟著提早
+            if (patrol != null) patrol.hitDelay = attackHitDelay / animator.speed;
+        }
     }
 
     private IEnumerator Roar(bool summon)
@@ -476,6 +560,7 @@ public class MapuBoss : MonoBehaviour
 
         // 召喚的殭屍接著走 Mapu 剩下的路線，最後一樣會去打基地
         Transform[] path = GetRemainingPath();
+        ZombieDirector director = FindAnyObjectByType<ZombieDirector>();
 
         for (int i = 0; i < summonCount; i++)
         {
@@ -492,8 +577,27 @@ public class MapuBoss : MonoBehaviour
             ZombieWaypointPatrol p = zombie.GetComponent<ZombieWaypointPatrol>();
             if (p != null && path.Length > 0) p.SetPath(path);
 
+            // 算進目前關卡，召喚的殭屍沒清完不會過關
+            ZombieHealth zh = zombie.GetComponent<ZombieHealth>();
+            if (director != null) director.RegisterExtraZombie(zh);
+            if (zh != null) summoned.Add(zh);
+
             SpawnDust(hit.position);
         }
+    }
+
+    // Mapu 死掉：牠召喚出來、還活著的殭屍全部一起倒下（不給錢、自爆殭屍不爆炸）
+    private void KillSummons()
+    {
+        int count = 0;
+        foreach (ZombieHealth zh in summoned)
+        {
+            if (zh == null || zh.isDead) continue;
+            zh.Kill(false);
+            count++;
+        }
+        summoned.Clear();
+        if (count > 0 && logStatus) Debug.Log($"[Mapu] 倒下了，召喚的 {count} 隻殭屍一起倒下", this);
     }
 
     private GameObject[] GetSummonPrefabs()
@@ -538,6 +642,14 @@ public class MapuBoss : MonoBehaviour
             if (d < best) { best = d; nearest = i; }
         }
 
+        // 最近的點已經走過了（Mapu 在它和下一個點之間）就從下一個點開始，召喚的殭屍才不會先往回走
+        if (nearest < wp.Length - 1 && wp[nearest] != null && wp[nearest + 1] != null)
+        {
+            Vector3 a = wp[nearest].position, b = wp[nearest + 1].position, m = transform.position;
+            a.y = b.y = m.y = 0f;
+            if (Vector3.Dot(b - a, m - a) > 0f) nearest++;
+        }
+
         Transform[] rest = new Transform[wp.Length - nearest];
         System.Array.Copy(wp, nearest, rest, 0, rest.Length);
         return rest;
@@ -580,10 +692,31 @@ public class MapuBoss : MonoBehaviour
 
     private void ShakePlayerCamera()
     {
-        Camera cam = Camera.main;
-        if (cam == null) return;
-        if (Vector3.Distance(cam.transform.position, transform.position) > shakeRange * worldScale) return;
-        StartCoroutine(Shake(cam.transform, 0.6f, 0.12f));
+        ShakePlayerCamera(0.6f, 0.12f);
+    }
+
+    private void ShakePlayerCamera(float duration, float amount)
+    {
+        // 場景裡的玩家攝影機沒有 MainCamera 標籤（Camera.main 是 null），所以改用玩家的位置判斷距離
+        FindPlayer();
+        if (playerTransform == null) return;
+        if (HorizontalDistanceToPlayer() > shakeRange * worldScale) return;
+
+        // 玩家身上的 PlayerHitEffect 每幀都會把攝影機拉回原位，自己震會被蓋掉 → 交給它震
+        PlayerHitEffect hitEffect = playerTransform.GetComponentInChildren<PlayerHitEffect>();
+        if (hitEffect == null) hitEffect = FindAnyObjectByType<PlayerHitEffect>();
+        if (hitEffect != null)
+        {
+            hitEffect.Shake(duration, amount);
+            return;
+        }
+
+        // 沒有 PlayerHitEffect 時自己震：攝影機用 PlayerController 指定的那台
+        PlayerController controller = playerTransform.GetComponent<PlayerController>();
+        Transform cam = controller != null && controller.cameraTransform != null
+            ? controller.cameraTransform
+            : (Camera.main != null ? Camera.main.transform : null);
+        if (cam != null) StartCoroutine(Shake(cam, duration, amount));
     }
 
     private IEnumerator Shake(Transform cam, float time, float strength)
@@ -607,6 +740,7 @@ public class MapuBoss : MonoBehaviour
         Canvas canvas = barRoot.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 5;
+        barCanvas = canvas;
         CanvasScaler scaler = barRoot.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -651,6 +785,11 @@ public class MapuBoss : MonoBehaviour
     private void UpdateHealthBar()
     {
         if (barFill == null) return;
+
+        // 開大地圖、商店、砲台選單、遊戲結束畫面時（遊戲暫停）不顯示，跟玩家血條一樣被蓋掉
+        bool fullMap = MinimapCamera.Instance != null && MinimapCamera.Instance.IsFullMap;
+        bool show = !fullMap && Time.timeScale > 0f;
+        if (barCanvas != null && barCanvas.enabled != show) barCanvas.enabled = show;
 
         float ratio = health.maxHealth > 0 ? Mathf.Clamp01((float)health.currentHealth / health.maxHealth) : 0f;
         barFill.anchorMax = new Vector2(ratio, 1f);

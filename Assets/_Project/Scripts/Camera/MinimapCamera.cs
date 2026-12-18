@@ -56,6 +56,10 @@ public class MinimapCamera : MonoBehaviour
     public Color routeLineColor = new Color(1f, 0.35f, 0.2f, 0.85f);
     [Tooltip("路線在畫面上的粗細（UI 像素，大地圖和小地圖都一樣粗）")]
     public float routeLineScreenWidth = 4f;
+    [Tooltip("殭屍還沒生成、即將從這條路線出現時，路線會閃爍預告")]
+    public bool showUpcomingRoutes = true;
+    [Tooltip("預告路線閃爍的速度（每秒幾次）")]
+    public float upcomingBlinkRate = 1.5f;
     [Tooltip("自動在基地上加標記（基地沒有 MinimapIcon 時）")]
     public bool showBaseMarker = true;
     public Color baseMarkerColor = new Color(0.2f, 0.55f, 1f, 1f);
@@ -96,6 +100,8 @@ public class MinimapCamera : MonoBehaviour
     private readonly System.Collections.Generic.List<SpawnMarker> spawnMarkers = new System.Collections.Generic.List<SpawnMarker>();
     private readonly System.Collections.Generic.HashSet<Transform> activeSpawnPoints = new System.Collections.Generic.HashSet<Transform>();
     private float nextRouteRefresh;
+    private readonly System.Collections.Generic.HashSet<int> upcomingRoutes = new System.Collections.Generic.HashSet<int>();
+    private readonly System.Collections.Generic.List<LineRenderer> blinkingLines = new System.Collections.Generic.List<LineRenderer>();
     private float routeLineWorldWidth = -1f;
 
     void Awake()
@@ -190,6 +196,7 @@ public class MinimapCamera : MonoBehaviour
         if (imageHeight > 0f) WorldUnitsPerUIPixel = cam.orthographicSize * 2f / imageHeight;
 
         RefreshRouteVisibility();
+        BlinkUpcomingLines();
 
         // 路線粗細跟著比例尺換算，畫面上永遠一樣粗
         float width = routeLineScreenWidth * WorldUnitsPerUIPixel;
@@ -267,23 +274,55 @@ public class MinimapCamera : MonoBehaviour
             // 路上還有活著的殭屍
             sm.AddRoutesWithAliveZombies(spawningRoutes);
 
+            // 即將生成（導演還在等待中）的路線：先閃爍預告
+            upcomingRoutes.Clear();
+            if (showUpcomingRoutes && directors != null)
+                foreach (ZombieDirector d in directors)
+                    if (d != null && d.spawnManager == sm) d.AddUpcomingRoutes(upcomingRoutes);
+
             foreach (RouteLine info in routeLineInfo)
             {
                 if (info.manager != sm || info.line == null) continue;
-                bool show = spawningRoutes.Contains(info.index);
+                bool active = spawningRoutes.Contains(info.index);
+                bool upcoming = !active && upcomingRoutes.Contains(info.index);
+                bool show = active || upcoming;
                 if (info.line.enabled != show) info.line.enabled = show;
+
+                if (upcoming)
+                {
+                    if (!blinkingLines.Contains(info.line)) blinkingLines.Add(info.line);
+                }
+                else if (blinkingLines.Remove(info.line))
+                {
+                    info.line.startColor = info.line.endColor = Color.white; // 變回實線
+                }
             }
 
-            // 出生點：只要有一條使用中的路線從這裡出發就顯示
+            // 出生點：只要有一條使用中或即將使用的路線從這裡出發就顯示
             activeSpawnPoints.Clear();
             if (sm.spawnRoutes != null)
+            {
                 foreach (int r in spawningRoutes)
                     if (r >= 0 && r < sm.spawnRoutes.Length && sm.spawnRoutes[r] != null && sm.spawnRoutes[r].spawnPoint != null)
                         activeSpawnPoints.Add(sm.spawnRoutes[r].spawnPoint);
+                foreach (int r in upcomingRoutes)
+                    if (r >= 0 && r < sm.spawnRoutes.Length && sm.spawnRoutes[r] != null && sm.spawnRoutes[r].spawnPoint != null)
+                        activeSpawnPoints.Add(sm.spawnRoutes[r].spawnPoint);
+            }
 
             foreach (SpawnMarker m in spawnMarkers)
                 if (m.manager == sm && m.icon != null) m.icon.SetVisible(activeSpawnPoints.Contains(m.point));
         }
+    }
+
+    /// <summary>即將生成的路線一閃一閃（每幀更新透明度）</summary>
+    void BlinkUpcomingLines()
+    {
+        if (blinkingLines.Count == 0) return;
+        float t = Mathf.PingPong(Time.unscaledTime * upcomingBlinkRate * 2f, 1f);
+        Color c = new Color(1f, 1f, 1f, Mathf.Lerp(0.15f, 1f, t));
+        foreach (LineRenderer lr in blinkingLines)
+            if (lr != null) lr.startColor = lr.endColor = c;
     }
 
     void CreateRouteLines()

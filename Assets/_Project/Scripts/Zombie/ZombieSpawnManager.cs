@@ -51,6 +51,30 @@ public class ZombieSpawnManager : MonoBehaviour
 
     private int nextRouteIndex = 0;
 
+    /// <summary>自動生成迴圈是否在跑（被 ZombieDirector 接管時為 false）</summary>
+    public bool IsAutoSpawning { get; private set; }
+
+    // 每隻生出來的殭屍走的是哪條路線（給小地圖判斷「路上還有殭屍」）
+    private struct TrackedZombie { public ZombieHealth health; public int routeIndex; }
+    private readonly List<TrackedZombie> trackedZombies = new List<TrackedZombie>();
+
+    void TrackZombie(GameObject zombieObj, int routeIndex)
+    {
+        ZombieHealth zh = zombieObj != null ? zombieObj.GetComponent<ZombieHealth>() : null;
+        if (zh != null) trackedZombies.Add(new TrackedZombie { health = zh, routeIndex = routeIndex });
+    }
+
+    /// <summary>把還有活著的殭屍的路線索引加進 result（順便清掉已死亡的）</summary>
+    public void AddRoutesWithAliveZombies(HashSet<int> result)
+    {
+        for (int i = trackedZombies.Count - 1; i >= 0; i--)
+        {
+            ZombieHealth zh = trackedZombies[i].health;
+            if (zh == null || zh.isDead) { trackedZombies.RemoveAt(i); continue; }
+            result.Add(trackedZombies[i].routeIndex);
+        }
+    }
+
     void Start()
     {
         if (autoSpawn)
@@ -61,6 +85,7 @@ public class ZombieSpawnManager : MonoBehaviour
 
     IEnumerator SpawnLoop()
     {
+        IsAutoSpawning = true;
         while (true)
         {
             yield return new WaitForSeconds(spawnInterval);
@@ -72,8 +97,14 @@ public class ZombieSpawnManager : MonoBehaviour
         }
     }
 
+    void OnDisable()
+    {
+        // 物件被關掉時協程會停止（只停用元件的話協程會繼續跑）
+        if (!gameObject.activeInHierarchy) IsAutoSpawning = false;
+    }
+
     // 目前可用的路線（已啟用、有生成點）的索引清單
-    List<int> GetEnabledRouteIndices()
+    public List<int> GetEnabledRouteIndices()
     {
         List<int> indices = new List<int>();
 
@@ -112,6 +143,7 @@ public class ZombieSpawnManager : MonoBehaviour
         SpawnRoute route = spawnRoutes[chosenIndex];
 
         GameObject zombieObj = Instantiate(ChooseZombiePrefab(), route.spawnPoint.position, route.spawnPoint.rotation);
+        TrackZombie(zombieObj, chosenIndex);
         ZombieWaypointPatrol patrol = zombieObj.GetComponent<ZombieWaypointPatrol>();
         if (patrol != null)
         {
@@ -158,6 +190,7 @@ public class ZombieSpawnManager : MonoBehaviour
         if (route == null || route.spawnPoint == null) return null;
 
         GameObject zombieObj = Instantiate(prefab, route.spawnPoint.position, route.spawnPoint.rotation);
+        TrackZombie(zombieObj, routeIndex);
         ZombieWaypointPatrol patrol = zombieObj.GetComponent<ZombieWaypointPatrol>();
         if (patrol != null)
         {

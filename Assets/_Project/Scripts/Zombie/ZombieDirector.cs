@@ -119,6 +119,8 @@ public class ZombieDirector : MonoBehaviour
     private readonly List<ZombieHealth> spawned = new List<ZombieHealth>();
     private readonly Dictionary<SpawnGroup, int> sequentialCursor = new Dictionary<SpawnGroup, int>();
     private int runningGroups = 0;
+    // 正在生成中的組各自使用的路線索引（給小地圖畫路線用）
+    private readonly List<List<int>> activeRouteSets = new List<List<int>>();
     private int loopRound = 0;
 
 #if UNITY_EDITOR
@@ -346,6 +348,8 @@ public class ZombieDirector : MonoBehaviour
             yield break;
         }
 
+        activeRouteSets.Add(routeIndices);
+
         List<GameObject> sequence = BuildSpawnSequence(group);
         int total = sequence.Count;
         for (int n = 0; n < total; n++)
@@ -367,7 +371,16 @@ public class ZombieDirector : MonoBehaviour
                 yield return new WaitForSeconds(group.spawnInterval);
         }
 
+        activeRouteSets.Remove(routeIndices);
         runningGroups--;
+    }
+
+    /// <summary>把目前正在生成殭屍的路線索引（ZombieSpawnManager.spawnRoutes 的索引）加進 result</summary>
+    public void AddSpawningRoutes(HashSet<int> result)
+    {
+        if (!isActiveAndEnabled) return;
+        foreach (List<int> set in activeRouteSets)
+            foreach (int r in set) result.Add(r);
     }
 
     void SpawnOne(GameObject prefab, int routeIndex)

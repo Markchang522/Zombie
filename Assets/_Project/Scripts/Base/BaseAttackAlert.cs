@@ -147,6 +147,7 @@ public class BaseAttackAlert : MonoBehaviour
             CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             rect.SetParent(canvasObj.transform, false);
             rect.anchorMin = new Vector2(0.5f, 1f);

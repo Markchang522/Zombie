@@ -16,6 +16,32 @@
 - 無
 
 > 下一篇開發日誌放這↓
+
+## - 2026-12-18(趙恒)
+### Added
+- 無
+
+### Changed
+- 關卡設計(測試使用M60，除彈鏈加滿外無強化):
+- 第一關: 共75隻
+- Path_5-Path_6_2: 15隻*5波zombie1
+- 第二關: 共168隻
+- Path_5-Path_6_2: (zombie1 *10 + zombie2 *4) *8波
+- Path_7-Path_10: (zombie1 *4 + zombie2 *3) *8波
+- 第三關: 共280隻
+- Path_5-Path_6_2: (zombie1 *8 + zombie2 *5 + zombie3 *3) *7波
+- Path_7-Path_10: (zombie1 *8 + zombie2 *5 + zombie3 *3) *7波
+- Path_0-Path_4: (zombie1 *5 + zombie2 *2 + zombie3 *1) *7波
+- 第四關: Boss關(未調整參數)
+
+### Fixed
+- 無
+
+### Note
+- Boss可能會卡牆
+- 長程砲臺建議射程*2、爆炸半徑*2
+
+
 ## - 2026-12-18(by張晨煥)
 ### Added
 - 大地圖固定顯示整張地圖、北方朝上，玩家圖示改成箭頭(完成)

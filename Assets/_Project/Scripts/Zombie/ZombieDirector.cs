@@ -93,6 +93,8 @@ public class ZombieDirector : MonoBehaviour
     public List<Level> levels = new List<Level>();
 
     [Header("Flow")]
+    [Tooltip("勾選：從第 1 關開始時，先跑教學（移動、射擊、建砲台、補血、補給），教學結束才出殭屍")]
+    public bool runTutorial = true;
     [Tooltip("遊戲開始後等幾秒開始第 1 關")]
     public float startDelay = 3f;
     [Tooltip("從第幾關開始（0 = 第 1 關，測試用）")]
@@ -246,9 +248,24 @@ public class ZombieDirector : MonoBehaviour
 
         int i = Mathf.Clamp(startLevelIndex, 0, levels.Count - 1);
 
-        // 開場倒數期間先標示第一組的路線
+        // 第 1 關之前的教學關卡：教學跑完才開始倒數出殭屍
+        if (runTutorial && i == 0)
+        {
+            SetStatus("Tutorial");
+            TutorialManager tutorial = FindFirstObjectByType<TutorialManager>();
+            if (tutorial == null) tutorial = gameObject.AddComponent<TutorialManager>();
+            yield return tutorial.Run(this);
+        }
+
+        // 開場倒數期間先標示第一組的路線，並先顯示這關的資訊（殭屍還沒生成就看得到）
         List<int> firstUpcoming = MarkUpcoming(FirstGroup(i));
-        yield return new WaitForSeconds(startDelay);
+        float countdown = startDelay;
+        do
+        {
+            SetStatus($"{LevelDisplayName(i)}   Zombies: {LevelTotal(i)}   Starts in {Mathf.CeilToInt(Mathf.Max(countdown, 0f))}s");
+            countdown -= Time.deltaTime;
+            yield return null;
+        } while (countdown > 0f);
         UnmarkUpcoming(firstUpcoming);
 
         while (true)
@@ -347,7 +364,9 @@ public class ZombieDirector : MonoBehaviour
             float t = level.restAfterClear;
             while (t > 0f)
             {
-                SetStatus($"{LevelDisplayName(index)} Cleared!  Next level in {Mathf.CeilToInt(t)}s");
+                SetStatus(nextIndex >= 0
+                    ? $"{LevelDisplayName(index)} Cleared!   Next: {LevelDisplayName(nextIndex)}   Zombies: {LevelTotal(nextIndex)}   Starts in {Mathf.CeilToInt(t)}s"
+                    : $"{LevelDisplayName(index)} Cleared!  Next level in {Mathf.CeilToInt(t)}s");
                 t -= Time.deltaTime;
                 yield return null;
             }
@@ -404,6 +423,43 @@ public class ZombieDirector : MonoBehaviour
     {
         if (zombie == null || zombie.isDead || !IsRunning) return;
         if (!spawned.Contains(zombie)) spawned.Add(zombie);
+    }
+
+    /// <summary>
+    /// 教學用：生成幾隻殭屍，用第 1 關第一組的第一種殭屍。
+    /// 有指定 routeName 而且找得到 → 全部走那條路線；否則走第 1 關第一組的路線。回傳生成的殭屍
+    /// </summary>
+    public List<ZombieHealth> SpawnTutorialZombies(int count, string routeName = "")
+    {
+        List<ZombieHealth> result = new List<ZombieHealth>();
+        if (spawnManager == null || count <= 0) return result;
+
+        SpawnGroup group = FirstGroup(0);
+        List<int> routes = new List<int>();
+        int named = string.IsNullOrEmpty(routeName) ? -1 : spawnManager.FindRouteIndex(routeName);
+        if (named >= 0) routes.Add(named);
+        else
+        {
+            if (!string.IsNullOrEmpty(routeName))
+                Debug.LogWarning($"[ZombieDirector] 找不到教學路線「{routeName}」，改用第 1 關的路線。", this);
+            if (group != null) routes = ResolveRoutes(group, false);
+        }
+        if (routes.Count == 0 && spawnManager.spawnRoutes != null)
+            for (int r = 0; r < spawnManager.spawnRoutes.Length; r++) routes.Add(r);
+        if (routes.Count == 0) return result;
+
+        GameObject prefab = null;
+        if (group != null && group.zombies != null)
+            foreach (ZombieEntry e in group.zombies)
+                if (e != null && e.prefab != null) { prefab = e.prefab; break; }
+
+        for (int n = 0; n < count; n++)
+        {
+            GameObject go = spawnManager.SpawnZombieOnRoute(prefab, routes[n % routes.Count]);
+            ZombieHealth zh = go != null ? go.GetComponent<ZombieHealth>() : null;
+            if (zh != null) result.Add(zh);
+        }
+        return result;
     }
 
     SpawnGroup FirstGroup(int levelIndex)
@@ -583,6 +639,17 @@ public class ZombieDirector : MonoBehaviour
         if (runningGroups == 0 && AliveCount == 0 && PendingSpawnCount == 0) return;
 
         SetStatus($"{LevelDisplayName(CurrentLevelIndex)}   Zombies Left: {AliveCount + PendingSpawnCount}");
+    }
+
+    /// <summary>這關總共會生成幾隻殭屍（所有組 × 路線數 × 重複輪數）</summary>
+    int LevelTotal(int index)
+    {
+        if (index < 0 || index >= levels.Count || levels[index] == null) return 0;
+        Level level = levels[index];
+        int total = 0;
+        foreach (SpawnGroup g in level.groups)
+            if (g != null) total += GroupTotal(g) * RoutesPerSpawn(g);
+        return total * Mathf.Max(1, level.groupRepeatCount);
     }
 
     string LevelDisplayName(int index)

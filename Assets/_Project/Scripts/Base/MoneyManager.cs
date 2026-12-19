@@ -28,6 +28,9 @@ public class MoneyManager : MonoBehaviour
         UpdateMoneyUI();
     }
 
+    /// <summary>成功花錢時觸發（參數：花了多少），教學用來偵測玩家有沒有買東西</summary>
+    public static event System.Action<int> MoneySpent;
+
     // 增加金錢（打倒殭屍時呼叫）
     public void AddMoney(int amount)
     {
@@ -42,6 +45,7 @@ public class MoneyManager : MonoBehaviour
         {
             currentMoney -= amount;
             UpdateMoneyUI();
+            MoneySpent?.Invoke(amount);
             return true;
         }
         return false;

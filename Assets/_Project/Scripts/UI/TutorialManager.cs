@@ -24,7 +24,7 @@ public class TutorialManager : MonoBehaviour
     [Tooltip("擊退殭屍步驟要生成幾隻殭屍")]
     [Min(1)] public int tutorialZombieCount = 3;
     [Tooltip("教學殭屍走哪條路線（ZombieSpawnManager 裡的 Route Name），找不到就用第 1 關的路線")]
-    public string tutorialRouteName = "0";
+    public string tutorialRouteName = "6_1";
     [Tooltip("大地圖步驟：打開大地圖後要看幾秒才算完成")]
     public float fullMapViewTime = 2f;
     [Tooltip("補血步驟開始時，把玩家血量降到最大血量的幾成，讓玩家去補血區補滿")]
@@ -353,7 +353,7 @@ public class TutorialManager : MonoBehaviour
         if (!allowSkip) return "";
         return skipHeld > 0f
             ? $"跳過教學中… {Mathf.Clamp01(skipHeld / skipHoldTime) * 100f:0}%"
-            : $"長按 B {skipHoldTime:0} 秒跳過教學";
+            : "長按 B 跳過教學";
     }
 
     void OnFired(bool hit, RaycastHit info, Vector3 point)

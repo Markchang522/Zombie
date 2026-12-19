@@ -88,6 +88,18 @@ public class MapuBoss : MonoBehaviour
     [Tooltip("怒吼開始後幾秒殭屍出現")]
     public float summonDelay = 1f;
 
+    [Header("難度（第四關）")]
+    [Tooltip("Mapu 的血量（0 = 用 Prefab 上 ZombieHealth 的 Max Health）")]
+    public int bossHealth = 12000;
+    [Tooltip("每次怒吼召喚幾隻（0 = 用上面的 Summon Count）")]
+    public int summonAmount = 12;
+    [Tooltip("戰鬥中每隔幾秒，就有一批小怪從 Mapu 身邊冒出來（0 = 關閉）")]
+    public float reinforceInterval = 20f;
+    [Tooltip("每批幾隻")]
+    public int reinforceCount = 6;
+    [Tooltip("場上召喚出來的小怪超過這個數量就先不再增援")]
+    public int reinforceMaxAlive = 30;
+
     [Header("Debug")]
     [Tooltip("每 2 秒在 Console 印出 Mapu 的狀態，找問題用，確定沒問題後可以取消勾選")]
     public bool logStatus = true;
@@ -131,6 +143,14 @@ public class MapuBoss : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponentInChildren<Animator>();
         audioSource = GetComponent<AudioSource>();
+
+        // 難度：血量與召喚數量
+        if (bossHealth > 0 && health != null)
+        {
+            health.maxHealth = bossHealth;
+            health.currentHealth = bossHealth;
+        }
+        if (summonAmount > 0) summonCount = summonAmount;
 
         FindPlayer();
         if (autoWorldScale && playerTransform != null) worldScale = Mathf.Max(0.01f, playerTransform.lossyScale.y);
@@ -261,6 +281,7 @@ public class MapuBoss : MonoBehaviour
 
     void Start()
     {
+        if (reinforceInterval > 0f && reinforceCount > 0) StartCoroutine(Reinforce());
         CreateHealthBar();
         if (roarOnSpawn) StartCoroutine(Roar(false));
     }
@@ -547,6 +568,23 @@ public class MapuBoss : MonoBehaviour
         }
 
         roaring = false;
+    }
+
+    // 戰鬥中定時增援小怪
+    private IEnumerator Reinforce()
+    {
+        while (health != null && !health.isDead)
+        {
+            yield return new WaitForSeconds(reinforceInterval);
+            if (health == null || health.isDead) yield break;
+            summoned.RemoveAll(z => z == null || z.isDead);
+            if (summoned.Count >= reinforceMaxAlive) continue;
+            int keep = summonCount;
+            summonCount = Mathf.Min(reinforceCount, reinforceMaxAlive - summoned.Count);
+            SummonZombies();
+            summonCount = keep;
+            if (logStatus) Debug.Log($"[Mapu] 增援 {reinforceCount} 隻小怪（場上召喚的共 {summoned.Count} 隻）", this);
+        }
     }
 
     private void SummonZombies()

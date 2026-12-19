@@ -14,6 +14,8 @@ namespace Mythmatic.TurretSystem
 
         [Tooltip("爆炸音效（可留空）")]
         [SerializeField] private AudioClip explosionSound;
+        [Tooltip("爆炸聲音量（1 = 原本大小）")]
+        [Range(0f, 1f)] [SerializeField] private float explosionVolume = 0.4f;
 
         [Tooltip("距離衰減：勾選後離爆炸中心越遠傷害越低；取消則範圍內全額傷害")]
         [SerializeField] private bool damageFalloff = true;
@@ -89,7 +91,7 @@ namespace Mythmatic.TurretSystem
 
             // 爆炸聲：Prefab 有指定就用自己的，沒有就用 GameSounds 的（用 GameAudio 播，遠處才聽得到）
             AudioClip boomClip = explosionSound != null ? explosionSound : (GameAudio.Sounds != null ? GameAudio.Sounds.mortarExplosion : null);
-            GameAudio.PlayAt(boomClip, targetPos);
+            GameAudio.PlayAt(boomClip, targetPos, explosionVolume);
 
             int hitCount = 0;
             List<ZombieHealth> zombies = ZombieHealth.All;

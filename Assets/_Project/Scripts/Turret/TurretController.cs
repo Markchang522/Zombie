@@ -97,6 +97,8 @@ namespace Mythmatic.TurretSystem
         [Tooltip("開火音效播放用的 AudioSource（可留空）")]
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip shootSound;
+        [Tooltip("開火聲音量（1 = 原本大小）")]
+        [Range(0f, 1f)] [SerializeField] private float shootVolume = 0.1f;
         #endregion
 
         #region Animation
@@ -289,8 +291,8 @@ namespace Mythmatic.TurretSystem
             AudioClip fireClip = shootSound != null ? shootSound : (GameAudio.Sounds != null ? GameAudio.Sounds.turretMachineGun : null);
             if (fireClip != null)
             {
-                if (audioSource != null) audioSource.PlayOneShot(fireClip);
-                else GameAudio.PlayAt(fireClip, transform.position, 0.7f);
+                if (audioSource != null) audioSource.PlayOneShot(fireClip, shootVolume);
+                else GameAudio.PlayAt(fireClip, transform.position, 0.7f * shootVolume);
             }
 
             nextFireTime = Time.time + (1f / fireRate);

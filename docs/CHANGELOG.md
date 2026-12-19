@@ -16,6 +16,30 @@
 - 無
 
 > 下一篇開發日誌放這↓
+## - 2026-12-20(by陳耘笙)
+### Added
+- 開始畫面（Title 場景）：標題「殭屍安可」＋副標「末日順起來」、遊戲開始按鈕、基地背景、火星粒子，支援鍵盤／手把（Tools > 開始畫面）(完成)
+- 開場劇情：按遊戲開始後文字往上捲動，右下角 SKIP 可跳過，配樂 Prologue_Music（Tools > 開始畫面 > 加上開場劇情）(完成)
+- 每關開始顯示 CHAPTER I～IV 關卡標題（Tools > 加上關卡標題）(完成)
+- 每關不同 BGM（Resources/Music/Level1～3），換關時淡入淡出；Boss 關用 Boss 音樂，Boss 倒下後繼續播，天亮後換成溫和音樂（LevelMusic.cs）(完成)
+- 結局：打完所有關卡 → 天亮 → 直升機降落在停機坪 → 走到機艙門登機 → 起飛後畫面變暗 → 結局劇情（可跳過）→ 通關畫面（Tools > 加上結局：天亮與直升機撤離）(完成，持續調整中)
+- 通關畫面：MISSION COMPLETE、結語、戰績（通關時間／擊殺殭屍／死亡次數／基地耐久）、S～C 評價印章、再玩一次／回到主畫面（Tools > 加上通關畫面）(完成)
+- 失敗畫面：基地被破壞後先播失敗後序（可跳過），再顯示 MISSION FAILED、戰績、「失守」印章、再試一次／回到主畫面；原本的 Game Over 面板自動隱藏（Tools > 加上失敗畫面）(完成，未完整實測)
+- 第四關難度：Mapu 血量 12000、每次怒吼召喚 12 隻、戰鬥中每 20 秒增援 6 隻（上限 30 隻）(完成，未實測)
+
+### Changed
+- 槍聲 50%、腳步聲 25%（SoundBalance.cs）(完成)
+- 背景音樂音量 0.5 → 0.8（GameSounds）(完成)
+- 砲台音量：機槍 10%、火焰 25%、迫擊炮發射 30%、迫擊炮爆炸 40%（TurretController／FlamethrowerTurret／MortarTurret／MortarShell 各加一個音量欄位）(完成)
+- GameAudio：Boss 倒下後音樂不停、新增 CrossfadeMusic 換歌功能(完成)
+
+### Fixed
+- 從開始畫面切到 s1 時 Unity 閃退：關閉 PC_RPAsset 的 GPU Resident Drawer(完成)
+
+### Note
+- 有改到組員的檔案：GameAudio.cs、GameSounds.asset、TurretController.cs、FlamethrowerTurret.cs、MortarTurret.cs、MortarShell.cs、PC_RPAsset.asset
+- Boss_Music.wav 是 GTA VI 專輯曲目，只限私人作業使用，不要公開散布
+
 ## - 2026-12-19(by張博鈞)
 ### Added
 - 新增地圖邊緣空氣牆(完成)

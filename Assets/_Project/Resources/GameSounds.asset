@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameSounds
   sfxVolume: 1
   uiVolume: 0.8
-  musicVolume: 0.5
+  musicVolume: 0.8
   minDistance: 20
   maxDistance: 400
   emptyAmmo: {fileID: 8300000, guid: 57a05b6795ee9b64385de6313b91e958, type: 3}
@@ -24,3 +24,4 @@ MonoBehaviour:
   groanInterval: {x: 6, y: 15}
   turretMachineGun: {fileID: 8300000, guid: ddf3c7b65687add4695537329aa7a0b8, type: 3}
   mortarExplosion: {fileID: 8300000, guid: 730734f5d3a9b644a996eb2066e015cc, type: 3}
+  musicBoss: {fileID: 8300000, guid: fff7e0c75ec745929977116a580e5686, type: 3}

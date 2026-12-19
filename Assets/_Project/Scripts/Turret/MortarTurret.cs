@@ -76,6 +76,8 @@ namespace Mythmatic.TurretSystem
         [SerializeField] private GameObject muzzleFlashPrefab;
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip shootSound;
+        [Tooltip("發射聲音量（1 = 原本大小）")]
+        [Range(0f, 1f)] [SerializeField] private float shootVolume = 0.3f;
 
         [SerializeField] private Animator animator;
         [Range(0.1f, 10f)]
@@ -228,8 +230,8 @@ namespace Mythmatic.TurretSystem
             AudioClip fireClip = shootSound != null ? shootSound : (GameAudio.Sounds != null ? GameAudio.Sounds.turretMortarFire : null);
             if (fireClip != null)
             {
-                if (audioSource != null) audioSource.PlayOneShot(fireClip);
-                else GameAudio.PlayAt(fireClip, transform.position);
+                if (audioSource != null) audioSource.PlayOneShot(fireClip, shootVolume);
+                else GameAudio.PlayAt(fireClip, transform.position, shootVolume);
             }
 
             if (logDebug)

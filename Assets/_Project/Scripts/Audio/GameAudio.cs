@@ -120,6 +120,7 @@ public class GameAudio : MonoBehaviour
     {
         if (instance == null) return;
         if (clip == instance.currentMusic && (clip == null || instance.musicSource.isPlaying)) return;
+        if (instance.fadeRoutine != null) { instance.StopCoroutine(instance.fadeRoutine); instance.fadeRoutine = null; } // 換歌時停掉正在淡入淡出的
         instance.currentMusic = clip;
         instance.musicSource.Stop();
         if (clip == null) return;
@@ -129,6 +130,46 @@ public class GameAudio : MonoBehaviour
     }
 
     public static void StopMusic() { PlayMusic(null); }
+
+    /// <summary>慢慢淡出目前的音樂，再淡入新的音樂（傳 null 就是淡出後停止）</summary>
+    public static void CrossfadeMusic(AudioClip clip, float time)
+    {
+        if (instance == null) return;
+        if (clip != null && clip == instance.currentMusic && instance.musicSource.isPlaying && instance.fadeRoutine == null) return; // 已經在播同一首
+        if (instance.fadeRoutine != null) instance.StopCoroutine(instance.fadeRoutine);
+        instance.fadeRoutine = instance.StartCoroutine(instance.Crossfade(clip, Mathf.Max(0.01f, time)));
+    }
+
+    private Coroutine fadeRoutine;
+
+    private System.Collections.IEnumerator Crossfade(AudioClip clip, float time)
+    {
+        float target = Sounds != null ? Sounds.musicVolume : 0.5f;
+        float from = musicSource.volume;
+        if (musicSource.isPlaying)
+        {
+            for (float t = 0f; t < time * 0.5f; t += Time.unscaledDeltaTime)
+            {
+                musicSource.volume = Mathf.Lerp(from, 0f, t / (time * 0.5f));
+                yield return null;
+            }
+        }
+        musicSource.Stop();
+        currentMusic = clip;
+        if (clip != null)
+        {
+            musicSource.clip = clip;
+            musicSource.volume = 0f;
+            musicSource.Play();
+            for (float t = 0f; t < time * 0.5f; t += Time.unscaledDeltaTime)
+            {
+                musicSource.volume = Mathf.Lerp(0f, target, t / (time * 0.5f));
+                yield return null;
+            }
+            musicSource.volume = target;
+        }
+        fadeRoutine = null;
+    }
 
     // ---------------- 自動監聽的遊戲事件 ----------------
 
@@ -157,6 +198,7 @@ public class GameAudio : MonoBehaviour
         menuWasOpen = false;
         nextScan = 0f;
         currentMusic = null;
+        if (fadeRoutine != null) { StopCoroutine(fadeRoutine); fadeRoutine = null; }
         if (Sounds != null) PlayMusic(Sounds.musicNormal);
     }
 
@@ -231,10 +273,11 @@ public class GameAudio : MonoBehaviour
             MapuBoss boss = FindFirstObjectByType<MapuBoss>();
             ZombieHealth bossHealth = boss != null ? boss.GetComponent<ZombieHealth>() : null;
             bool bossAlive = bossHealth != null && !bossHealth.isDead;
-            if (bossAlive != bossMusicOn)
+            // Boss 出場換 Boss 音樂；Boss 倒下後音樂繼續播（結局演出會再換成溫和的音樂）
+            if (bossAlive && !bossMusicOn)
             {
-                bossMusicOn = bossAlive;
-                PlayMusic(bossAlive && s.musicBoss != null ? s.musicBoss : s.musicNormal);
+                bossMusicOn = true;
+                PlayMusic(s.musicBoss != null ? s.musicBoss : s.musicNormal);
             }
         }
     }

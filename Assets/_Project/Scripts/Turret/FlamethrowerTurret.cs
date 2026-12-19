@@ -60,6 +60,8 @@ namespace Mythmatic.TurretSystem
         [Tooltip("噴火循環音效播放用的 AudioSource")]
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip flameSound;
+        [Tooltip("噴火聲音量（1 = 原本大小）")]
+        [Range(0f, 1f)] [SerializeField] private float soundVolume = 0.25f;
 
         [SerializeField] private Animator animator;
         [Range(0.1f, 10f)]
@@ -75,6 +77,7 @@ namespace Mythmatic.TurretSystem
         private void Start()
         {
             if (audioSource == null) audioSource = GetComponent<AudioSource>();
+            if (audioSource != null) audioSource.volume *= soundVolume;
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (flameParticleSystem == null) flameParticleSystem = GetComponentInChildren<ParticleSystem>();
 
@@ -282,7 +285,7 @@ namespace Mythmatic.TurretSystem
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = GameAudio.Sounds != null ? GameAudio.Sounds.minDistance : 20f;
             src.maxDistance = GameAudio.Sounds != null ? GameAudio.Sounds.maxDistance : 400f;
-            src.volume = GameAudio.Sounds != null ? GameAudio.Sounds.sfxVolume : 1f;
+            src.volume = (GameAudio.Sounds != null ? GameAudio.Sounds.sfxVolume : 1f) * soundVolume;
             return src;
         }
     }

@@ -7011,14 +7011,14 @@ MonoBehaviour:
   mapEdgeMargin: 0.08
   fullMapPadding: 1.05
   showRouteLines: 1
-  routeLineColor: {r: 1, g: 0.35, b: 0.2, a: 0.85}
+  routeLineColor: {r: 1, g: 0.72, b: 0.58, a: 0.7}
   routeLineScreenWidth: 4
   showUpcomingRoutes: 1
   upcomingBlinkRate: 1.5
   showBaseMarker: 1
   baseMarkerColor: {r: 0.2, g: 0.55, b: 1, a: 1}
   baseMarkerScreenSize: 26
-  showSpawnMarkers: 1
+  showSpawnMarkers: 0
   spawnMarkerColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
   spawnMarkerScreenSize: 14
   minimapLayerName: Minimap
@@ -17183,7 +17183,7 @@ MonoBehaviour:
   iconTexture: {fileID: 0}
   rotateWithObject: 0
   minScreenSizeOnFullMap: 8
-  useArrow: 0
+  useArrow: 1
   arrowScreenSize: 28
   layerName: Minimap
 --- !u!1 &1431333026

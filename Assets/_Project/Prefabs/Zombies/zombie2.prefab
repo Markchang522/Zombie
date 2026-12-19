@@ -98,7 +98,7 @@ MonoBehaviour:
   maxHealth: 80
   currentHealth: 0
   isDead: 0
-  moneyReward: 80
+  moneyReward: 30
   animator: {fileID: 0}
   destroyDelay: 4
   bloodEffectPrefab: {fileID: 0}
@@ -271,7 +271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bc4be3681d751749a705096d4168c8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MinimapIcon
-  color: {r: 1, g: 0.55, b: 0, a: 1}
+  color: {r: 1, g: 0, b: 0, a: 1}
   size: 0.5
   iconHeight: 40
   iconTexture: {fileID: 0}

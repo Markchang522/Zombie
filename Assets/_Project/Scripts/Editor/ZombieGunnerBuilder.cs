@@ -128,7 +128,6 @@ public static class ZombieGunnerBuilder
         {
             MinimapIcon icon = root.AddComponent<MinimapIcon>();
             CopyValues(zombie1Icon, icon);
-            icon.color = new Color(1f, 0.55f, 0f, 1f); // 橘色，小地圖上跟一般殭屍區分
         }
 
         SetLayerRecursively(root, zombie1.layer);

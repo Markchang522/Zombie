@@ -1514,6 +1514,7 @@ GameObject:
   - component: {fileID: 209010515926023607}
   - component: {fileID: 7020195668813535512}
   - component: {fileID: 1396812334316868724}
+  - component: {fileID: 8462913570264418311}
   - component: {fileID: 6361699185424063676}
   m_Layer: 0
   m_Name: Mapu
@@ -1723,8 +1724,8 @@ MonoBehaviour:
   baseDamage: 60
   baseNavSampleRadius: 10
   baseStuckAttackDistance: 10
-  patrolSpeed: 2
-  chaseSpeed: 4.5
+  patrolSpeed: 1.1
+  chaseSpeed: 1.1
   damage: 35
   attackCooldown: 2.5
   attackDelay: 1.6
@@ -1764,8 +1765,8 @@ MonoBehaviour:
   chaseDistance: 4
   baseFocusDistance: 8
   attackDistance: 1.8
-  walkSpeed: 2.2
-  chaseSpeed: 4.5
+  walkSpeed: 1.1
+  chaseSpeed: 1.1
   playerDamage: 35
   baseDamage: 60
   attackHitDelay: 2.035
@@ -3284,3 +3285,24 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6502182839619065283, guid: 561a8fafb78b0454c8e4745cdf9d88bb, type: 3}
   m_PrefabInstance: {fileID: 2705600570778814562}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8462913570264418311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5631754241183206214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc4be3681d751749a705096d4168c8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinimapIcon
+  color: {r: 1, g: 0.1, b: 0.55, a: 1}
+  size: 1.5
+  iconHeight: 41
+  iconTexture: {fileID: 0}
+  rotateWithObject: 0
+  minScreenSizeOnFullMap: 20
+  useArrow: 0
+  arrowScreenSize: 28
+  layerName: Minimap

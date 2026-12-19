@@ -53,9 +53,15 @@ public class MinimapCamera : MonoBehaviour
     [Header("Routes & Markers（路線與標記）")]
     [Tooltip("在地圖上畫出殭屍路線（出生點 → 航點 → 基地），只顯示正在生成殭屍、或路上還有殭屍的路線")]
     public bool showRouteLines = true;
-    public Color routeLineColor = new Color(1f, 0.35f, 0.2f, 0.85f);
+    public Color routeLineColor = new Color(1f, 0.72f, 0.58f, 0.7f);
     [Tooltip("路線在畫面上的粗細（UI 像素，大地圖和小地圖都一樣粗）")]
     public float routeLineScreenWidth = 4f;
+    [Tooltip("勾選：路線畫成虛線")]
+    public bool routeLineDashed = true;
+    [Tooltip("虛線每一段實線的長度（UI 像素）")]
+    [Min(1f)] public float routeDashScreenLength = 12f;
+    [Tooltip("虛線每段之間空白的長度（UI 像素）")]
+    [Min(0f)] public float routeGapScreenLength = 8f;
     [Tooltip("殭屍還沒生成、即將從這條路線出現時，路線會閃爍預告")]
     public bool showUpcomingRoutes = true;
     [Tooltip("預告路線閃爍的速度（每秒幾次）")]
@@ -103,6 +109,7 @@ public class MinimapCamera : MonoBehaviour
     private readonly System.Collections.Generic.HashSet<int> upcomingRoutes = new System.Collections.Generic.HashSet<int>();
     private readonly System.Collections.Generic.List<LineRenderer> blinkingLines = new System.Collections.Generic.List<LineRenderer>();
     private float routeLineWorldWidth = -1f;
+    private Material routeLineMaterial;
 
     void Awake()
     {
@@ -205,6 +212,7 @@ public class MinimapCamera : MonoBehaviour
             routeLineWorldWidth = width;
             foreach (LineRenderer lr in routeLines)
                 if (lr != null) lr.widthMultiplier = width;
+            UpdateRouteDashScale();
         }
     }
 
@@ -325,6 +333,33 @@ public class MinimapCamera : MonoBehaviour
             if (lr != null) lr.startColor = lr.endColor = c;
     }
 
+    /// <summary>一段實線 + 一段透明的橫向貼圖，比例依 dash / gap 長度決定</summary>
+    Texture2D CreateDashTexture()
+    {
+        const int w = 32;
+        float period = routeDashScreenLength + routeGapScreenLength;
+        int filled = Mathf.Clamp(Mathf.RoundToInt(w * routeDashScreenLength / period), 1, w);
+        Texture2D tex = new Texture2D(w, 1, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = FilterMode.Point,
+            name = "MinimapRouteDash"
+        };
+        for (int x = 0; x < w; x++)
+            tex.SetPixel(x, 0, x < filled ? Color.white : Color.clear);
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>虛線長度跟著比例尺換算，大地圖和小地圖上看起來一樣長</summary>
+    void UpdateRouteDashScale()
+    {
+        if (!routeLineDashed || routeLineMaterial == null || WorldUnitsPerUIPixel <= 0f) return;
+        float periodWorld = (routeDashScreenLength + routeGapScreenLength) * WorldUnitsPerUIPixel;
+        if (periodWorld <= 0f) return;
+        routeLineMaterial.mainTextureScale = new Vector2(1f / periodWorld, 1f);
+    }
+
     void CreateRouteLines()
     {
         if (!showRouteLines) return;
@@ -334,6 +369,9 @@ public class MinimapCamera : MonoBehaviour
         Shader shader = Shader.Find("Sprites/Default");
         if (shader == null) return;
         Material mat = new Material(shader) { color = routeLineColor };
+        if (routeLineDashed) mat.mainTexture = CreateDashTexture();
+        routeLineMaterial = mat;
+        UpdateRouteDashScale();
 
         GameObject root = new GameObject("MinimapRouteLines");
         root.layer = layer;
@@ -363,7 +401,9 @@ public class MinimapCamera : MonoBehaviour
                 lr.useWorldSpace = true;
                 lr.sharedMaterial = mat;
                 lr.startColor = lr.endColor = Color.white;
-                lr.numCapVertices = 4;
+                // 虛線：貼圖沿著線每個世界單位重複一次，再用材質的 Tiling 換算成畫面上的長度
+                lr.textureMode = routeLineDashed ? LineTextureMode.Tile : LineTextureMode.Stretch;
+                lr.numCapVertices = routeLineDashed ? 0 : 4; // 圓頭會把虛線貼圖拉歪
                 lr.numCornerVertices = 4;
                 lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 lr.receiveShadows = false;

@@ -177,14 +177,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mythmatic.TurretSystem.MortarTurret
   baseRotationSpeed: 150
   fireAngleTolerance: 6
-  attackRange: 280
-  minRange: 50
+  attackRange: 250
+  minRange: 30
   muzzlePoint: {fileID: 6824253741174972789}
   defaultMuzzleHeight: 2.8
   shellPrefab: {fileID: 5685441202377125563, guid: 51f372e61449dfd4ea98e9bd699fca39, type: 3}
-  fireRate: 0.5
+  fireRate: 0.1
   explosionDamage: 80
-  explosionRadius: 25
+  explosionRadius: 30
   arcHeight: 20
   shellSpeed: 35
   impactSpreadRadius: 1

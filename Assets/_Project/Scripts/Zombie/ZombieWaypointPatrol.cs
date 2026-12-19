@@ -197,6 +197,8 @@ public class ZombieWaypointPatrol : MonoBehaviour
             return;
         }
 
+        UpdateGroan();
+
         if (agent == null || !agent.enabled || !agent.isOnNavMesh)
             return;
 
@@ -725,11 +727,40 @@ public class ZombieWaypointPatrol : MonoBehaviour
         }
     }
 
+    // ---------------- 音效（GameSounds 有指定才會播） ----------------
+
+    private float nextGroanTime = -1f;
+
+    /// <summary>平常每隔一段隨機時間發出呻吟／低吼</summary>
+    private void UpdateGroan()
+    {
+        GameSounds s = GameAudio.Sounds;
+        if (s == null || s.zombieGroans == null || s.zombieGroans.Length == 0) return;
+
+        if (nextGroanTime < 0f)
+        {
+            // 第一次：隨機錯開，一大群殭屍同時出生時才不會一起叫
+            nextGroanTime = Time.time + Random.Range(0f, s.groanInterval.y);
+            return;
+        }
+        if (Time.time < nextGroanTime) return;
+        nextGroanTime = Time.time + Random.Range(s.groanInterval.x, Mathf.Max(s.groanInterval.x, s.groanInterval.y));
+        GameAudio.PlayAt(GameAudio.Pick(s.zombieGroans), transform.position + Vector3.up * 5f, 0.7f);
+    }
+
+    /// <summary>近戰攻擊的叫聲（遠程殭屍覆寫了攻擊流程，不會播這個）</summary>
+    protected void PlayAttackSound()
+    {
+        GameSounds s = GameAudio.Sounds;
+        if (s != null) GameAudio.PlayAt(GameAudio.Pick(s.zombieAttack), transform.position + Vector3.up * 5f);
+    }
+
     protected virtual IEnumerator AttackWithDelay()
     {
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");
         AttackStarted?.Invoke(true);
+        PlayAttackSound();
 
         if (playerHealth == null && player != null)
         {
@@ -761,6 +792,7 @@ public class ZombieWaypointPatrol : MonoBehaviour
         isAttacking = true;
         if (animator != null) animator.SetTrigger("Attack");
         AttackStarted?.Invoke(false);
+        PlayAttackSound();
 
         // 等動畫揮到打中的那一刻才扣血
         if (hitDelay > 0f) yield return new WaitForSeconds(hitDelay);

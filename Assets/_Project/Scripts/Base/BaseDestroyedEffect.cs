@@ -172,6 +172,7 @@ public class BaseDestroyedEffect : MonoBehaviour
                 Mathf.Lerp(b.center.y, b.max.y, Random.value),
                 Random.Range(b.min.z, b.max.z));
             DefaultExplosionEffect.Spawn(p, size * smallBlastScale, false);
+            if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.baseChainExplosion, 0.7f);
             AddTrauma(0.45f);
 
             float wait = chainExplosions > 1 ? chainDuration / chainExplosions * Random.Range(0.6f, 1.4f) : 0f;
@@ -189,6 +190,7 @@ public class BaseDestroyedEffect : MonoBehaviour
             DefaultExplosionEffect.Spawn(b.center + new Vector3(r.x, 0f, r.y), size * smallBlastScale * 1.3f, false);
         }
         AddTrauma(1f);
+        if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.baseExplosion);
     }
 
     void AddTrauma(float amount)

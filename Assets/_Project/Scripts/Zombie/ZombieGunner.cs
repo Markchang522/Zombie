@@ -1,54 +1,64 @@
-using System.Collections;
 using System.Linq;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
 /// 遠程殭屍（zombie2）：巡邏、追擊、攻擊基地的流程沿用 ZombieWaypointPatrol，
-/// 只把「近戰攻擊」改成「拿槍連射」。
-/// 傷害沿用父類別的 Damage（每發打玩家）與 Base Damage（每發打基地）。
+/// 只把「近戰攻擊」改成「丟石頭」。石頭沿拋物線飛向丟出當下的位置，玩家移動就能閃開。
+/// 傷害 = 父類別的 Damage（打玩家）／Base Damage（打基地）× Damage Multiplier。
+/// （類別名稱保留 ZombieGunner，場景和 Prefab 的設定才不會掉）
 /// </summary>
 public class ZombieGunner : ZombieWaypointPatrol
 {
-    [Header("Gun Settings（遠程攻擊）")]
-    [Tooltip("槍口位置（子彈與火光從這裡射出）。留空則從殭屍身上 Muzzle Height 的高度射出")]
+    [Header("Rock Throw（丟石頭）")]
+    [Tooltip("石頭出手的位置（手的位置）。留空則從殭屍身上 Muzzle Height 的高度丟出")]
     public Transform muzzlePoint;
-    [Tooltip("沒有設定槍口時，射擊起點離腳底的高度")]
+    [Tooltip("沒有設定出手位置時，石頭離腳底的高度")]
     public float muzzleHeight = 14f;
-    [Tooltip("每次攻擊連射幾發")]
-    public int shotsPerBurst = 3;
-    [Tooltip("連射時每發的間隔（秒）")]
-    public float timeBetweenShots = 0.2f;
-    [Tooltip("觸發攻擊動畫後，等多久才開第一槍（配合舉槍動作）")]
+    [Tooltip("每次攻擊丟幾顆石頭")]
+    [Min(1)] public int rocksPerAttack = 1;
+    [Tooltip("一次丟多顆時，每顆的間隔（秒）")]
+    public float timeBetweenRocks = 0.35f;
+    [Tooltip("觸發攻擊動畫後，等多久才出手（配合揮手動作）")]
     public float aimTime = 0.4f;
-    [Tooltip("射擊散布角度（度）。越大越容易打偏，0 = 百發百中")]
-    [Range(0f, 15f)]
-    public float spreadAngle = 3f;
-    [Tooltip("子彈最遠距離")]
+    [Tooltip("石頭飛行速度（每秒水平前進多遠）")]
+    public float rockSpeed = 70f;
+    [Tooltip("拋物線高度佔距離的比例（越大丟得越高）")]
+    [Range(0f, 0.6f)] public float arcHeightRatio = 0.2f;
+    [Tooltip("石頭半徑")]
+    public float rockRadius = 1.5f;
+    [Tooltip("落點隨機偏移（以石頭半徑為單位），0 = 每顆都丟向正中間")]
+    public float aimInaccuracy = 1.5f;
+    [Tooltip("石頭傷害倍率（乘上 Damage / Base Damage）。原本連射 3 發，改成丟 1 顆所以預設 3 倍")]
+    public float damageMultiplier = 3f;
+    [Tooltip("最遠丟多遠")]
     public float fireRange = 150f;
     [Tooltip("瞄準玩家時，瞄準點相對玩家中心的高度")]
     public float targetHeightOffset = 0f;
-    [Tooltip("子彈可以打到的圖層")]
+    [Tooltip("石頭可以撞到的圖層")]
     public LayerMask hitMask = ~0;
-    [Tooltip("勾選：要看得到玩家才會開槍，被牆、房子擋住會繼續走近")]
+    [Tooltip("勾選：要看得到玩家才會丟，被牆、房子擋住會繼續走近")]
     public bool requireLineOfSight = true;
 
-    [Header("Gun Effects（全部可選）")]
-    public GameObject muzzleFlashPrefab;
-    public GameObject impactEffectPrefab;
-    [Tooltip("開槍時槍口閃一下光")]
-    public bool useMuzzleLight = true;
-    public Color muzzleLightColor = new Color(1f, 0.75f, 0.35f, 1f);
-    public bool showTracer = true;
-    public Color tracerColor = new Color(1f, 0.5f, 0.3f, 1f);
-    public float tracerWidth = 0.15f;
-    public float tracerDuration = 0.05f;
+    [Header("Model（模型）")]
+    [Tooltip("勾選：把手上的槍模型（名稱為 Gun 的子物件）藏起來")]
+    public bool hideGunModel = true;
+
+    [Header("Sound（可選）")]
     public AudioSource audioSource;
-    public AudioClip shootSound;
+    [Tooltip("丟出石頭時的聲音（例如揮動的風聲），留空不播")]
+    public AudioClip throwSound;
 
     private float nextSightCheckTime = 0f;
     private bool canSeePlayer = false;
-    private Light muzzleLight;
-    private static Material tracerMaterial;
+
+    // 父類別的 Awake / Start 是 private，這裡不能再寫同名方法，所以用 OnEnable 藏槍
+    void OnEnable()
+    {
+        if (!hideGunModel) return;
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t.name == "Gun") t.gameObject.SetActive(false);
+    }
 
     // 遠程殭屍：距離夠近，而且（需要的話）看得到玩家，才進入攻擊
     protected override bool IsInAttackRange(float distToPlayer)
@@ -67,50 +77,80 @@ public class ZombieGunner : ZombieWaypointPatrol
 
     protected override IEnumerator AttackWithDelay()
     {
-        BeginBurst();
+        BeginAttack();
         yield return new WaitForSeconds(aimTime);
 
-        for (int i = 0; i < shotsPerBurst; i++)
+        for (int i = 0; i < rocksPerAttack; i++)
         {
             // 被打死時元件會被關掉，但協程不會自動停，要自己檢查
             if (!isActiveAndEnabled) break;
             if (player == null || (playerHealth != null && playerHealth.isDead)) break;
 
-            FireShot(GetPlayerAimPoint(), true);
-            if (i < shotsPerBurst - 1) yield return new WaitForSeconds(timeBetweenShots);
+            ThrowRock(GetPlayerAimPoint(), null);
+            if (i < rocksPerAttack - 1) yield return new WaitForSeconds(timeBetweenRocks);
         }
 
-        yield return EndBurst();
+        yield return EndAttack();
     }
 
     protected override IEnumerator AttackBaseWithDelay()
     {
-        BeginBurst();
+        BeginAttack();
         yield return new WaitForSeconds(aimTime);
 
-        for (int i = 0; i < shotsPerBurst; i++)
+        for (int i = 0; i < rocksPerAttack; i++)
         {
             if (!isActiveAndEnabled) break;
             if (baseHealth == null || baseHealth.isDestroyed) break;
 
-            FireShot(GetClosestPointOnBase() + Vector3.up * 2f, false);
-            if (i < shotsPerBurst - 1) yield return new WaitForSeconds(timeBetweenShots);
+            ThrowRock(GetClosestPointOnBase() + Vector3.up * 2f, baseHealth);
+            if (i < rocksPerAttack - 1) yield return new WaitForSeconds(timeBetweenRocks);
         }
 
-        yield return EndBurst();
+        yield return EndAttack();
     }
 
-    private void BeginBurst()
+    private void BeginAttack()
     {
         SetAttackState(true);
         if (animator != null) animator.SetTrigger("Attack");
     }
 
-    private IEnumerator EndBurst()
+    private IEnumerator EndAttack()
     {
-        // 父類別的 Attack Delay 當作打完一輪後的收槍時間
+        // 父類別的 Attack Delay 當作丟完後的收手時間
         yield return new WaitForSeconds(attackDelay);
         SetAttackState(false);
+    }
+
+    private void ThrowRock(Vector3 target, BaseHealth baseTarget)
+    {
+        Vector3 origin = GetMuzzlePosition();
+
+        // 太遠就丟到最遠距離為止
+        Vector3 toTarget = target - origin;
+        if (toTarget.magnitude > fireRange) target = origin + toTarget.normalized * fireRange;
+
+        // 落點隨機偏一點，不會每顆都正中
+        if (aimInaccuracy > 0f)
+        {
+            Vector2 r = Random.insideUnitCircle * rockRadius * aimInaccuracy;
+            target += new Vector3(r.x, 0f, r.y);
+        }
+
+        int toPlayer = baseTarget == null ? Mathf.RoundToInt(damage * damageMultiplier) : 0;
+        int toBase = baseTarget != null ? Mathf.RoundToInt(baseDamage * damageMultiplier) : 0;
+
+        RockProjectile.Throw(origin, target, rockSpeed, arcHeightRatio, rockRadius,
+                             toPlayer, toBase, baseTarget, transform, hitMask);
+
+        // 丟出的聲音：Prefab 自己有指定就用自己的，沒有就用 GameSounds 的
+        AudioClip clip = throwSound != null ? throwSound : (GameAudio.Sounds != null ? GameAudio.Sounds.rockThrow : null);
+        if (clip != null)
+        {
+            if (audioSource != null) audioSource.PlayOneShot(clip);
+            else GameAudio.PlayAt(clip, origin);
+        }
     }
 
     private Vector3 GetMuzzlePosition()
@@ -129,15 +169,14 @@ public class ZombieGunner : ZombieWaypointPatrol
 
         Vector3 origin = GetMuzzlePosition();
         Vector3 toTarget = GetPlayerAimPoint() - origin;
-        RaycastHit hit;
-        if (!TryGetFirstHit(origin, toTarget.normalized, toTarget.magnitude + 1f, out hit))
+        if (!TryGetFirstHit(origin, toTarget.normalized, toTarget.magnitude + 1f, out RaycastHit hit))
         {
             return true; // 中間什麼都沒有
         }
         return hit.collider.GetComponentInParent<PlayerHealth>() != null;
     }
 
-    // 取射線上最近、不是自己也不是其他殭屍的碰撞體（子彈會穿過殭屍群，不會被同伴擋住）
+    // 取射線上最近、不是自己也不是其他殭屍的碰撞體（同伴不會擋住視線）
     private bool TryGetFirstHit(Vector3 origin, Vector3 direction, float distance, out RaycastHit result)
     {
         RaycastHit[] hits = Physics.RaycastAll(origin, direction, distance, hitMask, QueryTriggerInteraction.Ignore)
@@ -151,112 +190,5 @@ public class ZombieGunner : ZombieWaypointPatrol
         }
         result = default;
         return false;
-    }
-
-    private void FireShot(Vector3 target, bool shootingPlayer)
-    {
-        Vector3 origin = GetMuzzlePosition();
-        Vector3 direction = target - origin;
-        direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : transform.forward;
-
-        if (spreadAngle > 0f)
-        {
-            Vector3 offset = Random.insideUnitSphere * Mathf.Tan(spreadAngle * Mathf.Deg2Rad);
-            direction = (direction + offset).normalized;
-        }
-
-        Vector3 endPoint = origin + direction * fireRange;
-        RaycastHit hit;
-        if (TryGetFirstHit(origin, direction, fireRange, out hit))
-        {
-            endPoint = hit.point;
-
-            PlayerHealth hitPlayer = hit.collider.GetComponentInParent<PlayerHealth>();
-            if (hitPlayer != null && !hitPlayer.isDead)
-            {
-                hitPlayer.TakeDamage(damage, transform.position);
-            }
-
-            if (impactEffectPrefab != null)
-            {
-                GameObject fx = Instantiate(impactEffectPrefab, hit.point, Quaternion.LookRotation(hit.normal));
-                Destroy(fx, 2f);
-            }
-        }
-
-        // 打基地不看有沒有打中碰撞體（基地圍牆常常很薄或在地形裡），每發固定扣血
-        if (!shootingPlayer && baseHealth != null && !baseHealth.isDestroyed)
-        {
-            baseHealth.TakeDamage(baseDamage);
-        }
-
-        PlayShotEffects(origin, direction, endPoint);
-    }
-
-    private void PlayShotEffects(Vector3 origin, Vector3 direction, Vector3 endPoint)
-    {
-        if (muzzleFlashPrefab != null)
-        {
-            GameObject flash = Instantiate(muzzleFlashPrefab, origin, Quaternion.LookRotation(direction));
-            Destroy(flash, 1f);
-        }
-
-        if (useMuzzleLight)
-        {
-            if (muzzleLight == null)
-            {
-                GameObject lightObj = new GameObject("MuzzleLight");
-                lightObj.transform.SetParent(muzzlePoint != null ? muzzlePoint : transform, false);
-                muzzleLight = lightObj.AddComponent<Light>();
-                muzzleLight.type = LightType.Point;
-                muzzleLight.range = 15f;
-                muzzleLight.intensity = 8f;
-                muzzleLight.color = muzzleLightColor;
-                muzzleLight.shadows = LightShadows.None;
-            }
-            muzzleLight.transform.position = origin;
-            muzzleLight.enabled = true;
-            CancelInvoke(nameof(HideMuzzleLight));
-            Invoke(nameof(HideMuzzleLight), 0.05f);
-        }
-
-        if (showTracer)
-        {
-            DrawTracer(origin, endPoint);
-        }
-
-        if (audioSource != null && shootSound != null)
-        {
-            audioSource.PlayOneShot(shootSound);
-        }
-    }
-
-    private void HideMuzzleLight()
-    {
-        if (muzzleLight != null) muzzleLight.enabled = false;
-    }
-
-    private void DrawTracer(Vector3 from, Vector3 to)
-    {
-        GameObject tracer = new GameObject("ZombieTracer");
-        LineRenderer lr = tracer.AddComponent<LineRenderer>();
-        lr.positionCount = 2;
-        lr.SetPosition(0, from);
-        lr.SetPosition(1, to);
-        lr.startWidth = tracerWidth;
-        lr.endWidth = tracerWidth;
-        lr.startColor = tracerColor;
-        lr.endColor = tracerColor;
-        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        lr.receiveShadows = false;
-
-        if (tracerMaterial == null)
-        {
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader != null) tracerMaterial = new Material(shader);
-        }
-        if (tracerMaterial != null) lr.material = tracerMaterial;
-
-        Destroy(tracer, tracerDuration);
     }
 }

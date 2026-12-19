@@ -285,9 +285,12 @@ namespace Mythmatic.TurretSystem
                 }
             }
 
-            if (audioSource != null && shootSound != null)
+            // 開火聲：Prefab 有指定就用自己的，沒有就用 GameSounds 的
+            AudioClip fireClip = shootSound != null ? shootSound : (GameAudio.Sounds != null ? GameAudio.Sounds.turretMachineGun : null);
+            if (fireClip != null)
             {
-                audioSource.PlayOneShot(shootSound);
+                if (audioSource != null) audioSource.PlayOneShot(fireClip);
+                else GameAudio.PlayAt(fireClip, transform.position, 0.7f);
             }
 
             nextFireTime = Time.time + (1f / fireRate);

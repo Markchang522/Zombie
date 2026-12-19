@@ -224,9 +224,12 @@ namespace Mythmatic.TurretSystem
                 Destroy(flash, 1.5f);
             }
 
-            if (audioSource != null && shootSound != null)
+            // 發射聲：Prefab 有指定就用自己的，沒有就用 GameSounds 的
+            AudioClip fireClip = shootSound != null ? shootSound : (GameAudio.Sounds != null ? GameAudio.Sounds.turretMortarFire : null);
+            if (fireClip != null)
             {
-                audioSource.PlayOneShot(shootSound);
+                if (audioSource != null) audioSource.PlayOneShot(fireClip);
+                else GameAudio.PlayAt(fireClip, transform.position);
             }
 
             if (logDebug)

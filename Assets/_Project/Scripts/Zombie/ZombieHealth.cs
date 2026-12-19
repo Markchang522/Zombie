@@ -86,7 +86,15 @@ public class ZombieHealth : MonoBehaviour
             currentHealth = 0;
             Die();
         }
+        else if (Time.time - lastHurtSoundTime > 0.4f && GameAudio.Sounds != null)
+        {
+            // 受傷音效：機槍連續打中時不要每發都叫
+            lastHurtSoundTime = Time.time;
+            GameAudio.PlayAt(GameAudio.Pick(GameAudio.Sounds.zombieHurt), transform.position + Vector3.up * 5f, 0.8f);
+        }
     }
+
+    private float lastHurtSoundTime = -999f;
 
     // 帶有命中位置的版本：扣血的同時在命中點噴出血液
     public void TakeDamage(int damageAmount, Vector3 hitPoint, Vector3 hitNormal)
@@ -165,6 +173,9 @@ public class ZombieHealth : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+
+        if (GameAudio.Sounds != null)
+            GameAudio.PlayAt(GameAudio.Pick(GameAudio.Sounds.zombieDeath), transform.position + Vector3.up * 5f);
 
         // 播放死亡動畫
         if (animator != null)

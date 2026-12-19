@@ -193,11 +193,14 @@ namespace Mythmatic.TurretSystem
                 }
             }
 
-            if (audioSource != null && flameSound != null)
+            // 噴火聲：Prefab 有指定就用自己的，沒有就用 GameSounds 的
+            AudioClip flameClip = flameSound != null ? flameSound : (GameAudio.Sounds != null ? GameAudio.Sounds.turretFlame : null);
+            if (audioSource == null && flameClip != null && firing) audioSource = CreateLoopSource();
+            if (audioSource != null && flameClip != null)
             {
                 if (firing)
                 {
-                    audioSource.clip = flameSound;
+                    audioSource.clip = flameClip;
                     audioSource.loop = true;
                     if (!audioSource.isPlaying) audioSource.Play();
                 }
@@ -269,5 +272,18 @@ namespace Mythmatic.TurretSystem
             }
         }
 #endif
+
+        // 沒有 AudioSource 時自己加一個 3D 的，用來循環播放噴火聲
+        private AudioSource CreateLoopSource()
+        {
+            AudioSource src = gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = GameAudio.Sounds != null ? GameAudio.Sounds.minDistance : 20f;
+            src.maxDistance = GameAudio.Sounds != null ? GameAudio.Sounds.maxDistance : 400f;
+            src.volume = GameAudio.Sounds != null ? GameAudio.Sounds.sfxVolume : 1f;
+            return src;
+        }
     }
 }

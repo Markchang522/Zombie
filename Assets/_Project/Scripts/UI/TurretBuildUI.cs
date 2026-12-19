@@ -142,6 +142,7 @@ public class TurretBuildUI : MonoBehaviour
         if (moveDir != 0 && turretOptions.Count > 0)
         {
             selectedIndex = (selectedIndex + moveDir + turretOptions.Count) % turretOptions.Count;
+            if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.uiMove);
             RefreshUI();
         }
 

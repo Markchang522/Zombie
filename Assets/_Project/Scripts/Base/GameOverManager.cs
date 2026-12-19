@@ -191,6 +191,8 @@ public class GameOverManager : MonoBehaviour
 
         SetupGamepadButtons();
         SelectFirstGameOverButton();
+
+        if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.gameOver);
     }
 
     // 關掉補給商店和砲台建造選單（只關畫面，不恢復時間和操作）

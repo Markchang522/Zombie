@@ -21,7 +21,6 @@ public static class ZombieGunnerBuilder
     private const string ControllerPath = "Assets/_Project/Animators/zombie2.controller";
     private const string GunMaterialFolder = "Assets/_Project/Materials";
     private const string GunMaterialPath = GunMaterialFolder + "/zombie2_Gun.mat";
-    private const string ShootSoundPath = "Assets/_Project/Audio/Guns/Gun_M4A1.wav";
 
     // 暫用動畫：之後做好遠程殭屍專用動畫，直接在 zombie2.controller 裡替換即可
     private const string IdleClipPath = "Assets/ThirdParty/Zombies/Scary Zombie Pack/zombie idle.fbx";
@@ -121,7 +120,6 @@ public static class ZombieGunnerBuilder
         audio.maxDistance = 300f;
         audio.rolloffMode = AudioRolloffMode.Linear;
         gunner.audioSource = audio;
-        gunner.shootSound = AssetDatabase.LoadAssetAtPath<AudioClip>(ShootSoundPath);
 
         MinimapIcon zombie1Icon = zombie1.GetComponent<MinimapIcon>();
         if (zombie1Icon != null)

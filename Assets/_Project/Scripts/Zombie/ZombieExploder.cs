@@ -129,7 +129,8 @@ public class ZombieExploder : ZombieWaypointPatrol
         SetAttackState(true);
         IsFusing = true;
         if (animator != null) animator.SetTrigger("Attack");
-        if (audioSource != null && fuseSound != null) audioSource.PlayOneShot(fuseSound);
+        AudioClip fuse = fuseSound != null ? fuseSound : (GameAudio.Sounds != null ? GameAudio.Sounds.exploderFuse : null);
+        if (audioSource != null && fuse != null) audioSource.PlayOneShot(fuse);
 
         CacheBody();
 
@@ -265,7 +266,8 @@ public class ZombieExploder : ZombieWaypointPatrol
         if (blinkTimer >= interval)
         {
             blinkTimer = 0f;
-            if (blinkBeepSound != null && audioSource != null) audioSource.PlayOneShot(blinkBeepSound, blinkBeepVolume);
+            AudioClip beep = blinkBeepSound != null ? blinkBeepSound : (GameAudio.Sounds != null ? GameAudio.Sounds.exploderBeep : null);
+            if (beep != null && audioSource != null) audioSource.PlayOneShot(beep, blinkBeepVolume);
         }
 
         bool on = blinkTimer < Mathf.Min(blinkOnTime, interval * 0.5f);

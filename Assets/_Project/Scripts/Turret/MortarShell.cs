@@ -87,10 +87,9 @@ namespace Mythmatic.TurretSystem
                 SpawnFallbackExplosionVisual(targetPos, radius);
             }
 
-            if (explosionSound != null)
-            {
-                AudioSource.PlayClipAtPoint(explosionSound, targetPos, 1f);
-            }
+            // 爆炸聲：Prefab 有指定就用自己的，沒有就用 GameSounds 的（用 GameAudio 播，遠處才聽得到）
+            AudioClip boomClip = explosionSound != null ? explosionSound : (GameAudio.Sounds != null ? GameAudio.Sounds.mortarExplosion : null);
+            GameAudio.PlayAt(boomClip, targetPos);
 
             int hitCount = 0;
             List<ZombieHealth> zombies = ZombieHealth.All;

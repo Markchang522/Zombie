@@ -343,6 +343,7 @@ public class TutorialManager : MonoBehaviour
         ClearArrow();
         if (!showComplete) yield break;
         SetTexts(header, body, "<color=#7CFC7C>✔ 完成！</color>", Footer());
+        if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.tutorialStep);
         float end = Time.time + stepCompleteDelay;
         while (Time.time < end) yield return null;
     }

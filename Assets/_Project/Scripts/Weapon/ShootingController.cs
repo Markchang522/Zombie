@@ -143,6 +143,10 @@ public class ShootingController : MonoBehaviour
 
         bool fireInput = isAuto ? isTriggerPulled : isTriggerJustPulled;
 
+        // 完全沒子彈（也沒備用彈夾）時扣板機：喀一聲
+        if (isTriggerJustPulled && currentAmmo <= 0 && SpareMagazines <= 0 && !isReloading && GameAudio.Sounds != null)
+            GameAudio.PlayUI(GameAudio.Sounds.emptyAmmo);
+
         // 開火判斷：需符合射速冷卻時間
         if (fireInput && Time.time >= nextFireTime)
         {

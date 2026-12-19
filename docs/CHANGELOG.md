@@ -17,6 +17,72 @@
 
 > 下一篇開發日誌放這↓
 
+## - 2026-12-19(by張晨煥)
+### Added
+- 第一關前新增教學關卡（TutorialManager，ZombieDirector 自動加上），共 8 步：畫面資訊、移動、射擊、建造砲台、用大地圖找殭屍、擊退殭屍（Path_0 生成 3 隻）、恢復血量、購買補給(完成，未實測)
+- 教學文字只寫手把操作，長按 B 2 秒跳過；錢不夠時自動補到剛好夠用(完成，未實測)
+- 教學補血、補給步驟加入 3D 半透明方向箭頭，指向最近的補血區／補給區(完成，未實測)
+- 玩家血量改成數字（HP 100 / 100）顯示在子彈上方，基地血量改成數字（BASE 500 / 500）顯示在左下角，低血量變紅(完成，未實測)
+- 基地被破壞演出（BaseDestroyedEffect）：連環爆炸、鏡頭晃動、飛到基地上方俯視、畫面變灰、慢動作，停頓 3 秒後才顯示 Game Over(完成，未實測)
+- HudVisibility：購買頁面、建造砲台、玩家死亡、基地爆炸時自動隱藏不該出現的 UI（規則表寫在 HudVisibility.cs 開頭）(完成，未實測)
+- Game Over 畫面支援手把：自動選取 Restart，十字鍵切換、A 確認，選取中按鈕變金黃色(完成，未實測)
+- 每關殭屍生成前先顯示關卡資訊（關卡名稱、殭屍總數、倒數秒數）(完成，未實測)
+- Boss（Mapu）加上地圖圖示（洋紅色、較大）(完成，未實測)
+- 音效系統（GameSounds 設定檔 + GameAudio 播放器）：所有音效集中在 Assets/_Project/Resources/GameSounds.asset 指定，留空不播(完成，未實測)
+- 補上音效接點：殭屍呻吟／攻擊／受傷／死亡、丟石頭／石頭碎裂、自爆殭屍引信／嗶嗶聲、四種砲台、建造砲台、購買／錢不夠／拿到錢、選單開關與移動、玩家受傷／死亡／空膛、基地警報與爆炸、關卡開始／過關／全破、Game Over、教學步驟、背景音樂與 Boss 音樂(完成，音效檔待補)
+
+### Changed
+- 砲台價錢與數值(完成，未實測)
+- 重機槍：$150、射程 160
+- 火焰噴射：$250、射程 90、每秒傷害 45、扇形 45°
+- 迫擊砲：$400、射程 280、最小射程 50、爆炸半徑 40、射速 0.33（約 3 秒一發）
+- 起始金錢 100000 → 350；擊殺獎金 zombie1 50→20、zombie2 80→30、zombie3 60→25(完成，未實測)
+- 遠程殭屍（zombie2）從開槍改成丟石頭：拋物線飛行、玩家可閃避、會被牆擋，每顆傷害 = Damage × 3，手上的槍模型自動隱藏(完成，未實測)
+- Boss 走路與追擊速度都改成 1.1，動畫只用走路（Walk → Run 轉換設為 Mute）(完成，未實測)
+- 小地圖移到左上角，關卡提示移到小地圖下方(完成)
+- 地圖殭屍路線改成淺色虛線(完成，未實測)
+- 地圖移除出生點圖示，三種殭屍圖示統一為紅色(完成)
+- 教學與 HUD 文字放大(完成)
+- 基地被破壞時關閉補給商店與砲台建造選單，之後不能再開(完成，未實測)
+- 重新開始遊戲會跳過教學，直接從第一關開始(完成，未實測)
+
+### Fixed
+- 教學方向箭頭編譯錯誤（HealZone／SupplyZone 不能轉成 Transform）(完成)
+- 基地爆炸時出現奇怪的大片光源（爆炸閃光燈範圍太大，基地爆炸改成不加閃光燈）(完成，未實測)
+- 基地爆炸俯視畫面太暗（不再沿用死亡畫面的壓暗設定）(完成，未實測)
+
+### Note
+- 今天的修改大多還沒在 Unity 實際測試，請先確認 Console 沒有紅字再 Play
+- 已用現有檔案先填入的音效：空膛 AmmoOut.wav、重機槍砲台 Gun Machine Gun 353.mp3、基地爆炸／迫擊砲爆炸沿用自爆殭屍爆炸聲
+- 基地與玩家受傷音效已由 GameSounds 播放，不要再在 BaseAttackAlert／PlayerHitEffect 手動指定 alertSound／hitSound，否則會播兩次
+- 需要另外找的音效（拖進 GameSounds.asset 對應欄位）：
+- 優先度高
+  - musicNormal：一般戰鬥背景音樂（緊張、可無縫循環，2~3 分鐘）
+  - zombieGroans：殭屍呻吟／低吼 3~5 個（每個 1~2 秒，隨機播）
+  - zombieAttack：殭屍攻擊嘶吼／揮擊 2~3 個
+  - zombieDeath：殭屍死亡 2~3 個
+  - playerHurt：玩家受傷悶哼（0.3~0.5 秒）
+  - baseAlert：基地被攻擊警報（1~2 秒）
+  - turretFlame：火焰噴射（必須可循環）
+  - turretMortarFire：迫擊砲發射（低沉的砰）
+- 優先度中
+  - musicBoss：Boss 戰音樂（可循環）
+  - zombieHurt：殭屍被打中 2~3 個
+  - playerDeath：玩家死亡
+  - rockThrow / rockImpact：丟石頭揮動聲 / 石頭砸碎聲
+  - exploderFuse / exploderBeep：自爆殭屍引信嘶嘶聲 / 快爆炸嗶嗶聲
+  - turretBuild：砲台建造完成（機械組裝聲）
+  - baseExplosion：基地最後大爆炸（目前沿用自爆殭屍爆炸聲，建議換更大的）
+- 優先度低（UI／流程）
+  - uiMove / uiOpen / uiClose：選單移動 / 打開 / 關閉
+  - uiBuy / uiDenied：購買成功 / 錢不夠
+  - coin：擊倒殭屍拿到錢（很短的金幣聲）
+  - levelStart / levelClear / victory：關卡開始 / 過關 / 全破
+  - gameOver：Game Over
+  - tutorialStep：教學完成一步的「叮」
+- 背景音樂匯入後建議 Load Type 設 Streaming；免費音效可找 freesound.org、Pixabay、Kenney.nl
+- 專案內沒用到的音效檔：Gun Machine Gun 434／444、M249、mixkit-game-gun-shot、MV66M8V uzi、Cut_Convert_az_recorder…（內容不明），WM6UKZE-gun-reloading (1) 與另一個重複可刪
+
 ## - 2026-12-18(by趙恒)
 ### Added
 - 無

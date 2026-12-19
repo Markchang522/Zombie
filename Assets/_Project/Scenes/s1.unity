@@ -15161,11 +15161,11 @@ MonoBehaviour:
   turretOptions:
   - turretName: Heavy Machine Gun
     description: Rapid Single-Target
-    cost: 200
+    cost: 150
     turretPrefab: {fileID: 3226583421603586234, guid: 027d3d2e3059a8a4497ef9f01a9ac5cc, type: 3}
   - turretName: Flamethrower Turret
     description: Close Range AoE Burn
-    cost: 300
+    cost: 250
     turretPrefab: {fileID: 1218790906831101921, guid: f6884b100e3eaf142a76a954eb04f84a, type: 3}
   - turretName: Mortar Turret
     description: Long Range Explosive
@@ -20276,7 +20276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39ce9a498730ea144bcbea5261f5e5ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MoneyManager
-  currentMoney: 100000
+  currentMoney: 350
   moneyText: {fileID: 2094272434}
 --- !u!4 &1823031819
 Transform:

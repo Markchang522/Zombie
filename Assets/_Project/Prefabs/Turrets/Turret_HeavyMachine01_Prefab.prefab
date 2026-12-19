@@ -199,7 +199,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mythmatic.TurretSystem.TurretController
   baseRotationSpeed: 360
   fireAngleTolerance: 5
-  attackRange: 100
+  attackRange: 160
   targetHeightOffset: 10
   muzzlePoints:
   - {fileID: 1844420409109069668}

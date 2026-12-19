@@ -52,7 +52,7 @@ public static class TurretBuildUIGenerator
         buildUI.titleText = titleTMP;
 
         // 5. 黃色金錢顯示：$ 100000
-        TextMeshProUGUI moneyTMP = CreateTMP("MoneyText", panelObj.transform, "$ 100000", 36, new Color(1f, 0.84f, 0f, 1f), TextAlignmentOptions.Center);
+        TextMeshProUGUI moneyTMP = CreateTMP("MoneyText", panelObj.transform, "$ 350", 36, new Color(1f, 0.84f, 0f, 1f), TextAlignmentOptions.Center);
         RectTransform moneyRect = moneyTMP.GetComponent<RectTransform>();
         moneyRect.anchoredPosition = new Vector2(0f, 200f);
         moneyRect.sizeDelta = new Vector2(500f, 55f);
@@ -63,14 +63,14 @@ public static class TurretBuildUIGenerator
         {
             turretName = "Heavy Machine Gun",
             description = "Rapid Single-Target",
-            cost = 200,
+            cost = 150,
             turretPrefab = FindPrefab("Turret_HeavyMachine01_Prefab")
         });
         buildUI.turretOptions.Add(new TurretBuildOption
         {
             turretName = "Flamethrower Turret",
             description = "Close Range AoE Burn",
-            cost = 300,
+            cost = 250,
             turretPrefab = FindPrefab("Turret_Flamethrower01_Prefab")
         });
         buildUI.turretOptions.Add(new TurretBuildOption

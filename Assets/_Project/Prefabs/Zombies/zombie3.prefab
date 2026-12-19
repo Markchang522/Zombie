@@ -98,7 +98,7 @@ MonoBehaviour:
   maxHealth: 30
   currentHealth: 0
   isDead: 0
-  moneyReward: 25
+  moneyReward: 40
   animator: {fileID: 0}
   destroyDelay: 4
   bloodEffectPrefab: {fileID: 0}
@@ -131,6 +131,8 @@ MonoBehaviour:
   damage: 40
   attackCooldown: 0
   attackDelay: 0
+  hitDelay: 0
+  hitRangeTolerance: 1.3
   waypoints: []
   patrolMode: 2
   arrivalThreshold: 10
@@ -140,6 +142,8 @@ MonoBehaviour:
   randomizeAvoidancePriority: 1
   animator: {fileID: 0}
   currentState: 0
+  chaseRepathInterval: 0.25
+  baseDistanceCheckInterval: 0.25
   fuseTime: 0.8
   explosionRadius: 25
   explosionHeight: 10.95093
@@ -282,6 +286,9 @@ MonoBehaviour:
   iconHeight: 40
   iconTexture: {fileID: 0}
   rotateWithObject: 0
+  minScreenSizeOnFullMap: 8
+  useArrow: 0
+  arrowScreenSize: 28
   layerName: Minimap
 --- !u!1001 &1139899737812901256
 PrefabInstance:

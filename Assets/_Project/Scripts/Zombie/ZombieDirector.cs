@@ -92,6 +92,13 @@ public class ZombieDirector : MonoBehaviour
     [Header("Levels（每一關 = 多組依序出場）")]
     public List<Level> levels = new List<Level>();
 
+    /// <summary>由 GameOverManager.RestartGame 設定：下次載入場景時跳過教學、從第 1 關開始（用一次就清掉）</summary>
+    public static bool RestartFromFirstLevel;
+
+    // 編輯器關掉 Domain Reload 時，靜態變數會留到下一次按 Play，這裡每次進入遊戲先清掉
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() { RestartFromFirstLevel = false; }
+
     [Header("Flow")]
     [Tooltip("勾選：從第 1 關開始時，先跑教學（移動、射擊、建砲台、補血、補給），教學結束才出殭屍")]
     public bool runTutorial = true;
@@ -248,8 +255,13 @@ public class ZombieDirector : MonoBehaviour
 
         int i = Mathf.Clamp(startLevelIndex, 0, levels.Count - 1);
 
+        // Game Over 按「重新開始」：一律從第 1 關開始，而且不再跑教學
+        bool restarted = RestartFromFirstLevel;
+        RestartFromFirstLevel = false;
+        if (restarted) i = 0;
+
         // 第 1 關之前的教學關卡：教學跑完才開始倒數出殭屍
-        if (runTutorial && i == 0)
+        if (runTutorial && i == 0 && !restarted)
         {
             SetStatus("Tutorial");
             TutorialManager tutorial = FindFirstObjectByType<TutorialManager>();

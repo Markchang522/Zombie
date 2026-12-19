@@ -52,9 +52,11 @@ public class TutorialManager : MonoBehaviour
     [Tooltip("要長按 B 幾秒才跳過")]
     public float skipHoldTime = 2f;
 
-    private const int TotalSteps = 7;
+    private const int TotalSteps = 8;
 
     private GameObject uiRoot;
+    /// <summary>教學 UI 的根物件（HudVisibility 用來在購買頁面、死亡、遊戲結束時隱藏）</summary>
+    public GameObject UIRoot => uiRoot;
     private Text titleText;
     private Text bodyText;
     private Text statusText;
@@ -94,6 +96,7 @@ public class TutorialManager : MonoBehaviour
         BuildUI();
 
         yield return Welcome();
+        if (!skipped) yield return HudStep();
         if (!skipped) yield return MoveStep();
         if (!skipped) yield return ShootStep();
         if (!skipped) yield return TurretStep();
@@ -130,13 +133,44 @@ public class TutorialManager : MonoBehaviour
             () => "按 A 開始", false);
     }
 
+    IEnumerator HudStep()
+    {
+        PlayerHealth hp = player;
+        BaseHealth baseHp = FindFirstObjectByType<BaseHealth>();
+        TMPro.TextMeshProUGUI ammo = HudText.FindAmmoText();
+        var highlights = new List<RectTransform>();
+        if (hp != null && hp.healthText != null) highlights.Add(hp.healthText.rectTransform);
+        if (baseHp != null && baseHp.healthText != null) highlights.Add(baseHp.healthText.rectTransform);
+        if (ammo != null) highlights.Add(ammo.rectTransform);
+        var baseScales = new List<Vector3>();
+        foreach (RectTransform r in highlights) baseScales.Add(r.localScale);
+
+        float minTime = Time.time + 2f; // 至少看 2 秒，避免一按就跳過
+        yield return RunStep(1, "畫面資訊",
+            "右下角 <b>HP</b> 是你的血量，下面是子彈：<b>目前 / 彈匣容量  x備用彈夾</b>\n" +
+            "子彈打完會自動換彈夾，備用彈夾 <color=#FF5050>x0</color> 時要去補給區買。\n" +
+            "左下角 <b>BASE</b> 是基地血量，被殭屍打到歸零就輸了！",
+            () =>
+            {
+                // 閃動提示：三個數字一起放大縮小
+                float pulse = 1f + 0.12f * (0.5f + 0.5f * Mathf.Sin(Time.time * 6f));
+                for (int i = 0; i < highlights.Count; i++)
+                    if (highlights[i] != null) highlights[i].localScale = baseScales[i] * pulse;
+                return Time.time >= minTime && ConfirmPressed();
+            },
+            () => Time.time >= minTime ? "看清楚了就按 A 繼續" : "看看畫面的右下角和左下角");
+
+        for (int i = 0; i < highlights.Count; i++)
+            if (highlights[i] != null) highlights[i].localScale = baseScales[i];
+    }
+
     IEnumerator MoveStep()
     {
         Vector3 last = PlayerPos();
         float walked = 0f;
         float need = moveDistance * worldScale;
 
-        yield return RunStep(1, "移動",
+        yield return RunStep(2, "移動",
             "<b>左搖桿</b> 移動、<b>右搖桿</b> 轉動視角，\n<b>A</b> 跳躍，按住 <b>左搖桿</b> 衝刺。",
             () =>
             {
@@ -154,7 +188,7 @@ public class TutorialManager : MonoBehaviour
         if (guns.Length == 0) yield break;
         shotsFired = 0;
 
-        yield return RunStep(2, "射擊",
+        yield return RunStep(3, "射擊",
             "<b>RT</b> 開槍、<b>LT</b> 瞄準、<b>X</b> 換彈匣，\n<b>LB / RB</b> 切換武器。",
             () => shotsFired >= shotsRequired,
             () => $"已開槍 {Mathf.Min(shotsFired, shotsRequired)} / {shotsRequired}");
@@ -171,7 +205,7 @@ public class TutorialManager : MonoBehaviour
             if (o != null && o.cost < cheapest) cheapest = o.cost;
         if (cheapest != int.MaxValue) EnsureMoney(cheapest);
 
-        yield return RunStep(3, "建造砲台",
+        yield return RunStep(4, "建造砲台",
             "走到空的<b>砲台底座</b>旁，按 <b>Y</b> 打開建造選單，\n<b>十字鍵上下</b> 選擇砲台，<b>A</b> 確認建造，<b>B</b> 取消。",
             () => AnyTurretBuilt(spots),
             () =>
@@ -194,7 +228,7 @@ public class TutorialManager : MonoBehaviour
         if (map != null)
         {
             float viewed = 0f;
-            yield return RunStep(4, "用大地圖找殭屍",
+            yield return RunStep(5, "用大地圖找殭屍",
                 "有殭屍出現了！按 <b>十字鍵上</b> 打開<b>大地圖</b>，\n<b>紅點</b>是殭屍，<b>虛線</b>是牠們走的路線，<b>箭頭</b>是你自己。",
                 () =>
                 {
@@ -209,7 +243,7 @@ public class TutorialManager : MonoBehaviour
             if (skipped) yield break;
         }
 
-        yield return RunStep(5, "擊退殭屍",
+        yield return RunStep(6, "擊退殭屍",
             "照著地圖上的位置去攔截殭屍，用 <b>RT</b> 消滅牠們，砲台也會幫你攻擊。\n再按一次 <b>十字鍵上</b> 關閉大地圖，隨時都可以打開確認位置。",
             () => AliveCount(zombies) == 0,
             () =>
@@ -240,7 +274,7 @@ public class TutorialManager : MonoBehaviour
                 return z != null && IsInsideHorizontally(z.gameObject);
             });
 
-        yield return RunStep(6, "恢復血量",
+        yield return RunStep(7, "恢復血量",
             "你受傷了！走進<b>補血區</b>站著不動，血量會慢慢回復。\n把血量補滿就完成這一步。",
             () => player == null || player.currentHealth >= player.maxHealth,
             () =>
@@ -266,7 +300,7 @@ public class TutorialManager : MonoBehaviour
         if (zones.Length > 0)
             SetArrow("補給區", () => NearestTransform(zones), () => SupplyZone.IsPlayerInside);
 
-        yield return RunStep(7, "購買補給",
+        yield return RunStep(8, "購買補給",
             "走進<b>補給區</b>（地上的藍色圓圈），按 <b>Select</b> 打開商店，\n<b>十字鍵</b> 選擇、<b>A</b> 購買彈匣或升級，<b>B</b> 關閉。",
             () => boughtInShop,
             () =>
@@ -362,7 +396,8 @@ public class TutorialManager : MonoBehaviour
         if (arrowObject == null) return;
 
         Transform target = arrowTarget != null ? arrowTarget() : null;
-        bool show = target != null && player != null && (arrowHide == null || !arrowHide());
+        bool show = target != null && player != null && (arrowHide == null || !arrowHide())
+                    && HudVisibility.State == HudVisibility.HudState.Normal; // 購買頁面、死亡、遊戲結束時不顯示
         SetArrowVisible(show);
         if (!show) return;
 
@@ -620,12 +655,12 @@ public class TutorialManager : MonoBehaviour
         pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 1f);
         pr.pivot = new Vector2(0.5f, 1f);
         pr.anchoredPosition = new Vector2(0f, -110f);
-        pr.sizeDelta = new Vector2(1320f, 310f);
+        pr.sizeDelta = new Vector2(1320f, 360f);
 
         titleText = CreateText(panel.transform, "Title", font, 48, FontStyle.Bold, new Color(1f, 0.84f, 0.2f), -18f, 60f);
-        bodyText = CreateText(panel.transform, "Body", font, 34, FontStyle.Normal, Color.white, -86f, 104f);
-        statusText = CreateText(panel.transform, "Status", font, 34, FontStyle.Bold, new Color(0.55f, 0.9f, 1f), -200f, 46f);
-        footerText = CreateText(panel.transform, "Footer", font, 24, FontStyle.Normal, new Color(0.7f, 0.7f, 0.7f), -260f, 34f);
+        bodyText = CreateText(panel.transform, "Body", font, 34, FontStyle.Normal, Color.white, -86f, 150f);
+        statusText = CreateText(panel.transform, "Status", font, 34, FontStyle.Bold, new Color(0.55f, 0.9f, 1f), -248f, 46f);
+        footerText = CreateText(panel.transform, "Footer", font, 24, FontStyle.Normal, new Color(0.7f, 0.7f, 0.7f), -310f, 34f);
 
     }
 

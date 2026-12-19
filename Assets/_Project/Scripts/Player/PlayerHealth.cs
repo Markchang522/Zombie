@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -15,6 +16,16 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("UI")]
     public Slider healthSlider;
+    [Tooltip("血量數字文字。留空且勾選 Auto Create 時，會複製子彈數文字放在它正上方")]
+    public TextMeshProUGUI healthText;
+    [Tooltip("勾選：自動在子彈數上方產生血量數字，並隱藏原本的血條")]
+    public bool autoCreateHealthTextAboveAmmo = true;
+    [Tooltip("血量數字跟子彈數之間的間距（UI 像素）")]
+    public float healthTextSpacing = 6f;
+    [Tooltip("血量低於這個比例時數字變紅")]
+    [Range(0f, 1f)] public float lowHealthRatio = 0.3f;
+    public Color healthTextColor = Color.white;
+    public Color lowHealthTextColor = new Color(1f, 0.3f, 0.3f, 1f);
 
     [Header("Hit Effect")]
     [Tooltip("受傷時畫面閃紅、鏡頭晃動、手把震動、顯示受攻擊方向（PlayerHitEffect，沒有的話會自動加上）")]
@@ -130,11 +141,42 @@ public class PlayerHealth : MonoBehaviour
         UpdateHealthUI();
     }
 
+    void Start()
+    {
+        if (healthText == null && autoCreateHealthTextAboveAmmo) CreateHealthTextAboveAmmo();
+        UpdateHealthUI();
+    }
+
+    /// <summary>複製子彈數文字（同字型、同樣式、同父物件），放在它正上方當血量數字，並隱藏血條</summary>
+    private void CreateHealthTextAboveAmmo()
+    {
+        TextMeshProUGUI ammo = HudText.FindAmmoText();
+        TextMeshProUGUI copy = HudText.CloneAmmoText("HealthText");
+        if (ammo == null || copy == null)
+        {
+            Debug.LogWarning("[PlayerHealth] 找不到子彈數文字（ShootingController.ammoText），保留原本的血條。", this);
+            return;
+        }
+
+        copy.rectTransform.anchoredPosition = ammo.rectTransform.anchoredPosition
+                                              + new Vector2(0f, HudText.HeightOf(ammo) + healthTextSpacing);
+        healthText = copy;
+
+        if (healthSlider != null) healthSlider.gameObject.SetActive(false);
+    }
+
     private void UpdateHealthUI()
     {
         if (healthSlider != null)
         {
             healthSlider.value = currentHealth;
+        }
+
+        if (healthText != null)
+        {
+            healthText.text = $"HP {currentHealth} / {maxHealth}";
+            bool low = maxHealth > 0 && currentHealth <= maxHealth * lowHealthRatio;
+            healthText.color = low ? lowHealthTextColor : healthTextColor;
         }
     }
 

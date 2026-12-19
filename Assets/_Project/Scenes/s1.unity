@@ -5157,6 +5157,12 @@ MonoBehaviour:
   isDestroyed: 0
   healthSlider: {fileID: 1101849805}
   enableAttackAlert: 1
+  healthText: {fileID: 0}
+  autoCreateHealthTextBottomLeft: 1
+  healthTextMargin: {x: 30, y: 30}
+  lowHealthRatio: 0.3
+  healthTextColor: {r: 0.55, g: 0.8, b: 1, a: 1}
+  lowHealthTextColor: {r: 1, g: 0.3, b: 0.3, a: 1}
 --- !u!65 &116126656
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7013,6 +7019,9 @@ MonoBehaviour:
   showRouteLines: 1
   routeLineColor: {r: 1, g: 0.72, b: 0.58, a: 0.7}
   routeLineScreenWidth: 4
+  routeLineDashed: 1
+  routeDashScreenLength: 12
+  routeGapScreenLength: 8
   showUpcomingRoutes: 1
   upcomingBlinkRate: 1.5
   showBaseMarker: 1
@@ -9099,6 +9108,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameOverManager
   gameOverPanel: {fileID: 485626158}
   gameOverTitleText: {fileID: 462234279}
+  playBaseDestroyedSequence: 1
+  baseDestroyedSlowMotion: 0.5
+  baseDestroyedHoldTime: 3
+  gameOverPanelAlpha: 0.35
   youDiedPanel: {fileID: 2007502719}
   reviveButton: {fileID: 1885514847}
   reviveCountdownText: {fileID: 1885837019}
@@ -9974,11 +9987,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 615287617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 30, y: 30}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 30, y: -30}
   m_SizeDelta: {x: 300, y: 300}
-  m_Pivot: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 1}
 --- !u!114 &698947958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10949,6 +10962,7 @@ MonoBehaviour:
     delayBetweenRepeats: 0
     waitForClearBetweenRepeats: 0
     restAfterClear: 5
+  runTutorial: 1
   startDelay: 5
   startLevelIndex: 0
   loopAfterLastLevel: 0
@@ -11837,11 +11851,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 615287617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -556.5148, y: 294.0031}
-  m_SizeDelta: {x: 200, y: 50}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 288.53333, y: -371.9524}
+  m_SizeDelta: {x: 900, y: 100}
+  m_Pivot: {x: 0, y: 1}
 --- !u!1 &929503611
 GameObject:
   m_ObjectHideFlags: 0
@@ -17164,6 +17178,12 @@ MonoBehaviour:
   regenDelay: 3
   regenRate: 5
   healthSlider: {fileID: 1208562533}
+  healthText: {fileID: 0}
+  autoCreateHealthTextAboveAmmo: 1
+  healthTextSpacing: 6
+  lowHealthRatio: 0.3
+  healthTextColor: {r: 1, g: 1, b: 1, a: 1}
+  lowHealthTextColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   enableHitEffect: 1
 --- !u!114 &1430158355
 MonoBehaviour:

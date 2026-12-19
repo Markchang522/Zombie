@@ -96,7 +96,7 @@ public class TurretBuildUI : MonoBehaviour
         currentSpot = spot;
         if (promptText != null)
         {
-            bool show = (currentSpot != null && !currentSpot.HasTurret && !isMenuOpen);
+            bool show = (currentSpot != null && !currentSpot.HasTurret && !isMenuOpen && !GameOverManager.GameIsOver);
             promptText.gameObject.SetActive(show);
             if (show)
             {
@@ -117,6 +117,13 @@ public class TurretBuildUI : MonoBehaviour
 
     void Update()
     {
+        // 0. 基地被破壞後：選單和提示都關掉，不能再開
+        if (GameOverManager.GameIsOver)
+        {
+            ForceClose();
+            return;
+        }
+
         // 1. 靠近未建造的地基時，按下手把 Y（或鍵盤 E / Y）開啟選單
         if (!isMenuOpen)
         {
@@ -170,6 +177,14 @@ public class TurretBuildUI : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    /// <summary>只關掉建造選單和提示，不恢復時間、操作和滑鼠（遊戲結束時用，交給 Game Over 畫面處理）</summary>
+    public void ForceClose()
+    {
+        isMenuOpen = false;
+        if (buildPanel != null && buildPanel.activeSelf) buildPanel.SetActive(false);
+        if (promptText != null && promptText.gameObject.activeSelf) promptText.gameObject.SetActive(false);
     }
 
     public void CloseMenu()

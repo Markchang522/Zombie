@@ -433,7 +433,8 @@ public static class DefaultExplosionEffect
 {
     private static Material particleMaterial;
 
-    public static void Spawn(Vector3 center, float radius)
+    /// <param name="withLight">要不要加閃光燈。很大的爆炸（例如基地被破壞）建議關掉，不然整片場景會被打亮</param>
+    public static void Spawn(Vector3 center, float radius, bool withLight = true)
     {
         GameObject root = new GameObject("ExplosionFX");
         root.transform.position = center;
@@ -458,13 +459,16 @@ public static class DefaultExplosionEffect
         smokeMain.startDelay = 0.1f;
 
         // 閃光
-        Light flash = root.AddComponent<Light>();
-        flash.type = LightType.Point;
-        flash.color = new Color(1f, 0.6f, 0.25f, 1f);
-        flash.range = radius * 2f;
-        flash.intensity = 20f;
-        flash.shadows = LightShadows.None;
-        root.AddComponent<ExplosionLightFader>().duration = 0.35f;
+        if (withLight)
+        {
+            Light flash = root.AddComponent<Light>();
+            flash.type = LightType.Point;
+            flash.color = new Color(1f, 0.6f, 0.25f, 1f);
+            flash.range = radius * 2f;
+            flash.intensity = 20f;
+            flash.shadows = LightShadows.None;
+            root.AddComponent<ExplosionLightFader>().duration = 0.35f;
+        }
 
         Object.Destroy(root, 4f);
     }

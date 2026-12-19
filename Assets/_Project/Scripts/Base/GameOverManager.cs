@@ -8,9 +8,22 @@ public class GameOverManager : MonoBehaviour
 {
     public static GameOverManager Instance;
 
+    /// <summary>遊戲是否已經結束（基地被破壞）：商店、砲台選單看到這個就關掉、不能再開</summary>
+    public static bool GameIsOver => Instance != null && Instance.isGameOver;
+
     [Header("Game Over UI (基地血量歸零)")]
     public GameObject gameOverPanel;
     public TextMeshProUGUI gameOverTitleText;
+
+    [Header("Base Destroyed（基地被破壞的演出）")]
+    [Tooltip("勾選：基地被破壞時先播連環爆炸、鏡頭晃動、畫面變灰（跟死亡一樣），再顯示 Game Over")]
+    public bool playBaseDestroyedSequence = true;
+    [Tooltip("演出期間的慢動作倍率（1 = 正常速度）")]
+    [Range(0.1f, 1f)] public float baseDestroyedSlowMotion = 0.5f;
+    [Tooltip("爆炸結束後，停在俯視畫面多久才跳出 Game Over（秒，真實時間）")]
+    public float baseDestroyedHoldTime = 3f;
+    [Tooltip("Game Over 面板背景的不透明度（調低才看得到後面的灰色畫面，1 = 原本的不透明底色）")]
+    [Range(0f, 1f)] public float gameOverPanelAlpha = 0.2f;
 
     [Header("You Died UI (玩家血量歸零)")]
     public GameObject youDiedPanel;
@@ -119,18 +132,123 @@ public class GameOverManager : MonoBehaviour
         if (youDiedPanel != null)
             youDiedPanel.SetActive(false);
 
-        StopSpectating();
+        CloseGameplayMenus();
 
+        bool baseDestroyed = baseHealth != null && baseHealth.isDestroyed;
+        if (baseDestroyed && playBaseDestroyedSequence)
+        {
+            StartCoroutine(BaseDestroyedSequence(reason));
+            return;
+        }
+
+        StopSpectating();
+        ShowGameOverPanel(reason, false);
+    }
+
+    // 基地被破壞：爆炸 + 鏡頭晃動 + 畫面變灰（慢動作），播完才跳出 Game Over
+    private IEnumerator BaseDestroyedSequence(string reason)
+    {
+        SetPlayerControl(false);
+
+        // 死亡等待中就沿用自由攝影機（已經是灰色畫面），否則用玩家的攝影機
+        bool spectating = spectatorCamera != null && spectatorCamera.IsActive;
+        Camera cam = spectating ? spectatorCamera.GetComponent<Camera>() : (playerHealth != null ? GetPlayerCamera() : Camera.main);
+        float playerScale = playerHealth != null ? playerHealth.transform.lossyScale.y : 1f;
+
+        BaseDestroyedEffect fx = gameObject.AddComponent<BaseDestroyedEffect>();
+        fx.CopyLookFrom(spectatorCamera);
+        fx.Play(baseHealth.transform, cam, playerScale);
+
+        Time.timeScale = baseDestroyedSlowMotion;
+        yield return new WaitForSecondsRealtime(fx.Duration + Mathf.Max(0f, baseDestroyedHoldTime));
+
+        ShowGameOverPanel(reason, true);
+    }
+
+    private void ShowGameOverPanel(string reason, bool seeThrough)
+    {
         if (gameOverTitleText != null)
             gameOverTitleText.text = reason;
 
         if (gameOverPanel != null)
+        {
             gameOverPanel.SetActive(true);
+
+            // 背景調成半透明，看得到後面灰掉的戰場（跟死亡畫面一樣）
+            Image bg = gameOverPanel.GetComponent<Image>();
+            if (bg != null && seeThrough)
+            {
+                Color c = bg.color;
+                c.a = gameOverPanelAlpha;
+                bg.color = c;
+            }
+        }
 
         // 暫停遊戲並顯示滑鼠游標
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+
+        SetupGamepadButtons();
+        SelectFirstGameOverButton();
+    }
+
+    // 關掉補給商店和砲台建造選單（只關畫面，不恢復時間和操作）
+    private void CloseGameplayMenus()
+    {
+        foreach (WeaponUpgradeManager shop in FindObjectsByType<WeaponUpgradeManager>(FindObjectsSortMode.None))
+            shop.ForceClose();
+        if (TurretBuildUI.Instance != null) TurretBuildUI.Instance.ForceClose();
+    }
+
+    // ---------------- Game Over 畫面的手把操作 ----------------
+
+    private Button[] gameOverButtons = new Button[0];
+
+    // 選取中的按鈕要看得出來（預設的選取色幾乎是白色），手把才知道現在停在哪個按鈕
+    private void SetupGamepadButtons()
+    {
+        if (gameOverPanel == null) return;
+        gameOverButtons = gameOverPanel.GetComponentsInChildren<Button>(false);
+        foreach (Button b in gameOverButtons)
+        {
+            ColorBlock colors = b.colors;
+            colors.selectedColor = new Color(1f, 0.8f, 0.3f, 1f);
+            colors.highlightedColor = new Color(1f, 0.9f, 0.55f, 1f);
+            b.colors = colors;
+
+            Navigation nav = b.navigation;
+            nav.mode = Navigation.Mode.Automatic;
+            b.navigation = nav;
+        }
+    }
+
+    private void SelectFirstGameOverButton()
+    {
+        if (UnityEngine.EventSystems.EventSystem.current == null) return;
+        foreach (Button b in gameOverButtons)
+        {
+            if (b != null && b.IsInteractable() && b.gameObject.activeInHierarchy)
+            {
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(b.gameObject);
+                return;
+            }
+        }
+    }
+
+    void Update()
+    {
+        // Game Over 畫面：滑鼠點到空白處會取消選取，手把一動就重新選第一個按鈕
+        if (!isGameOver || gameOverPanel == null || !gameOverPanel.activeInHierarchy) return;
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es == null || es.currentSelectedGameObject != null) return;
+
+        var pad = UnityEngine.InputSystem.Gamepad.current;
+        bool padUsed = pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f ||
+                                       pad.dpad.ReadValue().sqrMagnitude > 0.25f ||
+                                       pad.buttonSouth.wasPressedThisFrame);
+        if (padUsed) SelectFirstGameOverButton();
     }
 
     public void TriggerPlayerDied()
@@ -292,6 +410,8 @@ public class GameOverManager : MonoBehaviour
     public void RestartGame()
     {
         Time.timeScale = 1f;
+        // 重新開始：跳過教學，直接從第 1 關開始（ZombieDirector 載入後會讀這個旗標）
+        ZombieDirector.RestartFromFirstLevel = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

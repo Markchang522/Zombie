@@ -76,6 +76,8 @@ public class WeaponUpgradeManager : MonoBehaviour
     private float[] baseMaxAmmo;
     private WeaponSwitcher switcher;
     private bool isOpen = false;
+    /// <summary>商店畫面是否開著（關卡提示等 HUD 會看這個決定要不要隱藏）</summary>
+    public bool IsOpen => isOpen;
 
     void Start()
     {
@@ -116,6 +118,14 @@ public class WeaponUpgradeManager : MonoBehaviour
 
     void Update()
     {
+        // 基地被破壞後：商店關掉、提示收起來，不能再開
+        if (GameOverManager.GameIsOver)
+        {
+            ForceClose();
+            if (zonePrompt != null && zonePrompt.gameObject.activeSelf) zonePrompt.gameObject.SetActive(false);
+            return;
+        }
+
         bool togglePressed =
             (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame) ||
             (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame);
@@ -258,6 +268,14 @@ public class WeaponUpgradeManager : MonoBehaviour
         panel.SetActive(true);
         Refresh();
         SelectFirstButton();
+    }
+
+    /// <summary>只關掉商店畫面，不恢復時間、操作和滑鼠（遊戲結束時用，交給 Game Over 畫面處理）</summary>
+    public void ForceClose()
+    {
+        if (!isOpen) return;
+        isOpen = false;
+        if (panel != null) panel.SetActive(false);
     }
 
     public void Close()

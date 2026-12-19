@@ -36,6 +36,8 @@ public class BaseAttackAlert : MonoBehaviour
 
     private BaseHealth baseHealth;
     private TextMeshProUGUI alertText;
+    /// <summary>警告文字（HudVisibility 用來在購買頁面、遊戲結束時隱藏）</summary>
+    public TextMeshProUGUI AlertText => alertText;
     private Image barFill;
     private Color barFillColor;
     private float lastHitTime = -999f;
@@ -59,7 +61,7 @@ public class BaseAttackAlert : MonoBehaviour
 
     void Start()
     {
-        if (baseHealth.healthSlider != null && baseHealth.healthSlider.fillRect != null)
+        if (baseHealth.healthSlider != null && baseHealth.healthSlider.gameObject.activeInHierarchy && baseHealth.healthSlider.fillRect != null)
         {
             barFill = baseHealth.healthSlider.fillRect.GetComponent<Image>();
             if (barFill != null) barFillColor = barFill.color;
@@ -128,7 +130,19 @@ public class BaseAttackAlert : MonoBehaviour
         RectTransform rect = go.GetComponent<RectTransform>();
 
         Slider slider = baseHealth.healthSlider;
-        if (slider != null)
+        TextMeshProUGUI hpText = baseHealth.healthText;
+        bool aboveNumber = hpText != null;
+        if (aboveNumber)
+        {
+            // 有基地血量數字（左下角）：提示放在數字正上方，靠左對齊
+            RectTransform hr = hpText.rectTransform;
+            rect.SetParent(hr.parent, false);
+            rect.anchorMin = hr.anchorMin;
+            rect.anchorMax = hr.anchorMax;
+            rect.pivot = new Vector2(0f, 0f);
+            rect.anchoredPosition = hr.anchoredPosition + new Vector2(0f, HudText.HeightOf(hpText) + offsetBelowBar);
+        }
+        else if (slider != null)
         {
             // 掛在基地血條底下，跟著血條的位置走
             rect.SetParent(slider.transform, false);
@@ -170,7 +184,7 @@ public class BaseAttackAlert : MonoBehaviour
         text.fontSize = fontSize;
         text.fontStyle = FontStyles.Bold;
         text.color = textColor;
-        text.alignment = TextAlignmentOptions.Center;
+        text.alignment = aboveNumber ? TextAlignmentOptions.BottomLeft : TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.raycastTarget = false;
         return text;

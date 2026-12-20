@@ -1693,8 +1693,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3446667053497514a8c100bf5577601b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieHealth
-  maxHealth: 5000
-  currentHealth: 5000
+  maxHealth: 3000
+  currentHealth: 3000
   isDead: 0
   moneyReward: 3000
   animator: {fileID: 8423610143716750835}
@@ -1742,6 +1742,27 @@ MonoBehaviour:
   currentState: 0
   chaseRepathInterval: 0.25
   baseDistanceCheckInterval: 0.25
+--- !u!114 &8462913570264418311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5631754241183206214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc4be3681d751749a705096d4168c8f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MinimapIcon
+  color: {r: 1, g: 0.1, b: 0.55, a: 1}
+  size: 1.5
+  iconHeight: 41
+  iconTexture: {fileID: 0}
+  rotateWithObject: 0
+  minScreenSizeOnFullMap: 20
+  useArrow: 0
+  arrowScreenSize: 28
+  layerName: Minimap
 --- !u!114 &6361699185424063676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1790,6 +1811,11 @@ MonoBehaviour:
   summonRadius: 2.5
   summonPrefabs: []
   summonDelay: 1
+  bossHealth: 12000
+  summonAmount: 12
+  reinforceInterval: 20
+  reinforceCount: 6
+  reinforceMaxAlive: 30
   logStatus: 1
   barColor: {r: 0.75, g: 0.05, b: 0.05, a: 1}
 --- !u!1 &5683577899013556052
@@ -3285,24 +3311,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6502182839619065283, guid: 561a8fafb78b0454c8e4745cdf9d88bb, type: 3}
   m_PrefabInstance: {fileID: 2705600570778814562}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8462913570264418311
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5631754241183206214}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0bc4be3681d751749a705096d4168c8f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MinimapIcon
-  color: {r: 1, g: 0.1, b: 0.55, a: 1}
-  size: 1.5
-  iconHeight: 41
-  iconTexture: {fileID: 0}
-  rotateWithObject: 0
-  minScreenSizeOnFullMap: 20
-  useArrow: 0
-  arrowScreenSize: 28
-  layerName: Minimap

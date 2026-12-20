@@ -2448,12 +2448,13 @@ MonoBehaviour:
   flameConeAngle: 45
   muzzlePoint: {fileID: 2258975218393189330}
   defaultMuzzleHeight: 1.7
-  damagePerSecond: 45
+  damagePerSecond: 30
   damageInterval: 0.2
   logDebug: 0
   flameParticleSystem: {fileID: 8043361135039048901}
   audioSource: {fileID: 6555235173193271489}
   flameSound: {fileID: 0}
+  soundVolume: 0.25
   animator: {fileID: 0}
   animationSpeed: 1
 --- !u!1 &2767241430397852888

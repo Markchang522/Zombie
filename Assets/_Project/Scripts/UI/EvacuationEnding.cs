@@ -27,6 +27,8 @@ public class EvacuationEnding : MonoBehaviour
     [Tooltip("直升機最高飛到幾倍機身長度的高度")]
     public float maxAltitude = 4f;
     public float fadeOutTime = 2.5f;
+    [Tooltip("結局劇情文字播完後，畫面慢慢變暗的秒數")]
+    public float epilogueFadeOutTime = 2f;
     [Tooltip("綠色信號煙")]
     public ParticleSystem signalSmoke;
 
@@ -391,7 +393,18 @@ public class EvacuationEnding : MonoBehaviour
             epilogue.Play();
             yield return FadeImage(1f, 0f, 1f);
             while (!epilogue.IsDone) yield return null;
-            yield return FadeImage(0f, 1f, 1f);
+            // 劇情文字播完：劇情畫面本身慢慢變暗到全黑（黑幕在劇情下面，先鋪好）
+            SetFade(1f);
+            if (epilogue.group != null)
+            {
+                float a0 = epilogue.group.alpha;
+                for (float t = 0f; t < epilogueFadeOutTime; t += Time.unscaledDeltaTime)
+                {
+                    epilogue.group.alpha = Mathf.Lerp(a0, 0f, Mathf.SmoothStep(0f, 1f, t / epilogueFadeOutTime));
+                    yield return null;
+                }
+                epilogue.group.alpha = 0f;
+            }
             epilogue.gameObject.SetActive(false);
             yield return new WaitForSecondsRealtime(0.4f);
         }

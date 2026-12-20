@@ -200,7 +200,7 @@ public class TurretBuildUI : MonoBehaviour
     void Update()
     {
         // 0. 基地被破壞後：選單和提示都關掉，不能再開
-        if (GameOverManager.GameIsOver)
+        if (GameOverManager.GameIsOver || VictoryScreen.IsShowing)
         {
             ForceClose();
             return;

@@ -119,7 +119,7 @@ public class WeaponUpgradeManager : MonoBehaviour
     void Update()
     {
         // 基地被破壞後：商店關掉、提示收起來，不能再開
-        if (GameOverManager.GameIsOver)
+        if (GameOverManager.GameIsOver || VictoryScreen.IsShowing)
         {
             ForceClose();
             if (zonePrompt != null && zonePrompt.gameObject.activeSelf) zonePrompt.gameObject.SetActive(false);

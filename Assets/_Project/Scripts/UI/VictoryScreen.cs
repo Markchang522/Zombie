@@ -51,6 +51,8 @@ public class VictoryScreen : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource sfxSource;
     private bool shown;
+    /// <summary>通關畫面已經出現（商店、砲台選單看到這個就不再開啟，避免關選單時把滑鼠鎖住）</summary>
+    public static bool IsShowing { get; private set; }
     private float startTime = -1f;
     private int kills;
     private int deaths;
@@ -123,6 +125,7 @@ public class VictoryScreen : MonoBehaviour
     {
         if (shown || GameOverManager.GameIsOver) return;
         shown = true;
+        IsShowing = true;
         StartCoroutine(Sequence());
     }
 
@@ -221,11 +224,48 @@ public class VictoryScreen : MonoBehaviour
 
         // 6. 按鈕
         yield return Wait(0.3f);
+        MakeClickable();
+        if (replayButton != null) { replayButton.onClick.RemoveListener(Replay); replayButton.onClick.AddListener(Replay); }
+        if (menuButton != null) { menuButton.onClick.RemoveListener(BackToMenu); menuButton.onClick.AddListener(BackToMenu); }
         buttons.interactable = true;
+        buttons.blocksRaycasts = true;
         yield return FadeGroup(buttons, 0.5f);
-        if (replayButton != null) replayButton.onClick.AddListener(Replay);
-        if (menuButton != null) menuButton.onClick.AddListener(BackToMenu);
         SelectReplay();
+    }
+
+    // 結局演出時產生的黑幕、劇情、提示等畫布可能蓋在通關畫面上面擋住滑鼠，
+    // 按鈕出現時把通關畫面移到最上層，並確認滑鼠和 EventSystem 都可以用
+    private void MakeClickable()
+    {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas != null)
+        {
+            canvas = canvas.rootCanvas;
+            canvas.enabled = true;
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 1000;
+            if (canvas.GetComponent<GraphicRaycaster>() == null) canvas.gameObject.AddComponent<GraphicRaycaster>();
+        }
+        if (group != null)
+        {
+            group.alpha = 1f;
+            group.interactable = true;
+            group.blocksRaycasts = true;
+        }
+
+        if (EventSystem.current == null)
+        {
+            EventSystem es = FindAnyObjectByType<EventSystem>(FindObjectsInactive.Include);
+            if (es != null) { es.gameObject.SetActive(true); es.enabled = true; }
+            else new GameObject("EventSystem", typeof(EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+        }
+        UnlockCursor();
+    }
+
+    private static void UnlockCursor()
+    {
+        if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+        if (!Cursor.visible) Cursor.visible = true;
     }
 
     // 數字從 0 跑到最後的值（時間和文字直接打字效果）
@@ -318,25 +358,84 @@ public class VictoryScreen : MonoBehaviour
         Cursor.visible = true;
     }
 
+    // 手把／鍵盤目前選的按鈕：0 = 再玩一次，1 = 回到主畫面
+    private int choice;
+    private bool stickHeld;
+    private bool leaving;
+
     private void SelectReplay()
     {
-        if (replayButton != null && EventSystem.current != null)
-            EventSystem.current.SetSelectedGameObject(replayButton.gameObject);
+        SetChoice(0);
+    }
+
+    private Button ChoiceButton(int i) { return i == 0 ? replayButton : menuButton; }
+
+    private void SetChoice(int i)
+    {
+        choice = Mathf.Clamp(i, 0, 1);
+        Button b = ChoiceButton(choice);
+        if (b != null && EventSystem.current != null && EventSystem.current.currentSelectedGameObject != b.gameObject)
+            EventSystem.current.SetSelectedGameObject(b.gameObject); // GameAudio 會播選項移動音效
     }
 
     void LateUpdate()
     {
-        // 手把：選取被滑鼠點掉時，一動搖桿就選回按鈕
-        if (!shown || buttons == null || !buttons.interactable || EventSystem.current == null) return;
-        if (EventSystem.current.currentSelectedGameObject != null) return;
+        if (!shown || leaving || buttons == null || !buttons.interactable) return;
+        UnlockCursor(); // 其他腳本（關選單等）可能又把滑鼠鎖起來
+
+        // 滑鼠點到別的按鈕時，跟著更新目前的選項
+        if (EventSystem.current != null)
+        {
+            GameObject sel = EventSystem.current.currentSelectedGameObject;
+            if (menuButton != null && sel == menuButton.gameObject) choice = 1;
+            else if (replayButton != null && sel == replayButton.gameObject) choice = 0;
+        }
+
+        // 手把／鍵盤自己處理左右切換和確認，不依賴 EventSystem 的導覽（結局演出後有時候會失效）
         Gamepad pad = Gamepad.current;
-        if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f || pad.dpad.ReadValue().sqrMagnitude > 0.25f ||
-                            pad.buttonSouth.wasPressedThisFrame))
-            SelectReplay();
+        Keyboard kb = Keyboard.current;
+
+        float x = 0f;
+        if (pad != null) x = pad.leftStick.ReadValue().x + pad.dpad.ReadValue().x;
+        bool left = x < -0.5f, right = x > 0.5f;
+        if (kb != null)
+        {
+            left |= kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame;
+            right |= kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame;
+        }
+        if (left || right)
+        {
+            if (!stickHeld) SetChoice(left ? 0 : 1);
+            stickHeld = Mathf.Abs(x) > 0.5f; // 搖桿要回中才能再切換
+        }
+        else stickHeld = false;
+
+        // 選取被滑鼠點掉時，一動搖桿就選回目前的按鈕
+        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
+            pad != null && pad.leftStick.ReadValue().sqrMagnitude > 0.25f)
+            SetChoice(choice);
+
+        // 高亮目前的選項（稍微放大），手把才看得出選到哪一個
+        for (int i = 0; i < 2; i++)
+        {
+            Button b = ChoiceButton(i);
+            if (b == null) continue;
+            float target = i == choice ? 1.08f : 1f;
+            b.transform.localScale = Vector3.Lerp(b.transform.localScale, Vector3.one * target, Time.unscaledDeltaTime * 12f);
+        }
+
+        bool confirm = (pad != null && (pad.buttonSouth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame)) ||
+                       (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame));
+        if (confirm)
+        {
+            if (choice == 0) Replay();
+            else BackToMenu();
+        }
     }
 
     public void Replay()
     {
+        if (leaving) return; // EventSystem 和上面的手把處理可能同一幀都觸發
         Leave();
         ZombieDirector.RestartFromFirstLevel = true; // 從第 1 關重來，不跑教學
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -344,12 +443,20 @@ public class VictoryScreen : MonoBehaviour
 
     public void BackToMenu()
     {
+        if (leaving) return;
         Leave();
         SceneManager.LoadScene(titleSceneName);
     }
 
+    void OnDestroy()
+    {
+        IsShowing = false; // 重新載入場景時清掉
+    }
+
     private void Leave()
     {
+        leaving = true;
+        IsShowing = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;
     }

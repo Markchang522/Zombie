@@ -352,6 +352,45 @@ public class ZombieDirector : MonoBehaviour
         StartCoroutine(RunAllLevels());
     }
 
+    private bool forcedVictory;
+
+    /// <summary>
+    /// Boss（Mapu）倒下時呼叫：停止所有出怪、場上殭屍全部倒下，直接算全部通關（觸發 onAllLevelsCleared → 結局／通關畫面）。
+    /// </summary>
+    public void ForceVictory()
+    {
+        if (forcedVictory || GameOverManager.GameIsOver) return;
+        forcedVictory = true;
+
+        StopAllCoroutines(); // 關卡流程、每組出怪、橫幅隱藏倒數全部停掉
+        hideBannerCoroutine = null;
+        isShowingStatusCountdown = false;
+        runningGroups = 0;
+        PendingSpawnCount = 0;
+        WavePendingSpawnCount = 0;
+
+        KillAllZombies();
+
+        IsRunning = false;
+        onAllLevelsCleared?.Invoke();
+        ShowMessageThenHide(allLevelsClearedText, "", allClearedShowDuration);
+    }
+
+    /// <summary>場上所有還活著的殭屍直接倒下（不給錢、自爆殭屍不爆炸）</summary>
+    public static int KillAllZombies()
+    {
+        int count = 0;
+        // 先複製一份，Kill 時清單可能會被改動
+        List<ZombieHealth> alive = new List<ZombieHealth>(ZombieHealth.All);
+        foreach (ZombieHealth zh in alive)
+        {
+            if (zh == null || zh.isDead) continue;
+            zh.Kill(false);
+            count++;
+        }
+        return count;
+    }
+
     IEnumerator RunAllLevels()
     {
         IsRunning = true;

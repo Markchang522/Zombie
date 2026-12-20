@@ -135,6 +135,23 @@ public class WeaponSwitcher : MonoBehaviour
         if (upgradeManager != null) upgradeManager.Refresh();
     }
 
+    /// <summary>秘技：所有槍直接變成已擁有（免費），不會換掉手上的槍</summary>
+    [ContextMenu("秘技：解鎖所有槍枝")]
+    public void UnlockAllWeapons()
+    {
+        if (weapons == null) return;
+        foreach (WeaponSlot slot in weapons)
+            if (slot != null) slot.owned = true;
+
+        if (currentIndex < 0)
+        {
+            for (int i = 0; i < weapons.Length; i++)
+                if (weapons[i].gun != null) { currentIndex = i; ShowCurrentGun(); break; }
+        }
+        if (upgradeManager != null) upgradeManager.Refresh();
+        else RefreshButtons();
+    }
+
     public void RefreshButtons()
     {
         int money = MoneyManager.Instance != null ? MoneyManager.Instance.currentMoney : 0;

@@ -105,6 +105,30 @@ public class GearShop : MonoBehaviour
         AfterPurchase();
     }
 
+    /// <summary>秘技：防彈衣、背包直接升到滿級並補滿護甲，所有槍的備用彈夾補滿（免費）</summary>
+    [ContextMenu("秘技：防彈衣、背包、備用彈夾全滿")]
+    public void MaxAllGear()
+    {
+        if (armor != null)
+        {
+            armorLevel = armorMaxLevel;
+            armor.SetMax(armorPerLevel * armorLevel); // 會順便補滿護甲
+        }
+
+        if (guns != null)
+        {
+            int addLevels = Mathf.Max(0, backpackMaxLevel - backpackLevel);
+            backpackLevel = backpackMaxLevel;
+            foreach (ShootingController gun in guns)
+            {
+                if (gun == null) continue;
+                gun.maxMagazines += magazinesPerLevel * addLevels;
+                gun.AddMagazines(gun.maxMagazines); // 補到上限，會更新右下角的 x 數字
+            }
+        }
+        AfterPurchase();
+    }
+
     private void AfterPurchase()
     {
         if (upgradeManager != null) upgradeManager.Refresh(); // 更新商店上方的金錢

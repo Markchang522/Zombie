@@ -91,6 +91,88 @@ public class TurretBuildUI : MonoBehaviour
         }
     }
 
+    [Header("================ 秘技：R3 連按三下全部蓋噴火槍 ================")]
+    [Tooltip("三下要在幾秒內按完")]
+    public float cheatTapWindow = 0.8f;
+    private int cheatTapCount = 0;
+    private float cheatFirstTapTime = -10f;
+
+    private void CheckBuildAllFlameCheat()
+    {
+#if ENABLE_INPUT_SYSTEM
+        Gamepad pad = Gamepad.current;
+        if (pad == null || !pad.rightStickButton.wasPressedThisFrame) return;
+
+        if (Time.unscaledTime - cheatFirstTapTime > cheatTapWindow)
+        {
+            cheatTapCount = 0;
+            cheatFirstTapTime = Time.unscaledTime;
+        }
+        cheatTapCount++;
+        if (cheatTapCount < 3) return;
+
+        cheatTapCount = 0;
+        cheatFirstTapTime = -10f;
+        BuildFlamethrowerOnAllSpots();
+        MaxAllShopUpgrades();
+#endif
+    }
+
+    [ContextMenu("秘技：所有底座蓋噴火槍")]
+    public void BuildFlamethrowerOnAllSpots()
+    {
+        GameObject flamePrefab = null;
+        foreach (TurretBuildOption opt in turretOptions)
+        {
+            if (opt != null && opt.turretPrefab != null &&
+                opt.turretPrefab.GetComponentInChildren<Mythmatic.TurretSystem.FlamethrowerTurret>(true) != null)
+            {
+                flamePrefab = opt.turretPrefab;
+                break;
+            }
+        }
+        if (flamePrefab == null)
+        {
+            Debug.LogWarning("[TurretBuildUI] 砲台選項裡找不到噴火槍，無法使用秘技。", this);
+            return;
+        }
+
+        int built = 0;
+        foreach (TurretBuildSpot spot in FindObjectsByType<TurretBuildSpot>(FindObjectsSortMode.None))
+        {
+            if (spot == null || spot.HasTurret) continue;
+            spot.BuildTurret(flamePrefab);
+            built++;
+        }
+
+        if (built > 0)
+        {
+            if (isMenuOpen) CloseMenu();
+            if (promptText != null) promptText.gameObject.SetActive(false);
+            if (GameAudio.Sounds != null) GameAudio.PlayUI(GameAudio.Sounds.uiOpen);
+        }
+        Debug.Log($"[TurretBuildUI] 秘技：蓋了 {built} 座噴火槍。");
+    }
+
+    [ContextMenu("秘技：商店全部升級滿")]
+    public void MaxAllShopUpgrades()
+    {
+        foreach (WeaponSwitcher switcher in FindObjectsByType<WeaponSwitcher>(FindObjectsSortMode.None))
+            if (switcher != null) switcher.UnlockAllWeapons();
+        foreach (WeaponUpgradeManager shop in FindObjectsByType<WeaponUpgradeManager>(FindObjectsSortMode.None))
+            if (shop != null) shop.MaxAllUpgrades();
+        foreach (GearShop gear in FindObjectsByType<GearShop>(FindObjectsSortMode.None))
+            if (gear != null) gear.MaxAllGear();
+        // 場景沒有裝備區時也照樣把備用彈夾補滿
+        ShootingController[] allGuns = FindObjectsByType<ShootingController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (ShootingController gun in allGuns)
+            if (gun != null) gun.AddMagazines(gun.maxMagazines);
+        // 沒拿在手上的槍也會改到右下角的子彈文字，最後用手上的槍再更新一次
+        foreach (ShootingController gun in allGuns)
+            if (gun != null && gun.gameObject.activeInHierarchy) gun.AddMagazines(0);
+        Debug.Log("[TurretBuildUI] 秘技：所有槍枝解鎖、商店升級全部滿級、防彈衣／背包／備用彈夾全滿。");
+    }
+
     public void SetNearbySpot(TurretBuildSpot spot)
     {
         currentSpot = spot;
@@ -123,6 +205,9 @@ public class TurretBuildUI : MonoBehaviour
             ForceClose();
             return;
         }
+
+        // 秘技：手把右搖桿（R3）連按三下 → 所有空的底座都蓋噴火槍、解鎖所有槍枝、商店升級全部滿級、防彈衣／背包／備用彈夾全滿（免費）
+        CheckBuildAllFlameCheat();
 
         // 1. 靠近未建造的地基時，按下手把 Y（或鍵盤 E / Y）開啟選單
         if (!isMenuOpen)

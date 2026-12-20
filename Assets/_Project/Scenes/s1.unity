@@ -32879,7 +32879,7 @@ MonoBehaviour:
   - type: 0
     displayName: "\u50B7\u5BB3"
     percentPerLevel: 50
-    maxLevel: 5
+    maxLevel: 7
     baseCost: 150
     costIncrease: 100
     button: {fileID: 2054345063}
@@ -32887,7 +32887,7 @@ MonoBehaviour:
   - type: 1
     displayName: "\u5C04\u901F"
     percentPerLevel: 20
-    maxLevel: 5
+    maxLevel: 7
     baseCost: 150
     costIncrease: 100
     button: {fileID: 756489300}
@@ -32895,7 +32895,7 @@ MonoBehaviour:
   - type: 2
     displayName: "\u5F48\u5323\u5BB9\u91CF"
     percentPerLevel: 30
-    maxLevel: 5
+    maxLevel: 7
     baseCost: 150
     costIncrease: 100
     button: {fileID: 1732476248}

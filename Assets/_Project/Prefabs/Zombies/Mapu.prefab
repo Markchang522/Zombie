@@ -1786,8 +1786,8 @@ MonoBehaviour:
   chaseDistance: 4
   baseFocusDistance: 8
   attackDistance: 1.8
-  walkSpeed: 1.1
-  chaseSpeed: 1.1
+  walkSpeed: 0.8
+  chaseSpeed: 0.8
   playerDamage: 35
   baseDamage: 60
   attackHitDelay: 2.035
@@ -1811,7 +1811,7 @@ MonoBehaviour:
   summonRadius: 2.5
   summonPrefabs: []
   summonDelay: 1
-  bossHealth: 12000
+  bossHealth: 8000
   summonAmount: 12
   reinforceInterval: 20
   reinforceCount: 6

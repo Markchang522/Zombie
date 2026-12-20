@@ -26,7 +26,7 @@ public class WeaponUpgradeManager : MonoBehaviour
         [Tooltip("每升一級，增加槍械原本數值的百分之幾（對所有槍都有效）")]
         public float percentPerLevel = 20f;
         [Tooltip("最多可以升幾級")]
-        public int maxLevel = 5;
+        public int maxLevel = 7;
         [Tooltip("第一級的價格")]
         public int baseCost = 150;
         [Tooltip("每升一級，下一級的價格增加多少")]
@@ -305,6 +305,22 @@ public class WeaponUpgradeManager : MonoBehaviour
         Refresh();
     }
 
+    /// <summary>秘技：所有升級直接升到滿級（免費），由 TurretBuildUI 的 R3 連按三下呼叫</summary>
+    [ContextMenu("秘技：全部升級滿")]
+    public void MaxAllUpgrades()
+    {
+        if (options == null || guns == null || guns.Length == 0 || baseDamage == null) return;
+        UpdateCurrentGun();
+
+        foreach (UpgradeOption option in options)
+        {
+            if (option == null || option.IsMaxed) continue;
+            option.level = option.maxLevel;
+            ApplyUpgrade(option);
+        }
+        Refresh();
+    }
+
     private void UpdateCurrentGun()
     {
         if (switcher != null && switcher.CurrentGun != null)
@@ -349,7 +365,7 @@ public class WeaponUpgradeManager : MonoBehaviour
         }
 
         // 讓右下角的子彈數字馬上更新
-        gun.SendMessage("UpdateAmmoUI", SendMessageOptions.DontRequireReceiver);
+        if (gun != null) gun.SendMessage("UpdateAmmoUI", SendMessageOptions.DontRequireReceiver);
     }
 
     private float GetValueAtLevel(int gunIndex, UpgradeOption option, int level)

@@ -90,7 +90,7 @@ public class MapuBoss : MonoBehaviour
 
     [Header("難度（第四關）")]
     [Tooltip("Mapu 的血量（0 = 用 Prefab 上 ZombieHealth 的 Max Health）")]
-    public int bossHealth = 12000;
+    public int bossHealth = 8000;
     [Tooltip("每次怒吼召喚幾隻（0 = 用上面的 Summon Count）")]
     public int summonAmount = 12;
     [Tooltip("戰鬥中每隔幾秒，就有一批小怪從 Mapu 身邊冒出來（0 = 關閉）")]
@@ -305,6 +305,11 @@ public class MapuBoss : MonoBehaviour
             {
                 summonsKilled = true;
                 KillSummons();
+
+                // Mapu 倒下 = 遊戲勝利：場上所有殭屍一起倒下、停止出怪，直接進結局
+                ZombieDirector director = FindFirstObjectByType<ZombieDirector>();
+                if (director != null) director.ForceVictory();
+                else ZombieDirector.KillAllZombies();
             }
 
             // 只啟動一次（以前每幀都開一個新的協程）

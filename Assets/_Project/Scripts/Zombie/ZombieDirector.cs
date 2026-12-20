@@ -106,14 +106,14 @@ public class ZombieDirector : MonoBehaviour
 
         [Tooltip("這關所有組都生完、而且殭屍全滅後，等幾秒進下一關")]
         [Min(0f)] public float restAfterClear = 5f;
+
+        [Tooltip("勾選：這關不顯示波數提示文字（第幾波來襲、倒數、剩餘殭屍）")]
+        public bool hideWaveBanner = false;
     }
 
     [Header("References")]
     [Tooltip("留空會自動尋找場景中的 ZombieSpawnManager")]
     public ZombieSpawnManager spawnManager;
-
-    [Tooltip("（選用）顯示關卡／當波剩餘殭屍的文字")]
-    public TextMeshProUGUI statusText;
 
     [Header("Wave Banner UI（每波開始前的來襲提示與倒數）")]
     [Tooltip("整塊橫幅 UI 物件（含背景與文字），沒倒數時會自動隱藏")]
@@ -136,6 +136,31 @@ public class ZombieDirector : MonoBehaviour
 
     [Tooltip("倒數歸零後，提示文字多停留幾秒再自動隱藏")]
     [Min(0f)] public float waveStartShowDuration = 1.2f;
+
+    [Header("Live Status（戰鬥中常駐在橫幅上，取代舊的 levelstate 文字）")]
+    [Tooltip("戰鬥中橫幅持續顯示目前關卡、波數與剩餘殭屍；關掉則倒數結束後自動隱藏")]
+    public bool showLiveStatusInBanner = true;
+
+    [Tooltip("戰鬥中標題（多波關卡）：{0}=關卡名稱, {1}=第幾波, {2}=總波數。只有一波時只顯示關卡名稱")]
+    public string liveTitleFormat = "{0} - 第 {1}/{2} 波";
+
+    [Tooltip("戰鬥中第二行：{0}=當波剩餘殭屍數")]
+    public string liveRemainingFormat = "剩餘殭屍：{0}";
+
+    [Tooltip("倒數時接在倒數文字後面的殭屍數：{0}=這波殭屍數（留空則不顯示）")]
+    public string waveZombieCountFormat = "殭屍 {0} 隻";
+
+    [Tooltip("關卡通關後休息時的標題：{0}=剛通關的關卡名稱")]
+    public string levelClearedFormat = "{0} 通關！";
+
+    [Tooltip("休息倒數第二行：{0}=下一關名稱, {1}=剩餘秒數, {2}=下一關第一波殭屍數")]
+    public string nextLevelCountdownFormat = "下一關 {0}：倒數 {1} 秒（殭屍 {2} 隻）";
+
+    [Tooltip("全部關卡通關時顯示的文字")]
+    public string allLevelsClearedText = "全部關卡通關！";
+
+    [Tooltip("全部通關文字顯示幾秒後隱藏")]
+    [Min(0f)] public float allClearedShowDuration = 3f;
 
     [Header("Levels（每一關 = 多組依序出場）")]
     public List<Level> levels = new List<Level>();
@@ -338,7 +363,6 @@ public class ZombieDirector : MonoBehaviour
         if (runTutorial && i == 0 && !restarted)
         {
             HideWaveBannerImmediate();
-            SetStatus("Tutorial");
             TutorialManager tutorial = FindFirstObjectByType<TutorialManager>();
             if (tutorial == null) tutorial = gameObject.AddComponent<TutorialManager>();
             yield return tutorial.Run(this);
@@ -347,7 +371,6 @@ public class ZombieDirector : MonoBehaviour
         // 開場倒數期間先標示第一組路線，顯示「第 1 波」的殭屍數與倒數
         List<int> firstUpcoming = MarkUpcoming(FirstGroup(i));
         string firstLevelName = LevelDisplayName(i);
-        int firstLevelWaves = CountLevelWaves(i);
         int firstWaveTotal = FirstWaveTotal(i);
 
         if (startDelay > 0f)
@@ -357,8 +380,7 @@ public class ZombieDirector : MonoBehaviour
             while (countdown > 0f)
             {
                 int sec = Mathf.CeilToInt(countdown);
-                SetStatus($"{WaveHeader(firstLevelName, 1, firstLevelWaves)}   Zombies: {firstWaveTotal}   Starts in {sec}s");
-                ShowWaveCountdown(firstLevelName, 1, sec);
+                ShowWaveCountdown(firstLevelName, 1, sec, firstWaveTotal);
                 countdown -= Time.deltaTime;
                 yield return null;
             }
@@ -368,7 +390,6 @@ public class ZombieDirector : MonoBehaviour
         }
         else
         {
-            SetStatus($"{WaveHeader(firstLevelName, 1, firstLevelWaves)}   Zombies Left: {firstWaveTotal}");
             nextLevelFirstWaveAnnounced = false;
         }
         UnmarkUpcoming(firstUpcoming);
@@ -388,9 +409,8 @@ public class ZombieDirector : MonoBehaviour
             }
         }
 
-        HideWaveBannerImmediate();
         IsRunning = false;
-        SetStatus("All Levels Cleared!");
+        ShowMessageThenHide(allLevelsClearedText, "", allClearedShowDuration);
     }
 
     IEnumerator RunLevel(int index)
@@ -521,7 +541,6 @@ public class ZombieDirector : MonoBehaviour
             int nextIndex = index + 1 < levels.Count ? index + 1 : (loopAfterLastLevel ? 0 : -1);
             List<int> nextUpcoming = nextIndex >= 0 ? MarkUpcoming(FirstGroup(nextIndex)) : null;
             string nextName = nextIndex >= 0 ? LevelDisplayName(nextIndex) : "";
-            int nextWaves = nextIndex >= 0 ? CountLevelWaves(nextIndex) : 0;
             int nextFirstWaveTotal = nextIndex >= 0 ? FirstWaveTotal(nextIndex) : 0;
 
             isShowingStatusCountdown = true;
@@ -529,13 +548,7 @@ public class ZombieDirector : MonoBehaviour
             while (t > 0f)
             {
                 int sec = Mathf.CeilToInt(t);
-                SetStatus(nextIndex >= 0
-                    ? $"{levelName} Cleared!   Next: {WaveHeader(nextName, 1, nextWaves)}   Zombies: {nextFirstWaveTotal}   Starts in {sec}s"
-                    : $"{levelName} Cleared!  Next level in {sec}s");
-
-                if (nextIndex >= 0)
-                    ShowWaveCountdown(nextName, 1, sec);
-
+                ShowRestCountdown(levelName, nextIndex >= 0, nextName, sec, nextFirstWaveTotal);
                 t -= Time.deltaTime;
                 yield return null;
             }
@@ -560,8 +573,7 @@ public class ZombieDirector : MonoBehaviour
         while (t > 0f)
         {
             int sec = Mathf.CeilToInt(t);
-            SetStatus($"{WaveHeader(levelName, waveNum, totalWaves)}   Zombies: {waveZombieCount}   Starts in {sec}s");
-            ShowWaveCountdown(levelName, waveNum, sec);
+            ShowWaveCountdown(levelName, waveNum, sec, waveZombieCount);
             t -= Time.deltaTime;
             yield return null;
         }
@@ -569,99 +581,124 @@ public class ZombieDirector : MonoBehaviour
         ShowWaveStartedThenHide(levelName, waveNum);
     }
 
-    string WaveHeader(string levelName, int waveNum, int totalWaves)
+    bool HasBanner => waveBannerPanel != null || waveTitleText != null || waveCountdownText != null;
+
+    string LiveTitle(string levelName, int waveNum, int totalWaves)
     {
-        return totalWaves > 1 ? $"{levelName} - Wave {waveNum}/{totalWaves}" : levelName;
+        return totalWaves > 1 ? SafeFormat(liveTitleFormat, levelName, waveNum, totalWaves) : levelName;
     }
 
-    void ShowWaveCountdown(string levelName, int waveNum, int secondsLeft)
+    // 每波開始前：標題「第 N 波來襲」＋ 倒數秒數與這波殭屍數
+    void ShowWaveCountdown(string levelName, int waveNum, int secondsLeft, int zombieCount)
     {
-        if (waveBannerPanel == null && waveTitleText == null && waveCountdownText == null) return;
-
-        if (hideBannerCoroutine != null)
-        {
-            StopCoroutine(hideBannerCoroutine);
-            hideBannerCoroutine = null;
-        }
-
+        if (!HasBanner) return;
+        StopHideBannerCoroutine();
         SetWaveBannerVisible(true);
 
-        string title = SafeFormat(waveTitleFormat, levelName, waveNum);
         string cd = SafeFormat(waveCountdownFormat, secondsLeft);
+        string count = SafeFormat(waveZombieCountFormat, zombieCount);
+        if (!string.IsNullOrEmpty(count)) cd = string.IsNullOrEmpty(cd) ? count : $"{cd}   {count}";
 
-        if (waveTitleText != null && waveCountdownText != null)
-        {
-            waveTitleText.text = title;
-            waveCountdownText.text = cd;
-        }
-        else if (waveTitleText != null)
-        {
-            waveTitleText.text = $"{title}\n{cd}";
-        }
-        else if (waveCountdownText != null)
-        {
-            waveCountdownText.text = $"{title}\n{cd}";
-        }
+        SetBannerText(SafeFormat(waveTitleFormat, levelName, waveNum), cd);
     }
 
+    // 關卡通關後的休息倒數：標題「XX 通關！」＋ 下一關倒數
+    void ShowRestCountdown(string clearedLevelName, bool hasNext, string nextName, int secondsLeft, int nextZombieCount)
+    {
+        if (!HasBanner) return;
+        StopHideBannerCoroutine();
+        SetWaveBannerVisible(true);
+
+        string title = SafeFormat(levelClearedFormat, clearedLevelName);
+        string line2 = hasNext ? SafeFormat(nextLevelCountdownFormat, nextName, secondsLeft, nextZombieCount) : "";
+        SetBannerText(title, line2);
+    }
+
+    // 倒數歸零：短暫顯示「殭屍來襲！」，之後切回戰鬥中狀態（或隱藏）
     void ShowWaveStartedThenHide(string levelName, int waveNum)
     {
-        if (waveBannerPanel == null && waveTitleText == null && waveCountdownText == null) return;
-
-        if (hideBannerCoroutine != null)
-        {
-            StopCoroutine(hideBannerCoroutine);
-            hideBannerCoroutine = null;
-        }
+        if (!HasBanner) return;
 
         if (waveStartShowDuration <= 0f || string.IsNullOrEmpty(waveStartText))
         {
-            SetWaveBannerVisible(false);
+            StopHideBannerCoroutine();
+            if (showLiveStatusInBanner) RefreshLiveStatus();
+            else SetWaveBannerVisible(false);
             return;
         }
 
+        ShowMessageThenHide(SafeFormat(waveTitleFormat, levelName, waveNum), waveStartText, waveStartShowDuration);
+    }
+
+    void ShowMessageThenHide(string title, string line2, float duration)
+    {
+        if (!HasBanner) return;
+        StopHideBannerCoroutine();
         SetWaveBannerVisible(true);
-        string title = SafeFormat(waveTitleFormat, levelName, waveNum);
-
-        if (waveTitleText != null && waveCountdownText != null)
-        {
-            waveTitleText.text = title;
-            waveCountdownText.text = waveStartText;
-        }
-        else if (waveTitleText != null)
-        {
-            waveTitleText.text = $"{title}\n{waveStartText}";
-        }
-        else if (waveCountdownText != null)
-        {
-            waveCountdownText.text = $"{title}\n{waveStartText}";
-        }
-
-        hideBannerCoroutine = StartCoroutine(HideBannerAfterDelay(waveStartShowDuration));
+        SetBannerText(title, line2);
+        hideBannerCoroutine = StartCoroutine(HideBannerAfterDelay(duration));
     }
 
     IEnumerator HideBannerAfterDelay(float delay)
     {
         yield return new WaitForSeconds(delay);
-        SetWaveBannerVisible(false);
         hideBannerCoroutine = null;
+
+        // 戰鬥中常駐模式：不隱藏，直接換回關卡狀態
+        if (showLiveStatusInBanner && IsRunning && CurrentLevelIndex >= 0)
+            RefreshLiveStatus();
+        else
+            SetWaveBannerVisible(false);
     }
 
-    void HideWaveBannerImmediate()
+    // 戰鬥中：標題「關卡 - 第 N/M 波」＋「剩餘殭屍：X」
+    void RefreshLiveStatus()
+    {
+        if (!HasBanner || CurrentLevelIndex < 0 || CurrentLevelIndex >= levels.Count) return;
+
+        SetWaveBannerVisible(true);
+        string title = LiveTitle(LevelDisplayName(CurrentLevelIndex), Mathf.Max(1, CurrentWaveNumber), CurrentLevelTotalWaves);
+        SetBannerText(title, SafeFormat(liveRemainingFormat, WaveRemainingCount));
+    }
+
+    void StopHideBannerCoroutine()
     {
         if (hideBannerCoroutine != null)
         {
             StopCoroutine(hideBannerCoroutine);
             hideBannerCoroutine = null;
         }
+    }
+
+    void HideWaveBannerImmediate()
+    {
+        StopHideBannerCoroutine();
         SetWaveBannerVisible(false);
+    }
+
+    void SetBannerText(string title, string line2)
+    {
+        if (waveTitleText != null && waveCountdownText != null)
+        {
+            waveTitleText.text = title;
+            waveCountdownText.text = line2;
+            return;
+        }
+
+        string merged = string.IsNullOrEmpty(line2) ? title : $"{title}\n{line2}";
+        if (waveTitleText != null) waveTitleText.text = merged;
+        else if (waveCountdownText != null) waveCountdownText.text = merged;
     }
 
     void SetWaveBannerVisible(bool visible)
     {
+        // 設定為隱藏提示的關卡（例如 Boss 關），進行中一律不顯示
+        if (visible && IsRunning && CurrentLevelIndex >= 0 && CurrentLevelIndex < levels.Count && levels[CurrentLevelIndex].hideWaveBanner)
+            visible = false;
+
         if (waveBannerPanel != null)
         {
-            waveBannerPanel.SetActive(visible);
+            if (waveBannerPanel.activeSelf != visible) waveBannerPanel.SetActive(visible);
         }
         else
         {
@@ -1061,13 +1098,15 @@ public class ZombieDirector : MonoBehaviour
 
     void Update()
     {
-        if (statusText == null || !IsRunning || CurrentLevelIndex < 0 || isShowingStatusCountdown) return;
+        if (!showLiveStatusInBanner || !IsRunning || CurrentLevelIndex < 0 || isShowingStatusCountdown) return;
+
+        // 「殭屍來襲！」等短暫訊息顯示中，先不要蓋掉
+        if (hideBannerCoroutine != null) return;
 
         // 休息倒數期間由 RunLevel 自己寫文字
         if (runningGroups == 0 && AliveCount == 0 && PendingSpawnCount == 0) return;
 
-        string header = WaveHeader(LevelDisplayName(CurrentLevelIndex), Mathf.Max(1, CurrentWaveNumber), CurrentLevelTotalWaves);
-        SetStatus($"{header}   Zombies Left: {WaveRemainingCount}");
+        RefreshLiveStatus();
     }
 
     int LevelTotal(int index)
@@ -1084,11 +1123,6 @@ public class ZombieDirector : MonoBehaviour
     {
         string name = levels[index].levelName;
         return string.IsNullOrWhiteSpace(name) ? $"Level {index + 1}" : name;
-    }
-
-    void SetStatus(string text)
-    {
-        if (statusText != null) statusText.text = text;
     }
 }
 

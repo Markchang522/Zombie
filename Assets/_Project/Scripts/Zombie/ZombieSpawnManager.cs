@@ -49,6 +49,10 @@ public class ZombieSpawnManager : MonoBehaviour
     public float spawnInterval = 5f;
     public int maxActiveZombies = 12;
 
+    [Header("Markers（路線點、生成點的方塊）")]
+    [Tooltip("勾選：遊戲執行時把生成點和路線點的方塊隱藏（編輯器的 Scene 裡照樣看得到，方便調路線）")]
+    public bool hideMarkersInGame = true;
+
     private int nextRouteIndex = 0;
 
     /// <summary>自動生成迴圈是否在跑（被 ZombieDirector 接管時為 false）</summary>
@@ -73,6 +77,31 @@ public class ZombieSpawnManager : MonoBehaviour
             if (zh == null || zh.isDead) { trackedZombies.RemoveAt(i); continue; }
             result.Add(trackedZombies[i].routeIndex);
         }
+    }
+
+    void Awake()
+    {
+        if (hideMarkersInGame) HideRouteMarkers();
+    }
+
+    // 只關掉點本身的 Renderer，物件和位置都保留，殭屍照樣走這些點
+    void HideRouteMarkers()
+    {
+        if (spawnRoutes == null) return;
+        foreach (SpawnRoute route in spawnRoutes)
+        {
+            if (route == null) continue;
+            HideMarker(route.spawnPoint);
+            if (route.waypoints == null) continue;
+            foreach (Transform wp in route.waypoints) HideMarker(wp);
+        }
+    }
+
+    static void HideMarker(Transform t)
+    {
+        if (t == null) return;
+        Renderer r = t.GetComponent<Renderer>();
+        if (r != null) r.enabled = false;
     }
 
     void Start()

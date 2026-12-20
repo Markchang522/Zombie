@@ -153,7 +153,7 @@ MonoBehaviour:
   zombieDamage: 60
   noRewardWhenSelfExplode: 1
   explosionEffectPrefab: {fileID: 0}
-  explosionSound: {fileID: 8300000, guid: 730734f5d3a9b644a996eb2066e015cc, type: 3}
+  explosionSound: {fileID: 8300000, guid: 5e5f322cd748d954498b518edadd4fab, type: 3}
   explosionVolume: 1
   audioSource: {fileID: 1133310521103353797}
   fuseSound: {fileID: 0}

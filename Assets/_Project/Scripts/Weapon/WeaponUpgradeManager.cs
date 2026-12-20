@@ -21,7 +21,7 @@ public class WeaponUpgradeManager : MonoBehaviour
     public class UpgradeOption
     {
         public UpgradeType type;
-        [Tooltip("面板上顯示的名稱（目前的字型不支援中文，請用英文）")]
+        [Tooltip("面板上顯示的名稱")]
         public string displayName;
         [Tooltip("每升一級，增加槍械原本數值的百分之幾（對所有槍都有效）")]
         public float percentPerLevel = 20f;
@@ -169,7 +169,7 @@ public class WeaponUpgradeManager : MonoBehaviour
         UpdateCurrentGun();
         bool noMagazines = gun != null && gun.SpareMagazines <= 0;
         bool outOfAmmo = noMagazines && gun.CurrentAmmo <= 0 && !gun.IsReloading;
-        string where = SupplyZone.AnyZoneExists ? "at the SUPPLY ZONE" : "in the shop";
+        string where = SupplyZone.AnyZoneExists ? "請到補給區購買" : "請到商店購買";
 
         if (!canShow)
         {
@@ -177,21 +177,21 @@ public class WeaponUpgradeManager : MonoBehaviour
         }
         else if (SupplyZone.AnyZoneExists && SupplyZone.IsPlayerInside)
         {
-            message = "SUPPLY ZONE    [Tab / Select]  Open Shop";
-            if (noMagazines) message += "\n<color=#FF5050>NO SPARE MAGAZINES</color>";
+            message = "補給區    [Tab / Select]  打開商店";
+            if (noMagazines) message += "\n<color=#FF5050>沒有備用彈匣</color>";
         }
         else if (Time.unscaledTime < outsideMessageUntil)
         {
-            message = "Go to the SUPPLY ZONE to open the shop";
+            message = "請到補給區打開商店";
         }
         else if (outOfAmmo)
         {
-            message = "OUT OF AMMO    Buy magazines " + where;
+            message = "子彈用完了    " + where + "彈匣";
             color = WarningColor;
         }
         else if (noMagazines)
         {
-            message = "NO SPARE MAGAZINES    Buy more " + where;
+            message = "沒有備用彈匣    " + where;
             color = WarningColor;
         }
 
@@ -380,8 +380,8 @@ public class WeaponUpgradeManager : MonoBehaviour
             if (magazineLabel != null)
             {
                 magazineLabel.text = gun.IsMagazineFull
-                    ? $"Spare Mag  x{gun.SpareMagazines}/{gun.maxMagazines}    FULL"
-                    : $"Spare Mag  x{gun.SpareMagazines}/{gun.maxMagazines}    +1  ${gun.magazinePrice}";
+                    ? $"備用彈匣  x{gun.SpareMagazines}/{gun.maxMagazines}    已滿"
+                    : $"備用彈匣  x{gun.SpareMagazines}/{gun.maxMagazines}    +1  ${gun.magazinePrice}";
             }
             if (magazineButton != null)
             {
@@ -404,7 +404,7 @@ public class WeaponUpgradeManager : MonoBehaviour
             if (option.label != null)
             {
                 option.label.text = option.IsMaxed
-                    ? $"{option.displayName}  Lv.{option.level}    {current:0.#}    MAX"
+                    ? $"{option.displayName}  Lv.{option.level}    {current:0.#}    已滿級"
                     : $"{option.displayName}  Lv.{option.level}    {current:0.#} > {next:0.#}    ${option.CurrentCost}";
             }
 

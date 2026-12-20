@@ -17,6 +17,31 @@
 
 > 下一篇開發日誌放這↓
 
+## - 2026-12-20(by 張晨煥)
+### Added
+- 一鍵輸出 Windows exe：選單 Build > Windows EXE，輸出到 `Builds/Windows/Zombie.exe`，使用 Build Settings 勾選的場景（`WindowsExeBuilder.cs`）(完成)
+- `ZombieDirector` 每關新增「隱藏波數提示」選項（`hideWaveBanner`），勾選的關卡不顯示第幾波來襲、倒數與剩餘殭屍 (完成)
+- `ZombieSpawnManager` 新增 `hideMarkersInGame`（預設勾選）：遊戲執行時隱藏生成點與路線點的方塊，編輯器 Scene 裡照樣看得到 (完成)
+- 補血區自動在小地圖產生綠色圖示（`HealZone`）(完成)
+
+### Changed
+- 音效包接入 `GameSounds.asset`：關卡流程、UI／商店、玩家、基地、殭屍（呻吟／攻擊／受傷／死亡／丟石頭／自爆）、砲台（建造／機槍／火焰／榴彈）共 31 個欄位；取代原本用 M82 槍聲、舊機槍 mp3、AmmoOut 暫代的音效 (完成)
+- 自爆殭屍（`zombie3.prefab`）爆炸聲改為 `SFX_Zombie_Bomber_Explode` (完成)
+- 砲台價錢：重機槍 150→250、火焰噴射 250→400、迫擊 400→500（場景與 `TurretBuildUIGenerator` 同步）(完成)
+- Boss 關（BOSS - MAPU）關閉波數提示文字 (完成)
+- 遊戲內 UI 文字中文化：砲台建造提示、商店（防彈衣、背包、備用彈匣、裝備中／已擁有／已滿級）、補給區與彈藥提示；TMP 預設字型加入 Noto Sans TC 備援字型 (完成)
+- `HudVisibility` 改為管理波數橫幅（`waveBannerPanel`）(完成)
+- `ReleaseLogDisabler` 改為只在手機關閉 log，電腦版保留 Player.log 方便查錯 (完成)
+
+### Fixed
+- 修復輸出 exe 後有聲音沒畫面（黑畫面）的問題 (完成)
+- 生成點與路線點在遊戲中會被看到的問題（12-19 Note 待辦）(完成)
+
+### Note
+- 第 3 關通關後的休息倒數（含「下一關 BOSS」）與全破訊息仍會顯示，若也要隱藏再另外處理
+- 包內 `BGM_Main_Apocalypse_Loop`、`BGM_Boss_Battle_Loop` 與 `SFX_Turret_04_Cannon_Fire`（目前沒有加農砲台）尚未使用
+- 改到場景 `s1.unity` 時，Unity 開著的話要選 Reload，不要存檔覆蓋
+
 ## - 2026-12-20(by 張博鈞)
 ### Added
 - 新增並整理 34 個結構化命名的遊戲音效與 BGM 素材，涵蓋殭屍、砲塔、玩家、UI 與關卡流程 (完成)

@@ -63,21 +63,21 @@ public static class TurretBuildUIGenerator
         {
             turretName = "Heavy Machine Gun",
             description = "Rapid Single-Target",
-            cost = 150,
+            cost = 250,
             turretPrefab = FindPrefab("Turret_HeavyMachine01_Prefab")
         });
         buildUI.turretOptions.Add(new TurretBuildOption
         {
             turretName = "Flamethrower Turret",
             description = "Close Range AoE Burn",
-            cost = 250,
+            cost = 400,
             turretPrefab = FindPrefab("Turret_Flamethrower01_Prefab")
         });
         buildUI.turretOptions.Add(new TurretBuildOption
         {
             turretName = "Mortar Turret",
             description = "Long Range Explosive",
-            cost = 400,
+            cost = 500,
             turretPrefab = FindPrefab("Turret_Mortar01_Prefab")
         });
 

@@ -10,8 +10,8 @@ using UnityEngine.InputSystem;
 [System.Serializable]
 public class TurretBuildOption
 {
-    public string turretName = "Heavy Machine Gun";
-    public string description = "Rapid Single-Target";
+    public string turretName = "重機槍砲台";
+    public string description = "快速單體射擊";
     public int cost = 200;
     public GameObject turretPrefab;
 }
@@ -100,7 +100,7 @@ public class TurretBuildUI : MonoBehaviour
             promptText.gameObject.SetActive(show);
             if (show)
             {
-                promptText.text = "Press Y to build turret";
+                promptText.text = "按 Y 建造砲台";
             }
         }
     }
@@ -204,7 +204,7 @@ public class TurretBuildUI : MonoBehaviour
         if (currentSpot != null && !currentSpot.HasTurret && promptText != null)
         {
             promptText.gameObject.SetActive(true);
-            promptText.text = "Press Y to build turret";
+            promptText.text = "按 Y 建造砲台";
         }
     }
 

@@ -17,11 +17,42 @@ MonoBehaviour:
   musicVolume: 0.8
   minDistance: 20
   maxDistance: 400
-  emptyAmmo: {fileID: 8300000, guid: 57a05b6795ee9b64385de6313b91e958, type: 3}
-  baseAlertCooldown: 6
-  baseChainExplosion: {fileID: 8300000, guid: 730734f5d3a9b644a996eb2066e015cc, type: 3}
-  baseExplosion: {fileID: 8300000, guid: 730734f5d3a9b644a996eb2066e015cc, type: 3}
-  groanInterval: {x: 6, y: 15}
-  turretMachineGun: {fileID: 8300000, guid: ddf3c7b65687add4695537329aa7a0b8, type: 3}
-  mortarExplosion: {fileID: 8300000, guid: 730734f5d3a9b644a996eb2066e015cc, type: 3}
+  musicNormal: {fileID: 0}
   musicBoss: {fileID: 8300000, guid: fff7e0c75ec745929977116a580e5686, type: 3}
+  levelStart: {fileID: 8300000, guid: 85c2d0ac8a55b9441a2254bc8d0fc5ec, type: 3}
+  levelClear: {fileID: 8300000, guid: 6f53416338a22d342a7a5987d0f5fee5, type: 3}
+  victory: {fileID: 8300000, guid: 6ede445601805eb4ca9a617c568eb3d6, type: 3}
+  gameOver: {fileID: 8300000, guid: 2904810fc9d930249bdd27cc7a26f49f, type: 3}
+  tutorialStep: {fileID: 8300000, guid: c9cc5a4523b381b458219489ab388bbf, type: 3}
+  uiMove: {fileID: 8300000, guid: 816a5983908a74446bc7d59b6cc929f9, type: 3}
+  uiOpen: {fileID: 8300000, guid: 3e05e65443c9b174bb624257e28efa21, type: 3}
+  uiClose: {fileID: 8300000, guid: d3f34c406361fcd419e2a34377a6dd7b, type: 3}
+  uiBuy: {fileID: 8300000, guid: fbc5df6f91ced9b4ca60aea7e7b1c96d, type: 3}
+  uiDenied: {fileID: 8300000, guid: 9e2169f01d7d4734f8c6c71f7856ff3c, type: 3}
+  coin: {fileID: 8300000, guid: 9b64ce3a08b1cfa47ba592c60b685e79, type: 3}
+  playerHurt: {fileID: 8300000, guid: 8c3916b499f65c541954a2f80ec15f8d, type: 3}
+  playerDeath: {fileID: 8300000, guid: 4126d24e27ca4be4c9a899b6681ded1c, type: 3}
+  emptyAmmo: {fileID: 8300000, guid: 38ccc52598172f94ba91d89d24c3cfb6, type: 3}
+  baseAlert: {fileID: 8300000, guid: dc1f98ded4f0e204194da1eeb15db09b, type: 3}
+  baseAlertCooldown: 6
+  baseChainExplosion: {fileID: 8300000, guid: 2ba75af77720718498c56f39ca44f2a4, type: 3}
+  baseExplosion: {fileID: 8300000, guid: b20d6dd381ddda046a341614d18de831, type: 3}
+  zombieGroans:
+  - {fileID: 8300000, guid: 84cf138811ad22c48ab71d7ab888b73e, type: 3}
+  - {fileID: 8300000, guid: 3cb2acb6c9f151e498e3149aac1195fb, type: 3}
+  groanInterval: {x: 6, y: 15}
+  zombieAttack:
+  - {fileID: 8300000, guid: dabd43a6af1a3f544a34eb6613565727, type: 3}
+  zombieHurt:
+  - {fileID: 8300000, guid: b10c50b3fa3bcbd4b8b477795698ade2, type: 3}
+  zombieDeath:
+  - {fileID: 8300000, guid: c42d4b1c2ca0b5a439cf4b53da36b27c, type: 3}
+  rockThrow: {fileID: 8300000, guid: d1d8f749e3187ef4a8617b1dde30e106, type: 3}
+  rockImpact: {fileID: 8300000, guid: 374041938ca2e254091160ff41a90729, type: 3}
+  exploderFuse: {fileID: 8300000, guid: 5dc8745dd2ff839469485753f849dd95, type: 3}
+  exploderBeep: {fileID: 8300000, guid: 7b85f5b75817bd0448308998a19e1c08, type: 3}
+  turretBuild: {fileID: 8300000, guid: ed6babeae3f39a94696a29b974975d81, type: 3}
+  turretMachineGun: {fileID: 8300000, guid: 464ded8521a10994aa1d7df4300a32e3, type: 3}
+  turretFlame: {fileID: 8300000, guid: c72acbeacecaf0241b92813b9d272d3b, type: 3}
+  turretMortarFire: {fileID: 8300000, guid: 2d092e2cce2d9ab42aaf61cd2777d534, type: 3}
+  mortarExplosion: {fileID: 8300000, guid: 2ba75af77720718498c56f39ca44f2a4, type: 3}

@@ -120,17 +120,17 @@ public class GearShop : MonoBehaviour
             if (armorLevel < armorMaxLevel)
             {
                 int cost = Cost(armorCosts, armorLevel);
-                armorLabel.text = $"Body Armor  Lv.{armorLevel}    {armor.maxArmor} > {armorPerLevel * (armorLevel + 1)}    ${cost}";
+                armorLabel.text = $"防彈衣  Lv.{armorLevel}    {armor.maxArmor} > {armorPerLevel * (armorLevel + 1)}    ${cost}";
                 if (armorButton != null) armorButton.interactable = money >= cost;
             }
             else if (!armor.IsFull)
             {
-                armorLabel.text = $"Repair Armor    {armor.currentArmor}/{armor.maxArmor}    ${RepairCost}";
+                armorLabel.text = $"修補防彈衣    {armor.currentArmor}/{armor.maxArmor}    ${RepairCost}";
                 if (armorButton != null) armorButton.interactable = money >= RepairCost;
             }
             else
             {
-                armorLabel.text = $"Body Armor  Lv.{armorLevel}    {armor.maxArmor}    MAX";
+                armorLabel.text = $"防彈衣  Lv.{armorLevel}    {armor.maxArmor}    已滿級";
                 if (armorButton != null) armorButton.interactable = false;
             }
         }
@@ -141,12 +141,12 @@ public class GearShop : MonoBehaviour
             if (backpackLevel < backpackMaxLevel)
             {
                 int cost = Cost(backpackCosts, backpackLevel);
-                backpackLabel.text = $"Backpack  Lv.{backpackLevel}    Mags {capacity} > {capacity + magazinesPerLevel}    ${cost}";
+                backpackLabel.text = $"背包  Lv.{backpackLevel}    彈匣上限 {capacity} > {capacity + magazinesPerLevel}    ${cost}";
                 if (backpackButton != null) backpackButton.interactable = money >= cost;
             }
             else
             {
-                backpackLabel.text = $"Backpack  Lv.{backpackLevel}    Mags {capacity}    MAX";
+                backpackLabel.text = $"背包  Lv.{backpackLevel}    彈匣上限 {capacity}    已滿級";
                 if (backpackButton != null) backpackButton.interactable = false;
             }
         }

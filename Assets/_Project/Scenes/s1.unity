@@ -184,7 +184,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BUILD TURRET
+  m_text: "\u5EFA\u9020\u7832\u53F0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -10041,7 +10041,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &261688419
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10316,7 +10316,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Damage
+  m_text: "\u50B7\u5BB3"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11718,7 +11718,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WEAPON UPGRADE
+  m_text: "\u6B66\u5668\u5347\u7D1A"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12799,7 +12799,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Close (B)
+  m_text: "\u95DC\u9589 (B)"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13604,7 +13604,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Magazine
+  m_text: "\u5F48\u5323\u5BB9\u91CF"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14092,7 +14092,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: WEAPONS  (LB / RB)
+  m_text: "\u6B66\u5668  (LB / RB)"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 0}
   m_sharedMaterial: {fileID: 0}
@@ -14321,7 +14321,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Spare Mag
+  m_text: "\u5099\u7528\u5F48\u5323"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 0}
   m_sharedMaterial: {fileID: 0}
@@ -15640,7 +15640,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Press Y to build turret
+  m_text: "\u6309 Y \u5EFA\u9020\u7832\u53F0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19514,7 +19514,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDirector
   spawnManager: {fileID: 1099735414}
-  statusText: {fileID: 261688421}
   waveBannerPanel: {fileID: 917790607}
   waveTitleText: {fileID: 537884525}
   waveCountdownText: {fileID: 2040993650}
@@ -19890,6 +19889,7 @@ MonoBehaviour:
     waitForClearBetweenRepeats: 0
     restAfterClear: 15
   - levelName: BOSS - MAPU
+    hideWaveBanner: 1
     groups:
     - note: 'Final Boss: Mapu'
       countAsWave: 1
@@ -20840,7 +20840,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Fire Rate
+  m_text: "\u5C04\u901F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24198,7 +24198,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Long Range Explosive
+  m_text: "\u9060\u8DDD\u96E2\u7206\u70B8\u653B\u64CA"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24335,7 +24335,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Flamethrower Turret
+  m_text: "\u706B\u7130\u5674\u5C04\u7832\u53F0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24760,7 +24760,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Backpack
+  m_text: "\u80CC\u5305"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 0}
   m_sharedMaterial: {fileID: 0}
@@ -25104,7 +25104,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Mortar Turret
+  m_text: "\u8FEB\u64CA\u7832\u53F0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -25679,17 +25679,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretBuildUI
   turretOptions:
-  - turretName: Heavy Machine Gun
-    description: Rapid Single-Target
-    cost: 150
-    turretPrefab: {fileID: 3226583421603586234, guid: 027d3d2e3059a8a4497ef9f01a9ac5cc, type: 3}
-  - turretName: Flamethrower Turret
-    description: Close Range AoE Burn
+  - turretName: "\u91CD\u6A5F\u69CD\u7832\u53F0"
+    description: "\u5FEB\u901F\u55AE\u9AD4\u5C04\u64CA"
     cost: 250
-    turretPrefab: {fileID: 1218790906831101921, guid: f6884b100e3eaf142a76a954eb04f84a, type: 3}
-  - turretName: Mortar Turret
-    description: Long Range Explosive
+    turretPrefab: {fileID: 3226583421603586234, guid: 027d3d2e3059a8a4497ef9f01a9ac5cc, type: 3}
+  - turretName: "\u706B\u7130\u5674\u5C04\u7832\u53F0"
+    description: "\u8FD1\u8DDD\u96E2\u7BC4\u570D\u71C3\u71D2"
     cost: 400
+    turretPrefab: {fileID: 1218790906831101921, guid: f6884b100e3eaf142a76a954eb04f84a, type: 3}
+  - turretName: "\u8FEB\u64CA\u7832\u53F0"
+    description: "\u9060\u8DDD\u96E2\u7206\u70B8\u653B\u64CA"
+    cost: 500
     turretPrefab: {fileID: 1841594388884868836, guid: 7935a9f6afec2064991af2dd6c068fde, type: 3}
   buildPanel: {fileID: 1479942330}
   titleText: {fileID: 1615214}
@@ -26828,7 +26828,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Body Armor
+  m_text: "\u9632\u5F48\u8863"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 0}
   m_sharedMaterial: {fileID: 0}
@@ -28250,7 +28250,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Close (B)
+  m_text: "\u95DC\u9589 (B)"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -32877,7 +32877,7 @@ MonoBehaviour:
   closeButton: {fileID: 231533212}
   options:
   - type: 0
-    displayName: Damage
+    displayName: "\u50B7\u5BB3"
     percentPerLevel: 50
     maxLevel: 5
     baseCost: 150
@@ -32885,7 +32885,7 @@ MonoBehaviour:
     button: {fileID: 2054345063}
     label: {fileID: 268460500}
   - type: 1
-    displayName: Fire Rate
+    displayName: "\u5C04\u901F"
     percentPerLevel: 20
     maxLevel: 5
     baseCost: 150
@@ -32893,7 +32893,7 @@ MonoBehaviour:
     button: {fileID: 756489300}
     label: {fileID: 854112468}
   - type: 2
-    displayName: Magazine
+    displayName: "\u5F48\u5323\u5BB9\u91CF"
     percentPerLevel: 30
     maxLevel: 5
     baseCost: 150
@@ -33662,7 +33662,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: GEAR
+  m_text: "\u88DD\u5099"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 0}
   m_sharedMaterial: {fileID: 0}
@@ -36204,7 +36204,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Close Range AoE Burn
+  m_text: "\u8FD1\u8DDD\u96E2\u7BC4\u570D\u71C3\u71D2"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -36416,7 +36416,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Heavy Machine Gun
+  m_text: "\u91CD\u6A5F\u69CD\u7832\u53F0"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -37480,7 +37480,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Rapid Single-Target
+  m_text: "\u5FEB\u901F\u55AE\u9AD4\u5C04\u64CA"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

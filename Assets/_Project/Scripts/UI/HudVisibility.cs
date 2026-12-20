@@ -137,7 +137,7 @@ public class HudVisibility : MonoBehaviour
             Add(MinimapCamera.Instance.minimapImage.gameObject, aim);
 
         foreach (ZombieDirector d in FindObjectsByType<ZombieDirector>(FindObjectsSortMode.None))
-            if (d.statusText != null) Add(d.statusText.gameObject, levelInfo);
+            if (d.waveBannerPanel != null) Add(d.waveBannerPanel, levelInfo);
 
         if (player != null && player.healthText != null) Add(player.healthText.gameObject, health);
         TextMeshProUGUI ammo = HudText.FindAmmoText();

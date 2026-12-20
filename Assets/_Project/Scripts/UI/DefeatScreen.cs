@@ -132,6 +132,8 @@ public class DefeatScreen : MonoBehaviour
     private IEnumerator Sequence()
     {
         Time.timeScale = 0f;
+        // 遊戲裡的聲音（砲台循環噴火聲、殭屍、槍聲…）全部暫停；失敗音樂、劇情音樂有 ignoreListenerPause 照常播放
+        AudioListener.pause = true;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 

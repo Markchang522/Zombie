@@ -331,6 +331,8 @@ public class ZombieDirector : MonoBehaviour
 
         if (spawnManager != null) spawnManager.autoSpawn = false;
 
+        FitBannerText(waveTitleText);
+        FitBannerText(waveCountdownText);
         HideWaveBannerImmediate();
     }
 
@@ -674,6 +676,17 @@ public class ZombieDirector : MonoBehaviour
     {
         StopHideBannerCoroutine();
         SetWaveBannerVisible(false);
+    }
+
+    // 橫幅文字太長（例如「下一關 BOSS - MAPU：倒數 10 秒（殭屍 1 隻）」）時不換行、自動縮小字體，不會超出橫幅
+    static void FitBannerText(TextMeshProUGUI t)
+    {
+        if (t == null) return;
+        float size = t.fontSize;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
+        t.enableAutoSizing = true;
+        t.fontSizeMax = size;
+        t.fontSizeMin = Mathf.Min(18f, size);
     }
 
     void SetBannerText(string title, string line2)

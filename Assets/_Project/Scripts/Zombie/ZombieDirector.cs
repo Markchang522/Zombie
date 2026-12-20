@@ -2,7 +2,24 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Events;
+
+// 給殭屍身上的腳本（如 ZombieHealth、攻擊腳本、移動腳本）實作的介面
+public interface IZombieScalable
+{
+    void ApplyLevelScaling(ZombieStatMultiplier multiplier);
+}
+
+// 每一關計算出來的數值倍率封包
+[System.Serializable]
+public struct ZombieStatMultiplier
+{
+    public int levelNumber;        // 第幾關（從 1 開始）
+    public float healthMultiplier; // 血量倍率
+    public float damageMultiplier; // 攻擊力倍率
+    public float speedMultiplier;  // 移動速度倍率
+}
 
 // 導演腳本：決定每一關要生成哪些殭屍、一組幾隻、走哪條路線、什麼時候出場。
 // 路線沿用 ZombieSpawnManager 的 Spawn Routes（用 Route Name 對應）。
@@ -23,6 +40,12 @@ public class ZombieDirector : MonoBehaviour
         Shuffle     // 全部打散隨機順序
     }
 
+    public enum ScalingMode
+    {
+        Linear,     // 線性成長：1 + (關卡數 - 1) * 增幅（較好控難度）
+        Compound    // 複利成長：(1 + 增幅) ^ (關卡數 - 1)（後期指數上升）
+    }
+
     [System.Serializable]
     public class ZombieEntry
     {
@@ -37,6 +60,9 @@ public class ZombieDirector : MonoBehaviour
     {
         [Tooltip("只是給自己看的備註，例如「左側混合隊」")]
         public string note = "Group";
+
+        [Tooltip("勾選：算作正式的一波，出場前會顯示「第幾波來襲」與倒數 UI（Boss 關的額外小怪組請取消勾選，數量會自動併入同一波）")]
+        public bool countAsWave = true;
 
         [Tooltip("這組包含的殭屍種類與數量（可以放多種）")]
         public List<ZombieEntry> zombies = new List<ZombieEntry> { new ZombieEntry() };
@@ -86,8 +112,30 @@ public class ZombieDirector : MonoBehaviour
     [Tooltip("留空會自動尋找場景中的 ZombieSpawnManager")]
     public ZombieSpawnManager spawnManager;
 
-    [Tooltip("（選用）顯示關卡／剩餘殭屍的文字")]
+    [Tooltip("（選用）顯示關卡／當波剩餘殭屍的文字")]
     public TextMeshProUGUI statusText;
+
+    [Header("Wave Banner UI（每波開始前的來襲提示與倒數）")]
+    [Tooltip("整塊橫幅 UI 物件（含背景與文字），沒倒數時會自動隱藏")]
+    public GameObject waveBannerPanel;
+
+    [Tooltip("顯示「第幾波來襲」的 TMP 文字")]
+    public TextMeshProUGUI waveTitleText;
+
+    [Tooltip("顯示「倒數秒數」的 TMP 文字（留空則自動合併顯示在 Wave Title Text 下方）")]
+    public TextMeshProUGUI waveCountdownText;
+
+    [Tooltip("標題格式：{0}=關卡名稱, {1}=第幾波（若無中文字體請改英文如 {0} - WAVE {1} INCOMING!）")]
+    public string waveTitleFormat = "{0} - 第 {1} 波來襲！";
+
+    [Tooltip("倒數格式：{0}=剩餘秒數（若無中文字體可改 Starts in {0}s）")]
+    public string waveCountdownFormat = "倒數 {0} 秒";
+
+    [Tooltip("倒數歸零時短暫顯示的文字（留空則直接隱藏）")]
+    public string waveStartText = "殭屍來襲！";
+
+    [Tooltip("倒數歸零後，提示文字多停留幾秒再自動隱藏")]
+    [Min(0f)] public float waveStartShowDuration = 1.2f;
 
     [Header("Levels（每一關 = 多組依序出場）")]
     public List<Level> levels = new List<Level>();
@@ -110,6 +158,31 @@ public class ZombieDirector : MonoBehaviour
     public bool loopAfterLastLevel = false;
     public float loopCountMultiplier = 1.5f;
 
+    [Header("Level Scaling（每通過一關強化殭屍數值）")]
+    [Tooltip("是否啟用隨關卡提升殭屍血量、攻擊力、速度")]
+    public bool enableLevelScaling = true;
+
+    [Tooltip("成長計算方式：Linear = 線性累加，Compound = 複利累乘")]
+    public ScalingMode scalingMode = ScalingMode.Linear;
+
+    [Tooltip("每過一關血量增加比例（例如 0.25 = 每關 +25%）")]
+    [Min(0f)] public float healthIncreasePerLevel = 0.25f;
+
+    [Tooltip("每過一關攻擊力增加比例（例如 0.15 = 每關 +15%）")]
+    [Min(0f)] public float damageIncreasePerLevel = 0.15f;
+
+    [Tooltip("每過一關移動速度增加比例（例如 0.08 = 每關 +8%）")]
+    [Min(0f)] public float speedIncreasePerLevel = 0.08f;
+
+    [Tooltip("速度倍率上限，避免後期殭屍跑太快導致穿模（0 = 不限制）")]
+    [Min(0f)] public float maxSpeedMultiplier = 1.8f;
+
+    [Tooltip("勾選：自動將速度倍率乘到殭屍的 NavMeshAgent.speed（若移動腳本有自己實作 IZombieScalable 處理速度，請取消勾選避免重複相乘）")]
+    public bool autoScaleNavMeshSpeed = false;
+
+    [Tooltip("勾選：Boss 召喚等透過 RegisterExtraZombie 加入的殭屍也一起套用強化")]
+    public bool scaleExtraZombies = true;
+
     [Header("Performance")]
     [Tooltip("場上活著的殭屍達到這個數量時暫停生成，降到以下再繼續（手機建議 10~15，0 = 不限制）")]
     public int maxAliveAtOnce = 15;
@@ -121,9 +194,14 @@ public class ZombieDirector : MonoBehaviour
 
     // ---- 執行中狀態（給 UI 或其他腳本讀）----
     public int CurrentLevelIndex { get; private set; } = -1;
+    public int CurrentWaveNumber { get; private set; } = 0;
+    public int CurrentLevelTotalWaves { get; private set; } = 0;
     public bool IsRunning { get; private set; }
     public int AliveCount => CountAlive();
-    public int PendingSpawnCount { get; private set; }  // 這關還沒生出來的數量
+    public int PendingSpawnCount { get; private set; }      // 整關還沒生出來的數量
+    public int WavePendingSpawnCount { get; private set; }  // 這一波還沒生出來的數量
+    public int WaveRemainingCount => AliveCount + WavePendingSpawnCount; // 這一波剩餘殭屍（場上活著 + 還沒生完）
+    public ZombieStatMultiplier CurrentStatMultiplier => GetCurrentStatMultiplier();
 
     private readonly List<ZombieHealth> spawned = new List<ZombieHealth>();
     private readonly Dictionary<SpawnGroup, int> sequentialCursor = new Dictionary<SpawnGroup, int>();
@@ -133,22 +211,23 @@ public class ZombieDirector : MonoBehaviour
     // 即將生成（還在等待中）的組會用的路線：生成前就先在地圖上標示
     private readonly List<List<int>> upcomingRouteSets = new List<List<int>>();
     private int loopRound = 0;
+    private Coroutine hideBannerCoroutine;
+    private bool nextLevelFirstWaveAnnounced = false;
+    private bool isShowingStatusCountdown = false;
 
 #if UNITY_EDITOR
-    // 剛把元件加到物件上時，若沒有任何關卡就自動填入範例
     void Reset()
     {
         if (levels == null || levels.Count == 0) FillExampleLevel();
     }
 
-    // 元件右上角 ⋮ 選單 →「填入範例關卡」，會在清單最後加一關範例
     [ContextMenu("填入範例關卡")]
     void FillExampleLevel()
     {
         const string dir = "Assets/_Project/Prefabs/Zombies/";
-        GameObject melee  = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie1.prefab"); // 近戰
-        GameObject gunner = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie2.prefab"); // 遠程
-        GameObject bomber = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie3.prefab"); // 自爆
+        GameObject melee  = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie1.prefab");
+        GameObject gunner = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie2.prefab");
+        GameObject bomber = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dir + "zombie3.prefab");
 
         if (spawnManager == null) spawnManager = FindFirstObjectByType<ZombieSpawnManager>();
         UnityEditor.Undo.RecordObject(this, "填入範例關卡");
@@ -159,7 +238,6 @@ public class ZombieDirector : MonoBehaviour
             restAfterClear = 5f,
             groups = new List<SpawnGroup>
             {
-                // 1. 暖身：只有近戰，從單一路線慢慢出
                 new SpawnGroup
                 {
                     note = "暖身：近戰小隊",
@@ -169,7 +247,6 @@ public class ZombieDirector : MonoBehaviour
                     spawnInterval = 1.5f,
                     delayBefore = 0f
                 },
-                // 2. 兩條路線輪流，近戰中夾著遠程
                 new SpawnGroup
                 {
                     note = "雙路線：近戰 + 遠程",
@@ -184,7 +261,6 @@ public class ZombieDirector : MonoBehaviour
                     spawnInterval = 1.2f,
                     delayBefore = 4f
                 },
-                // 3. 側翼突襲：跟下一組同時進行，混一隻自爆
                 new SpawnGroup
                 {
                     note = "側翼突襲（平行出場）",
@@ -200,7 +276,6 @@ public class ZombieDirector : MonoBehaviour
                     delayBefore = 3f,
                     runInParallel = true
                 },
-                // 4. 清場後的壓軸：兩條路線同時各出一隻
                 new SpawnGroup
                 {
                     note = "壓軸：清場後全種類夾擊",
@@ -229,8 +304,9 @@ public class ZombieDirector : MonoBehaviour
     {
         if (spawnManager == null) spawnManager = FindFirstObjectByType<ZombieSpawnManager>();
 
-        // 由導演接手生成；在 ZombieSpawnManager.Start 之前關掉它的自動生成
         if (spawnManager != null) spawnManager.autoSpawn = false;
+
+        HideWaveBannerImmediate();
     }
 
     void Start()
@@ -255,29 +331,46 @@ public class ZombieDirector : MonoBehaviour
 
         int i = Mathf.Clamp(startLevelIndex, 0, levels.Count - 1);
 
-        // Game Over 按「重新開始」：一律從第 1 關開始，而且不再跑教學
         bool restarted = RestartFromFirstLevel;
         RestartFromFirstLevel = false;
         if (restarted) i = 0;
 
-        // 第 1 關之前的教學關卡：教學跑完才開始倒數出殭屍
         if (runTutorial && i == 0 && !restarted)
         {
+            HideWaveBannerImmediate();
             SetStatus("Tutorial");
             TutorialManager tutorial = FindFirstObjectByType<TutorialManager>();
             if (tutorial == null) tutorial = gameObject.AddComponent<TutorialManager>();
             yield return tutorial.Run(this);
         }
 
-        // 開場倒數期間先標示第一組的路線，並先顯示這關的資訊（殭屍還沒生成就看得到）
+        // 開場倒數期間先標示第一組路線，顯示「第 1 波」的殭屍數與倒數
         List<int> firstUpcoming = MarkUpcoming(FirstGroup(i));
-        float countdown = startDelay;
-        do
+        string firstLevelName = LevelDisplayName(i);
+        int firstLevelWaves = CountLevelWaves(i);
+        int firstWaveTotal = FirstWaveTotal(i);
+
+        if (startDelay > 0f)
         {
-            SetStatus($"{LevelDisplayName(i)}   Zombies: {LevelTotal(i)}   Starts in {Mathf.CeilToInt(Mathf.Max(countdown, 0f))}s");
-            countdown -= Time.deltaTime;
-            yield return null;
-        } while (countdown > 0f);
+            isShowingStatusCountdown = true;
+            float countdown = startDelay;
+            while (countdown > 0f)
+            {
+                int sec = Mathf.CeilToInt(countdown);
+                SetStatus($"{WaveHeader(firstLevelName, 1, firstLevelWaves)}   Zombies: {firstWaveTotal}   Starts in {sec}s");
+                ShowWaveCountdown(firstLevelName, 1, sec);
+                countdown -= Time.deltaTime;
+                yield return null;
+            }
+            isShowingStatusCountdown = false;
+            ShowWaveStartedThenHide(firstLevelName, 1);
+            nextLevelFirstWaveAnnounced = true;
+        }
+        else
+        {
+            SetStatus($"{WaveHeader(firstLevelName, 1, firstLevelWaves)}   Zombies Left: {firstWaveTotal}");
+            nextLevelFirstWaveAnnounced = false;
+        }
         UnmarkUpcoming(firstUpcoming);
 
         while (true)
@@ -295,6 +388,7 @@ public class ZombieDirector : MonoBehaviour
             }
         }
 
+        HideWaveBannerImmediate();
         IsRunning = false;
         SetStatus("All Levels Cleared!");
     }
@@ -303,11 +397,17 @@ public class ZombieDirector : MonoBehaviour
     {
         Level level = levels[index];
         CurrentLevelIndex = index;
+        CurrentWaveNumber = 0;
         spawned.Clear();
         sequentialCursor.Clear();
         runningGroups = 0;
+        WavePendingSpawnCount = 0;
 
         int repeats = Mathf.Max(1, level.groupRepeatCount);
+        CurrentLevelTotalWaves = CountWavesInSinglePass(level) * repeats;
+        string levelName = LevelDisplayName(index);
+        bool skipFirstZeroDelayBanner = nextLevelFirstWaveAnnounced;
+        nextLevelFirstWaveAnnounced = false;
 
         PendingSpawnCount = 0;
         foreach (SpawnGroup g in level.groups)
@@ -316,38 +416,87 @@ public class ZombieDirector : MonoBehaviour
         }
         PendingSpawnCount *= repeats;
 
+        if (enableLevelScaling)
+        {
+            ZombieStatMultiplier m = GetCurrentStatMultiplier();
+            Debug.Log($"[ZombieDirector] {levelName} 開始 | 血量 x{m.healthMultiplier:F2}, 攻擊 x{m.damageMultiplier:F2}, 速度 x{m.speedMultiplier:F2}");
+        }
+
         onLevelStart?.Invoke(index);
+
+        int waveNumber = 0;
+        int firstNonNullIdx = FindFirstNonNullGroupIndex(level);
 
         for (int rep = 0; rep < repeats; rep++)
         {
             if (rep > 0)
             {
-                // 重複前的等待期間，先標示下一輪第一組的路線
                 List<int> repeatUpcoming = MarkUpcoming(FirstGroup(index));
                 if (level.waitForClearBetweenRepeats)
                 {
                     while (runningGroups > 0) yield return null;
                     while (CountAlive() > 0) yield return null;
                 }
-                if (level.delayBetweenRepeats > 0f) yield return new WaitForSeconds(level.delayBetweenRepeats);
+                if (level.delayBetweenRepeats > 0f)
+                {
+                    yield return CountdownWaveAndStatus(
+                        levelName, waveNumber + 1, CurrentLevelTotalWaves,
+                        FirstWaveTotal(index), level.delayBetweenRepeats);
+                    skipFirstZeroDelayBanner = true;
+                }
                 UnmarkUpcoming(repeatUpcoming);
             }
 
-            foreach (SpawnGroup group in level.groups)
+            for (int gIdx = 0; gIdx < level.groups.Count; gIdx++)
             {
+                SpawnGroup group = level.groups[gIdx];
                 if (group == null) continue;
 
-                // 等待生成的期間（等清空、開始前延遲）先在地圖上標示這組的路線
+                bool startsWaveBlock = group.countAsWave || gIdx == firstNonNullIdx;
+
+                // 等待生成的期間先在地圖上標示這組的路線
                 List<int> upcoming = MarkUpcoming(group);
 
+                // 先等前一波真正清光，才切換波數與載入下一波數量
                 if (group.waitForClear)
                 {
-                    // 先等前面平行中的組生完，再等場上清空
                     while (runningGroups > 0) yield return null;
                     while (CountAlive() > 0) yield return null;
                 }
 
-                if (group.delayBefore > 0f) yield return new WaitForSeconds(group.delayBefore);
+                int thisWaveNumber = waveNumber;
+                int waveBlockTotal = 0;
+                if (startsWaveBlock)
+                {
+                    waveNumber++;
+                    thisWaveNumber = waveNumber;
+                    CurrentWaveNumber = thisWaveNumber;
+                    waveBlockTotal = WaveBlockTotal(level, gIdx);
+                }
+
+                if (group.delayBefore > 0f)
+                {
+                    if (startsWaveBlock)
+                    {
+                        yield return CountdownWaveAndStatus(
+                            levelName, thisWaveNumber, CurrentLevelTotalWaves,
+                            waveBlockTotal, group.delayBefore);
+                    }
+                    else
+                    {
+                        yield return new WaitForSeconds(group.delayBefore);
+                    }
+                }
+                else if (startsWaveBlock && !skipFirstZeroDelayBanner)
+                {
+                    ShowWaveStartedThenHide(levelName, thisWaveNumber);
+                }
+
+                if (startsWaveBlock)
+                {
+                    WavePendingSpawnCount += waveBlockTotal;
+                    skipFirstZeroDelayBanner = false;
+                }
 
                 UnmarkUpcoming(upcoming);
 
@@ -369,23 +518,166 @@ public class ZombieDirector : MonoBehaviour
 
         if (level.restAfterClear > 0f)
         {
-            // 休息期間預告下一關第一組的路線
             int nextIndex = index + 1 < levels.Count ? index + 1 : (loopAfterLastLevel ? 0 : -1);
             List<int> nextUpcoming = nextIndex >= 0 ? MarkUpcoming(FirstGroup(nextIndex)) : null;
+            string nextName = nextIndex >= 0 ? LevelDisplayName(nextIndex) : "";
+            int nextWaves = nextIndex >= 0 ? CountLevelWaves(nextIndex) : 0;
+            int nextFirstWaveTotal = nextIndex >= 0 ? FirstWaveTotal(nextIndex) : 0;
 
+            isShowingStatusCountdown = true;
             float t = level.restAfterClear;
             while (t > 0f)
             {
+                int sec = Mathf.CeilToInt(t);
                 SetStatus(nextIndex >= 0
-                    ? $"{LevelDisplayName(index)} Cleared!   Next: {LevelDisplayName(nextIndex)}   Zombies: {LevelTotal(nextIndex)}   Starts in {Mathf.CeilToInt(t)}s"
-                    : $"{LevelDisplayName(index)} Cleared!  Next level in {Mathf.CeilToInt(t)}s");
+                    ? $"{levelName} Cleared!   Next: {WaveHeader(nextName, 1, nextWaves)}   Zombies: {nextFirstWaveTotal}   Starts in {sec}s"
+                    : $"{levelName} Cleared!  Next level in {sec}s");
+
+                if (nextIndex >= 0)
+                    ShowWaveCountdown(nextName, 1, sec);
+
                 t -= Time.deltaTime;
                 yield return null;
+            }
+            isShowingStatusCountdown = false;
+
+            if (nextIndex >= 0)
+            {
+                ShowWaveStartedThenHide(nextName, 1);
+                nextLevelFirstWaveAnnounced = true;
             }
 
             UnmarkUpcoming(nextUpcoming);
         }
     }
+
+    // ---- Wave Banner & Status 文字控制 ----
+
+    IEnumerator CountdownWaveAndStatus(string levelName, int waveNum, int totalWaves, int waveZombieCount, float duration)
+    {
+        isShowingStatusCountdown = true;
+        float t = duration;
+        while (t > 0f)
+        {
+            int sec = Mathf.CeilToInt(t);
+            SetStatus($"{WaveHeader(levelName, waveNum, totalWaves)}   Zombies: {waveZombieCount}   Starts in {sec}s");
+            ShowWaveCountdown(levelName, waveNum, sec);
+            t -= Time.deltaTime;
+            yield return null;
+        }
+        isShowingStatusCountdown = false;
+        ShowWaveStartedThenHide(levelName, waveNum);
+    }
+
+    string WaveHeader(string levelName, int waveNum, int totalWaves)
+    {
+        return totalWaves > 1 ? $"{levelName} - Wave {waveNum}/{totalWaves}" : levelName;
+    }
+
+    void ShowWaveCountdown(string levelName, int waveNum, int secondsLeft)
+    {
+        if (waveBannerPanel == null && waveTitleText == null && waveCountdownText == null) return;
+
+        if (hideBannerCoroutine != null)
+        {
+            StopCoroutine(hideBannerCoroutine);
+            hideBannerCoroutine = null;
+        }
+
+        SetWaveBannerVisible(true);
+
+        string title = SafeFormat(waveTitleFormat, levelName, waveNum);
+        string cd = SafeFormat(waveCountdownFormat, secondsLeft);
+
+        if (waveTitleText != null && waveCountdownText != null)
+        {
+            waveTitleText.text = title;
+            waveCountdownText.text = cd;
+        }
+        else if (waveTitleText != null)
+        {
+            waveTitleText.text = $"{title}\n{cd}";
+        }
+        else if (waveCountdownText != null)
+        {
+            waveCountdownText.text = $"{title}\n{cd}";
+        }
+    }
+
+    void ShowWaveStartedThenHide(string levelName, int waveNum)
+    {
+        if (waveBannerPanel == null && waveTitleText == null && waveCountdownText == null) return;
+
+        if (hideBannerCoroutine != null)
+        {
+            StopCoroutine(hideBannerCoroutine);
+            hideBannerCoroutine = null;
+        }
+
+        if (waveStartShowDuration <= 0f || string.IsNullOrEmpty(waveStartText))
+        {
+            SetWaveBannerVisible(false);
+            return;
+        }
+
+        SetWaveBannerVisible(true);
+        string title = SafeFormat(waveTitleFormat, levelName, waveNum);
+
+        if (waveTitleText != null && waveCountdownText != null)
+        {
+            waveTitleText.text = title;
+            waveCountdownText.text = waveStartText;
+        }
+        else if (waveTitleText != null)
+        {
+            waveTitleText.text = $"{title}\n{waveStartText}";
+        }
+        else if (waveCountdownText != null)
+        {
+            waveCountdownText.text = $"{title}\n{waveStartText}";
+        }
+
+        hideBannerCoroutine = StartCoroutine(HideBannerAfterDelay(waveStartShowDuration));
+    }
+
+    IEnumerator HideBannerAfterDelay(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SetWaveBannerVisible(false);
+        hideBannerCoroutine = null;
+    }
+
+    void HideWaveBannerImmediate()
+    {
+        if (hideBannerCoroutine != null)
+        {
+            StopCoroutine(hideBannerCoroutine);
+            hideBannerCoroutine = null;
+        }
+        SetWaveBannerVisible(false);
+    }
+
+    void SetWaveBannerVisible(bool visible)
+    {
+        if (waveBannerPanel != null)
+        {
+            waveBannerPanel.SetActive(visible);
+        }
+        else
+        {
+            if (waveTitleText != null) waveTitleText.gameObject.SetActive(visible);
+            if (waveCountdownText != null) waveCountdownText.gameObject.SetActive(visible);
+        }
+    }
+
+    string SafeFormat(string format, params object[] args)
+    {
+        if (string.IsNullOrEmpty(format)) return string.Empty;
+        try { return string.Format(format, args); }
+        catch { return format; }
+    }
+
+    // ---- 生成與強化邏輯 ----
 
     IEnumerator RunGroup(SpawnGroup group)
     {
@@ -395,7 +687,9 @@ public class ZombieDirector : MonoBehaviour
         if (routeIndices.Count == 0)
         {
             Debug.LogWarning($"[ZombieDirector] 「{group.note}」找不到任何可用的路線，略過這組。", this);
-            PendingSpawnCount -= GroupTotal(group) * RoutesPerSpawn(group);
+            int skipped = GroupTotal(group) * RoutesPerSpawn(group);
+            PendingSpawnCount = Mathf.Max(0, PendingSpawnCount - skipped);
+            WavePendingSpawnCount = Mathf.Max(0, WavePendingSpawnCount - skipped);
             runningGroups--;
             yield break;
         }
@@ -406,7 +700,6 @@ public class ZombieDirector : MonoBehaviour
         int total = sequence.Count;
         for (int n = 0; n < total; n++)
         {
-            // 場上太多就先等（手機效能）
             while (maxAliveAtOnce > 0 && CountAlive() >= maxAliveAtOnce) yield return null;
 
             GameObject prefab = sequence[n];
@@ -427,20 +720,87 @@ public class ZombieDirector : MonoBehaviour
         runningGroups--;
     }
 
-    /// <summary>
-    /// 把不是導演生出來的殭屍（例如 Boss 召喚的）算進這一關：
-    /// 要等牠們也被打倒，這關才算過關。
-    /// </summary>
+    public ZombieStatMultiplier GetCurrentStatMultiplier()
+    {
+        int levelIdx = Mathf.Max(0, CurrentLevelIndex);
+        int totalSteps = loopRound * Mathf.Max(1, levels.Count) + levelIdx;
+
+        if (!enableLevelScaling || totalSteps <= 0)
+        {
+            return new ZombieStatMultiplier
+            {
+                levelNumber = totalSteps + 1,
+                healthMultiplier = 1f,
+                damageMultiplier = 1f,
+                speedMultiplier = 1f
+            };
+        }
+
+        float hpMult, dmgMult, spdMult;
+        if (scalingMode == ScalingMode.Compound)
+        {
+            hpMult = Mathf.Pow(1f + healthIncreasePerLevel, totalSteps);
+            dmgMult = Mathf.Pow(1f + damageIncreasePerLevel, totalSteps);
+            spdMult = Mathf.Pow(1f + speedIncreasePerLevel, totalSteps);
+        }
+        else
+        {
+            hpMult = 1f + healthIncreasePerLevel * totalSteps;
+            dmgMult = 1f + damageIncreasePerLevel * totalSteps;
+            spdMult = 1f + speedIncreasePerLevel * totalSteps;
+        }
+
+        if (maxSpeedMultiplier > 0f)
+            spdMult = Mathf.Min(spdMult, maxSpeedMultiplier);
+
+        return new ZombieStatMultiplier
+        {
+            levelNumber = totalSteps + 1,
+            healthMultiplier = Mathf.Max(0.1f, hpMult),
+            damageMultiplier = Mathf.Max(0.1f, dmgMult),
+            speedMultiplier = Mathf.Max(0.1f, spdMult)
+        };
+    }
+
+    void ApplyLevelScaling(GameObject zombieObj)
+    {
+        if (!enableLevelScaling || zombieObj == null) return;
+
+        ZombieStatMultiplier mult = GetCurrentStatMultiplier();
+        if (Mathf.Approximately(mult.healthMultiplier, 1f) &&
+            Mathf.Approximately(mult.damageMultiplier, 1f) &&
+            Mathf.Approximately(mult.speedMultiplier, 1f))
+        {
+            return;
+        }
+
+        if (autoScaleNavMeshSpeed)
+        {
+            NavMeshAgent agent = zombieObj.GetComponent<NavMeshAgent>();
+            if (agent != null)
+            {
+                agent.speed *= mult.speedMultiplier;
+                agent.acceleration *= mult.speedMultiplier;
+            }
+        }
+
+        IZombieScalable[] scalables = zombieObj.GetComponentsInChildren<IZombieScalable>(true);
+        for (int i = 0; i < scalables.Length; i++)
+        {
+            scalables[i].ApplyLevelScaling(mult);
+        }
+    }
+
     public void RegisterExtraZombie(ZombieHealth zombie)
     {
         if (zombie == null || zombie.isDead || !IsRunning) return;
-        if (!spawned.Contains(zombie)) spawned.Add(zombie);
+        if (!spawned.Contains(zombie))
+        {
+            spawned.Add(zombie);
+            if (scaleExtraZombies) ApplyLevelScaling(zombie.gameObject);
+        }
     }
 
-    /// <summary>
-    /// 教學用：生成幾隻殭屍，用第 1 關第一組的第一種殭屍。
-    /// 有指定 routeName 而且找得到 → 全部走那條路線；否則走第 1 關第一組的路線。回傳生成的殭屍
-    /// </summary>
     public List<ZombieHealth> SpawnTutorialZombies(int count, string routeName = "")
     {
         List<ZombieHealth> result = new List<ZombieHealth>();
@@ -482,6 +842,62 @@ public class ZombieDirector : MonoBehaviour
         return null;
     }
 
+    int FindFirstNonNullGroupIndex(Level level)
+    {
+        if (level == null || level.groups == null) return -1;
+        for (int i = 0; i < level.groups.Count; i++)
+            if (level.groups[i] != null) return i;
+        return -1;
+    }
+
+    int CountWavesInSinglePass(Level level)
+    {
+        if (level == null || level.groups == null) return 0;
+        int count = 0;
+        int firstIdx = FindFirstNonNullGroupIndex(level);
+        for (int i = 0; i < level.groups.Count; i++)
+        {
+            if (level.groups[i] == null) continue;
+            if (i == firstIdx || level.groups[i].countAsWave) count++;
+        }
+        return count;
+    }
+
+    int CountLevelWaves(int index)
+    {
+        if (index < 0 || index >= levels.Count || levels[index] == null) return 0;
+        Level level = levels[index];
+        return CountWavesInSinglePass(level) * Mathf.Max(1, level.groupRepeatCount);
+    }
+
+    // 計算「這一波」的殭屍總數（包含緊跟在後且 countAsWave = false 的附屬群組）
+    int WaveBlockTotal(Level level, int startGroupIndex)
+    {
+        if (level == null || level.groups == null || startGroupIndex < 0 || startGroupIndex >= level.groups.Count)
+            return 0;
+
+        SpawnGroup first = level.groups[startGroupIndex];
+        if (first == null) return 0;
+
+        int total = GroupTotal(first) * RoutesPerSpawn(first);
+        for (int i = startGroupIndex + 1; i < level.groups.Count; i++)
+        {
+            SpawnGroup g = level.groups[i];
+            if (g == null) continue;
+            if (g.countAsWave) break;
+            total += GroupTotal(g) * RoutesPerSpawn(g);
+        }
+        return total;
+    }
+
+    int FirstWaveTotal(int index)
+    {
+        if (index < 0 || index >= levels.Count || levels[index] == null) return 0;
+        int firstIdx = FindFirstNonNullGroupIndex(levels[index]);
+        if (firstIdx < 0) return 0;
+        return WaveBlockTotal(levels[index], firstIdx);
+    }
+
     List<int> MarkUpcoming(SpawnGroup group)
     {
         if (group == null || spawnManager == null) return null;
@@ -495,7 +911,6 @@ public class ZombieDirector : MonoBehaviour
         if (routes != null) upcomingRouteSets.Remove(routes);
     }
 
-    /// <summary>把「即將生成殭屍」（還在等待中）的路線索引加進 result</summary>
     public void AddUpcomingRoutes(HashSet<int> result)
     {
         if (!isActiveAndEnabled) return;
@@ -503,7 +918,6 @@ public class ZombieDirector : MonoBehaviour
             foreach (int r in set) result.Add(r);
     }
 
-    /// <summary>把目前正在生成殭屍的路線索引（ZombieSpawnManager.spawnRoutes 的索引）加進 result</summary>
     public void AddSpawningRoutes(HashSet<int> result)
     {
         if (!isActiveAndEnabled) return;
@@ -514,9 +928,12 @@ public class ZombieDirector : MonoBehaviour
     void SpawnOne(GameObject prefab, int routeIndex)
     {
         PendingSpawnCount = Mathf.Max(0, PendingSpawnCount - 1);
+        WavePendingSpawnCount = Mathf.Max(0, WavePendingSpawnCount - 1);
 
         GameObject go = spawnManager.SpawnZombieOnRoute(prefab, routeIndex);
         if (go == null) return;
+
+        ApplyLevelScaling(go);
 
         ZombieHealth zh = go.GetComponent<ZombieHealth>();
         if (zh != null) spawned.Add(zh);
@@ -556,7 +973,6 @@ public class ZombieDirector : MonoBehaviour
         return result;
     }
 
-    // 依 mixOrder 排出這組每一隻的出場順序（null = 用預設 Zombie Prefab）
     List<GameObject> BuildSpawnSequence(SpawnGroup g)
     {
         List<GameObject> seq = new List<GameObject>();
@@ -645,15 +1061,15 @@ public class ZombieDirector : MonoBehaviour
 
     void Update()
     {
-        if (statusText == null || !IsRunning || CurrentLevelIndex < 0) return;
+        if (statusText == null || !IsRunning || CurrentLevelIndex < 0 || isShowingStatusCountdown) return;
 
         // 休息倒數期間由 RunLevel 自己寫文字
         if (runningGroups == 0 && AliveCount == 0 && PendingSpawnCount == 0) return;
 
-        SetStatus($"{LevelDisplayName(CurrentLevelIndex)}   Zombies Left: {AliveCount + PendingSpawnCount}");
+        string header = WaveHeader(LevelDisplayName(CurrentLevelIndex), Mathf.Max(1, CurrentWaveNumber), CurrentLevelTotalWaves);
+        SetStatus($"{header}   Zombies Left: {WaveRemainingCount}");
     }
 
-    /// <summary>這關總共會生成幾隻殭屍（所有組 × 路線數 × 重複輪數）</summary>
     int LevelTotal(int index)
     {
         if (index < 0 || index >= levels.Count || levels[index] == null) return 0;

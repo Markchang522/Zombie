@@ -4,7 +4,7 @@ using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(Collider))]
-public class ZombieHealth : MonoBehaviour
+public class ZombieHealth : MonoBehaviour, IZombieScalable
 {
     [Header("Health Settings")]
     public int maxHealth = 100;
@@ -210,4 +210,20 @@ public class ZombieHealth : MonoBehaviour
         this.enabled = false;
         Destroy(gameObject, destroyDelay);
     }
+        private bool hasScaled = false;
+
+    public void ApplyLevelScaling(ZombieStatMultiplier mult)
+    {
+        if (hasScaled || isDead) return;
+        hasScaled = true;
+
+        int oldMax = maxHealth;
+        maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * mult.healthMultiplier));
+
+        if (currentHealth >= oldMax)
+            currentHealth = maxHealth;
+        else
+            currentHealth = Mathf.Clamp(Mathf.RoundToInt(currentHealth * mult.healthMultiplier), 1, maxHealth);
+    }
+
 }

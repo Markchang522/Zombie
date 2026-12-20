@@ -10024,6 +10024,143 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &261688418
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 261688419}
+  - component: {fileID: 261688420}
+  - component: {fileID: 261688421}
+  m_Layer: 5
+  m_Name: levelstate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &261688419
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 261688418}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 615287617}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -35}
+  m_SizeDelta: {x: 750, y: 60}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!222 &261688420
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 261688418}
+  m_CullTransparentMesh: 1
+--- !u!114 &261688421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 261688418}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: New Text
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 30
+  m_fontSizeBase: 30
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &262007798
 GameObject:
   m_ObjectHideFlags: 0
@@ -13761,6 +13898,143 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &537884522
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 537884523}
+  - component: {fileID: 537884524}
+  - component: {fileID: 537884525}
+  m_Layer: 5
+  m_Name: WaveTitleText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &537884523
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537884522}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 917790610}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 22}
+  m_SizeDelta: {x: 550, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &537884524
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537884522}
+  m_CullTransparentMesh: 1
+--- !u!114 &537884525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537884522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: WaveTitleText
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 42fd4e649a3dc6d44a5fcdadfa3e3c92, type: 2}
+  m_sharedMaterial: {fileID: -6243553454422671551, guid: 42fd4e649a3dc6d44a5fcdadfa3e3c92, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &553801863
 GameObject:
   m_ObjectHideFlags: 0
@@ -15026,6 +15300,7 @@ RectTransform:
   - {fileID: 485626159}
   - {fileID: 2007502720}
   - {fileID: 917790610}
+  - {fileID: 261688419}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -19239,133 +19514,385 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieDirector
   spawnManager: {fileID: 1099735414}
-  statusText: {fileID: 917790608}
+  statusText: {fileID: 261688421}
+  waveBannerPanel: {fileID: 917790607}
+  waveTitleText: {fileID: 537884525}
+  waveCountdownText: {fileID: 2040993650}
+  waveTitleFormat: "{0} - \u7B2C {1} \u6CE2\u4F86\u8972\uFF01"
+  waveCountdownFormat: "\u5012\u6578 {0} \u79D2"
+  waveStartText: "\u6BAD\u5C4D\u4F86\u8972\uFF01"
+  waveStartShowDuration: 1.2
   levels:
   - levelName: 1
     groups:
-    - note: 1 type,  5~6  derection, 75 zombies
+    - note: 1 type,  5~6  derection, 50 zombies
+      countAsWave: 1
       zombies:
       - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 5
+        count: 50
       mixOrder: 0
       routes:
       - 5
       - 6_1
       - 6_2
-      routePickMode: 1
-      spawnInterval: 0.5
+      routePickMode: 0
+      spawnInterval: 0.35
       delayBefore: 0
       waitForClear: 0
-      runInParallel: 1
-    groupRepeatCount: 15
-    delayBetweenRepeats: 6.5
+      runInParallel: 0
+    - note: 1 type,  5~6  derection, 60zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 60
+      mixOrder: 0
+      routes:
+      - 5
+      - 6_1
+      - 6_2
+      routePickMode: 0
+      spawnInterval: 0.3
+      delayBefore: 8
+      waitForClear: 1
+      runInParallel: 0
+    - note: 1 type,  5~6  derection, 70 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 70
+      mixOrder: 0
+      routes:
+      - 5
+      - 6_1
+      - 6_2
+      routePickMode: 0
+      spawnInterval: 0.28
+      delayBefore: 8
+      waitForClear: 1
+      runInParallel: 0
+    - note: 2 type,  5~6  derection, 80 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 65
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 15
+      mixOrder: 1
+      routes:
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 0
+      spawnInterval: 0.26
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 2 type,  5~6  derection, 90 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 70
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 20
+      mixOrder: 0
+      routes:
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.24
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    groupRepeatCount: 1
+    delayBetweenRepeats: 1
     waitForClearBetweenRepeats: 0
     restAfterClear: 30
   - levelName: 2
     groups:
-    - note: 2 types ,5~10 derection, 168 zombies(2)
+    - note: 2 types ,5~10 derection, 90 zombies
+      countAsWave: 1
       zombies:
       - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 65
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 25
+      mixOrder: 1
+      routes:
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 0
+      spawnInterval: 0.22
+      delayBefore: 0
+      waitForClear: 0
+      runInParallel: 0
+    - note: 2 types ,5~10 derection, 100 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 70
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 30
+      mixOrder: 1
+      routes:
+      - 7
+      - 8
+      - 9
+      - 10
+      - 5
+      - 6_1
+      - 6_2
+      routePickMode: 1
+      spawnInterval: 0.2
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types ,5~10 derection, 110 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 70
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 30
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
         count: 10
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 4
-      mixOrder: 1
-      routes:
-      - 5
-      - 6_1
-      - 6_2
-      routePickMode: 1
-      spawnInterval: 0.3
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 1
-    - note: 2 types ,5~10 derection, 168 zombies(1)
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 4
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 3
-      mixOrder: 1
+      mixOrder: 2
       routes:
       - 7
       - 8
       - 9
       - 10
-      routePickMode: 1
-      spawnInterval: 0.3
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 1
-    groupRepeatCount: 8
-    delayBetweenRepeats: 8
-    waitForClearBetweenRepeats: 0
-    restAfterClear: 30
-  - levelName: 3
-    groups:
-    - note: 3 types, 0~10 derectios, 280 zombies(2)
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 8
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 5
-      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
-        count: 3
-      mixOrder: 1
-      routes:
       - 5
       - 6_1
       - 6_2
       routePickMode: 1
-      spawnInterval: 0.2
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 1
-    - note: 3 types, 0~10 derectios, 280 zombies(2)
+      spawnInterval: 0.18
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types ,5~10 derection, 120 zombies
+      countAsWave: 1
       zombies:
       - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 8
+        count: 75
       - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 5
+        count: 32
       - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
-        count: 3
-      mixOrder: 1
+        count: 13
+      mixOrder: 2
       routes:
       - 7
       - 8
       - 9
       - 10
-      routePickMode: 1
-      spawnInterval: 0.2
-      delayBefore: 0
-      waitForClear: 0
-      runInParallel: 1
-    - note: 3 types, 0~10 derectios, 280 zombies(1)
-      zombies:
-      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
-        count: 5
-      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
-        count: 2
-      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
-        count: 1
-      mixOrder: 1
-      routes:
+      - 5
+      - 6_1
+      - 6_2
       - 0
       - 1
       - 2
       - 3
       - 4
       routePickMode: 1
-      spawnInterval: 0.2
+      spawnInterval: 0.16
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types ,5~10 derection, 130 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 75
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 32
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 13
+      mixOrder: 2
+      routes:
+      - 7
+      - 8
+      - 9
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.15
+      delayBefore: 12
+      waitForClear: 1
+      runInParallel: 0
+    groupRepeatCount: 1
+    delayBetweenRepeats: 8
+    waitForClearBetweenRepeats: 0
+    restAfterClear: 30
+  - levelName: 3
+    groups:
+    - note: 3 types, 0~10 derectios, 115 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 70
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 30
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 15
+      mixOrder: 2
+      routes:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.15
       delayBefore: 0
       waitForClear: 0
-      runInParallel: 1
-    groupRepeatCount: 7
+      runInParallel: 0
+    - note: 3 types, 0~10 derectios, 125 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 75
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 33
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 17
+      mixOrder: 2
+      routes:
+      - 7
+      - 8
+      - 9
+      - 9
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      routePickMode: 1
+      spawnInterval: 0.14
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types, 0~10 derectios, 135zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 80
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 35
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 20
+      mixOrder: 2
+      routes:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.13
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types, 0~10 derectios, 145zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 85
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 38
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 22
+      mixOrder: 2
+      routes:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.12
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    - note: 3 types, 0~10 derectios, 160zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 90
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 45
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 25
+      mixOrder: 2
+      routes:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 1
+      spawnInterval: 0.1
+      delayBefore: 10
+      waitForClear: 1
+      runInParallel: 0
+    groupRepeatCount: 1
     delayBetweenRepeats: 8
     waitForClearBetweenRepeats: 0
     restAfterClear: 15
   - levelName: BOSS - MAPU
     groups:
     - note: 'Final Boss: Mapu'
+      countAsWave: 1
       zombies:
       - prefab: {fileID: 5631754241183206214, guid: a9ed75b8538ffaf46a14b22ee2932ac6, type: 3}
         count: 1
@@ -19374,7 +19901,35 @@ MonoBehaviour:
       routePickMode: 0
       spawnInterval: 1
       delayBefore: 5
-      waitForClear: 1
+      waitForClear: 0
+      runInParallel: 0
+    - note: 300 zombies
+      countAsWave: 1
+      zombies:
+      - prefab: {fileID: 6495772909149809430, guid: e209da1f44d69774c9bd085349ec332c, type: 3}
+        count: 160
+      - prefab: {fileID: 412908370053615358, guid: 19df3480f4cb01745a2acfa5da454bb9, type: 3}
+        count: 90
+      - prefab: {fileID: 9089578347824740532, guid: 57ccc73a47a403e4d81d98ea926cde63, type: 3}
+        count: 50
+      mixOrder: 2
+      routes:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6_1
+      - 6_2
+      - 7
+      - 8
+      - 9
+      - 10
+      routePickMode: 0
+      spawnInterval: 0.25
+      delayBefore: 2
+      waitForClear: 0
       runInParallel: 0
     groupRepeatCount: 1
     delayBetweenRepeats: 0
@@ -19382,9 +19937,17 @@ MonoBehaviour:
     restAfterClear: 5
   runTutorial: 1
   startDelay: 5
-  startLevelIndex: 3
+  startLevelIndex: 0
   loopAfterLastLevel: 0
   loopCountMultiplier: 1.5
+  enableLevelScaling: 1
+  scalingMode: 0
+  healthIncreasePerLevel: 0.5
+  damageIncreasePerLevel: 0.5
+  speedIncreasePerLevel: 0.3
+  maxSpeedMultiplier: 1.8
+  autoScaleNavMeshSpeed: 0
+  scaleExtraZombies: 1
   maxAliveAtOnce: 100
   onLevelStart:
     m_PersistentCalls:
@@ -20816,106 +21379,14 @@ GameObject:
   m_Component:
   - component: {fileID: 917790610}
   - component: {fileID: 917790609}
-  - component: {fileID: 917790608}
+  - component: {fileID: 917790611}
   m_Layer: 5
-  m_Name: levelstate
+  m_Name: WaveBannerPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &917790608
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 917790607}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: 
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: -1183493901
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656bu
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: -253.81859, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!222 &917790609
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -20935,14 +21406,46 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 537884523}
+  - {fileID: 2040993652}
   m_Father: {fileID: 615287617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 288.53333, y: -371.9524}
-  m_SizeDelta: {x: 900, y: 100}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -80}
+  m_SizeDelta: {x: 600, y: 110}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!114 &917790611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 917790607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.13725491, g: 0.13725491, b: 0.13725491, a: 0.78431374}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &929503611
 GameObject:
   m_ObjectHideFlags: 0
@@ -36049,6 +36552,143 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2040993649
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2040993652}
+  - component: {fileID: 2040993651}
+  - component: {fileID: 2040993650}
+  m_Layer: 5
+  m_Name: WaveCountdownText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2040993650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040993649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: WaveCountdownText
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 42fd4e649a3dc6d44a5fcdadfa3e3c92, type: 2}
+  m_sharedMaterial: {fileID: -6243553454422671551, guid: 42fd4e649a3dc6d44a5fcdadfa3e3c92, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 36
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &2040993651
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040993649}
+  m_CullTransparentMesh: 1
+--- !u!224 &2040993652
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2040993649}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 917790610}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: -24}
+  m_SizeDelta: {x: 550, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2043386910
 GameObject:
   m_ObjectHideFlags: 0

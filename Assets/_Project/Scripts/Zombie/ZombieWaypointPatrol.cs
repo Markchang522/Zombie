@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 
 [RequireComponent(typeof(NavMeshAgent))]
-public class ZombieWaypointPatrol : MonoBehaviour
+public class ZombieWaypointPatrol : MonoBehaviour, IZombieScalable
 {
     public enum PatrolMode
     {
@@ -907,4 +907,27 @@ public class ZombieWaypointPatrol : MonoBehaviour
             agent.ResetPath();
         }
     }
+        private bool hasScaled = false;
+
+    public void ApplyLevelScaling(ZombieStatMultiplier mult)
+    {
+        if (hasScaled) return;
+        hasScaled = true;
+
+        damage = Mathf.Max(1, Mathf.RoundToInt(damage * mult.damageMultiplier));
+        baseDamage = Mathf.Max(1, Mathf.RoundToInt(baseDamage * mult.damageMultiplier));
+        patrolSpeed *= mult.speedMultiplier;
+        chaseSpeed *= mult.speedMultiplier;
+
+        if (agent != null)
+        {
+            agent.acceleration *= mult.speedMultiplier;
+            ApplySpeedForState(currentState);
+        }
+
+        OnApplyLevelScaling(mult);
+    }
+
+    protected virtual void OnApplyLevelScaling(ZombieStatMultiplier mult) { }
+
 }

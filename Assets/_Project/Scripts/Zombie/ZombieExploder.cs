@@ -124,6 +124,12 @@ public class ZombieExploder : ZombieWaypointPatrol
         yield return FuseThenExplode();
     }
 
+    protected override void OnApplyLevelScaling(ZombieStatMultiplier mult)
+    {
+        zombieDamage = Mathf.Max(1, Mathf.RoundToInt(zombieDamage * mult.damageMultiplier));
+    }
+
+
     private IEnumerator FuseThenExplode()
     {
         SetAttackState(true);

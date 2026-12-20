@@ -19521,6 +19521,14 @@ MonoBehaviour:
   waveCountdownFormat: "\u5012\u6578 {0} \u79D2"
   waveStartText: "\u6BAD\u5C4D\u4F86\u8972\uFF01"
   waveStartShowDuration: 1.2
+  showLiveStatusInBanner: 1
+  liveTitleFormat: "{0} - \u7B2C {1}/{2} \u6CE2"
+  liveRemainingFormat: "\u5269\u9918\u6BAD\u5C4D\uFF1A{0}"
+  waveZombieCountFormat: "\u6BAD\u5C4D {0} \u96BB"
+  levelClearedFormat: "{0} \u901A\u95DC\uFF01"
+  nextLevelCountdownFormat: "\u4E0B\u4E00\u95DC {0}\uFF1A\u5012\u6578 {1} \u79D2\uFF08\u6BAD\u5C4D {2} \u96BB\uFF09"
+  allLevelsClearedText: "\u5168\u90E8\u95DC\u5361\u901A\u95DC\uFF01"
+  allClearedShowDuration: 3
   levels:
   - levelName: 1
     groups:
@@ -19615,6 +19623,7 @@ MonoBehaviour:
     delayBetweenRepeats: 1
     waitForClearBetweenRepeats: 0
     restAfterClear: 30
+    hideWaveBanner: 0
   - levelName: 2
     groups:
     - note: 2 types ,5~10 derection, 90 zombies
@@ -19742,6 +19751,7 @@ MonoBehaviour:
     delayBetweenRepeats: 8
     waitForClearBetweenRepeats: 0
     restAfterClear: 30
+    hideWaveBanner: 0
   - levelName: 3
     groups:
     - note: 3 types, 0~10 derectios, 115 zombies
@@ -19888,8 +19898,8 @@ MonoBehaviour:
     delayBetweenRepeats: 8
     waitForClearBetweenRepeats: 0
     restAfterClear: 15
+    hideWaveBanner: 0
   - levelName: BOSS - MAPU
-    hideWaveBanner: 1
     groups:
     - note: 'Final Boss: Mapu'
       countAsWave: 1
@@ -19935,6 +19945,7 @@ MonoBehaviour:
     delayBetweenRepeats: 0
     waitForClearBetweenRepeats: 0
     restAfterClear: 5
+    hideWaveBanner: 1
   runTutorial: 1
   startDelay: 5
   startLevelIndex: 0
@@ -20250,6 +20261,7 @@ MonoBehaviour:
   fadeOutAfter: 4
   maxAltitude: 4
   fadeOutTime: 2.5
+  epilogueFadeOutTime: 2
   signalSmoke: {fileID: 731800208}
   arrowColor: {r: 1, g: 0.84, b: 0.2, a: 0.45}
   dawnSkybox: {fileID: 2100000, guid: 66ac8d5a9d475cb448910d0f1cb0dfc4, type: 2}
@@ -24044,6 +24056,7 @@ MonoBehaviour:
   autoSpawn: 1
   spawnInterval: 1
   maxActiveZombies: 1000
+  hideMarkersInGame: 1
 --- !u!1 &1101849803
 GameObject:
   m_ObjectHideFlags: 0
@@ -25715,6 +25728,7 @@ MonoBehaviour:
   normalRowColor: {r: 0.24, g: 0.24, b: 0.24, a: 0.95}
   selectedRowColor: {r: 0.56, g: 0.14, b: 0.14, a: 0.98}
   disabledTextColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  cheatTapWindow: 0.8
 --- !u!114 &1205326998
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36925,6 +36939,8 @@ MonoBehaviour:
   healAmount: 10
   healInterval: 1
   healEffect: {fileID: 0}
+  minimapColor: {r: 0.1, g: 0.85, b: 0.25, a: 0.8}
+  minimapIconSize: 8
 --- !u!1 &2054345059
 GameObject:
   m_ObjectHideFlags: 0
